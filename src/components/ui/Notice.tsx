@@ -6,13 +6,17 @@ import { cn } from "@/lib/cn";
 const TONES = {
   info: { box: "bg-tint text-brand-deep", icon: "text-brand-blue" },
   success: { box: "bg-[#e8f6ee] text-[#174d33]", icon: "text-[#1f7a4d]" },
+  warning: { box: "bg-[#fff4dc] text-[#4d3300]", icon: "text-[#8a5a00]" },
   danger: { box: "bg-[#fdecee] text-[#6b1420]", icon: "text-[#b42335]" },
 } as const;
 
+export type NoticeTone = keyof typeof TONES;
+
 export interface NoticeProps {
-  tone: keyof typeof TONES;
+  tone: NoticeTone;
   icon: IconName;
-  title: string;
+  /** Semibold first line; some notices only have the text. */
+  title?: string;
   children: ReactNode;
   /** Spins the icon (for the loader). */
   spin?: boolean;
@@ -33,8 +37,8 @@ export function Notice({ tone, icon, title, children, spin, role }: NoticeProps)
         className={cn("shrink-0", colors.icon, spin && "motion-safe:animate-spin")}
       />
       <div className="flex min-w-px flex-1 flex-col gap-0.5">
-        <p className="text-base font-semibold">{title}</p>
-        <p className="text-[15px] leading-[22px]">{children}</p>
+        {title && <p className="text-base font-semibold">{title}</p>}
+        <div className="text-[15px] leading-[22px]">{children}</div>
       </div>
     </div>
   );

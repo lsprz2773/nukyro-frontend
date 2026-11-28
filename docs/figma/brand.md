@@ -88,7 +88,10 @@ Tokens en `src/app/globals.css` (Tailwind v4, `@theme`). Se pueden ver en `/desi
 | Espaciado | Terminado | Escala de Tailwind (4 px) | Los valores de las vistas que salen de la escala se usan tal cual |
 | Radios | Terminado | Escala de Tailwind | `rounded-lg` 8, `rounded-xl` 12, `rounded-2xl` 16, `rounded-3xl` 24 |
 | Colores de estado | En proceso | Error: fondo `#FDECEE`, texto `#6B1420`, ícono `#B42335`; botón ocupado `#E4E2F0` | Tomados de Bienvenida · Error de comprobación y Comprobando sesión |
-| Colores de éxito | Terminado | Fondo `#E8F6EE`, texto `#174D33`, ícono y etiqueta `#1F7A4D` | Evaluación inicial enviada y revisión |
+| Colores de éxito | Terminado | Fondo `#E8F6EE`, texto `#174D33`, ícono y etiqueta `#1F7A4D` | Evaluación inicial enviada y revisión; estado "Respondida" de las situaciones de transferencia y ventana "¿Finalizar la evaluación?" |
 | Etiquetas de prototipo | Terminado | Fondo `#FFF4DC`, texto `#8A5A00` | "Contenido ilustrativo" y "PROTOTIPO" en Instrucciones |
-| Barra de progreso | Terminado | Pista `#E6E3FA` (escritorio) o `brand-pale` (móvil), relleno `brand-blue` o degradado | |
+| Colores de advertencia | Terminado | Fondo `#FFF4DC`, texto `#4D3300`, ícono y etiqueta `#8A5A00` | Ventana "Tienes situaciones pendientes" de la transferencia y avisos de evaluaciones pendientes del resumen |
+| Iconografía de las vistas | Terminado | `assets/icons/*.svg` → `src/components/icons/icon-data.ts` (`node scripts/generate-icons.mjs`) | Íconos exportados de Figma con trazo `currentColor`; incluye `star` de la encuesta de utilidad |
+| Barra de progreso | Terminado | Pista `#E6E3FA` (escritorio) o `brand-pale` (móvil), relleno `brand-blue` o degradado | Postest móvil: pista `brand-pale` de 12 px con relleno degradado según la pregunta |
+| Puntajes del resumen | Terminado | Escritorio: caja `page` con etiqueta 13 px `brand-stone` y valor Space Grotesk 22 px; móvil: caja `brand-pale` con valor de 24 px | "Sin resultado" usa el mismo estilo que el puntaje |
 | Foco visible | En proceso | Botones y navegación | Anillo de 3 px `brand-deep` según el componente Button (Focus) |
