@@ -64,7 +64,7 @@ export function ClosingMobileFrame({
   children: ReactNode;
 }) {
   return (
-    <MobileFrame navigation={<span className="whitespace-pre">{navigation}</span>}>
+    <MobileFrame navigation={<span className="whitespace-pre-wrap">{navigation}</span>}>
       <div className="flex w-full flex-col gap-2">
         <MobileStageProgress stage={stage} total={CLOSING_STAGES.total} />
         <MobileHeading

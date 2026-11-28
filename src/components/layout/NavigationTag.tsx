@@ -18,7 +18,7 @@ export function NavigationTag({ children }: { children: ReactNode }) {
       >
         Nukyro
       </Link>
-      <div className="min-w-0 flex-1 truncate text-right text-sm leading-5 text-lilac">{children}</div>
+      <div className="min-w-0 flex-1 text-right text-sm leading-5 text-lilac">{children}</div>
       <MobileMenu />
     </nav>
   );
