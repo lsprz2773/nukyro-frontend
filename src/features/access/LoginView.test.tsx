@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -28,6 +28,14 @@ describe("LoginView", () => {
     expect(desktop.getByText("Escribe tu correo electrónico.")).toBeInTheDocument();
     expect(desktop.getByText("Escribe tu contraseña.")).toBeInTheDocument();
     expect(routerMock.push).not.toHaveBeenCalled();
+  });
+
+  it("moves the focus to the first field with an error", async () => {
+    render(<LoginView />);
+    const desktop = layout("desktop");
+    await userEvent.type(desktop.getByLabelText("Correo electrónico"), "tu@correo.com");
+    await userEvent.click(desktop.getByRole("button", { name: "Iniciar sesión" }));
+    await waitFor(() => expect(desktop.getByLabelText("Contraseña")).toHaveFocus());
   });
 
   it("clears the error of a field when it is edited", async () => {
