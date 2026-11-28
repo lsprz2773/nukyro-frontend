@@ -95,6 +95,8 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 33 | Aviso con ícono (info, éxito, error) | Escritorio | Terminado | `src/components/ui/Notice.tsx` | Éxito: #E8F6EE / #174D33 / ícono #1F7A4D |
 | 34 | Tarjeta · ícono, título y texto (fila de 3) | Escritorio | Terminado | `src/components/ui/FeatureCard.tsx` | Introducción, desenlace y recorrido |
 | 35 | Marco del caso (riel con Contexto, foto móvil estirada) | Ambas | Terminado | `src/features/case/CaseLayout.tsx` | Migas "Simulador / Caso de becas" en móvil |
+| 36 | Marco de cierre (riel con Progreso activo) | Ambas | Terminado | `src/features/closing/ClosingLayout.tsx` | Postest, transferencia y resumen; "Contexto" abre la introducción del caso |
+| 37 | Tu avance · preguntas numeradas | Ambas | Terminado | `src/features/posttest/PosttestView.tsx` (`ProgressNumbers`) | Tres números alrededor de la pregunta actual y "…"; escritorio en píldoras, móvil en botones de 54 × 48 px |
 
 ## Componentes pendientes de validar
 
