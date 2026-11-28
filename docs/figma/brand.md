@@ -1,0 +1,75 @@
+# Marca: fundamentos visuales
+
+Fuente: página de Figma **"Foundations"** (nodo `28:16`), versión inicial de octubre de 2026. Los valores de marca vienen del Manual de identidad de EthicaCode (págs. 8–10). Lo que Figma marca como **propuesta** no es oficial todavía.
+
+## Colores de marca (primitivos)
+
+| Nombre | Token Figma | Hex |
+|--------|-------------|-----|
+| Azul vivo | `blue/vivid` | `#4737FF` |
+| Azul profundo | `blue/deep` | `#202038` |
+| Naranja vivo | `orange/vivid` | `#F75D03` |
+| Azul pálido | `blue/pale` | `#D1CDFF` |
+| Gris piedra | `gray/stone` | `#5E5E6A` |
+| Blanco papel | `white` | `#FFFFFF` |
+
+## Colores semánticos (propuesta)
+
+Alias hacia los colores de marca. Hay que validarlos en las pantallas.
+
+| Rol | Token |
+|-----|-------|
+| Fondo de página | `background/page` |
+| Superficie | `background/surface` |
+| Texto principal | `text/primary` |
+| Texto secundario | `text/secondary` |
+| Acción principal | `action/primary` |
+| Acción de decisión | `action/decision` |
+| Texto de decisión | `action/decision-text` |
+
+## Degradados de marca
+
+Uso restringido a portada, fondo destacado y al recurso oficial de Nodi. El logotipo permanece plano.
+
+| Token | Valor |
+|-------|-------|
+| `gradient/brand/primary` | `#101018` → `#3529BF` → `#4737FF` → `#ACA5FF` |
+| `gradient/brand/nodi` | `#3529BF` → `#4737FF` → `#ACA5FF` |
+
+No aplicar el degradado a botones ni al logotipo sin aprobación. Validar el contraste del texto sobre el degradado.
+
+## Tipografía
+
+| Estilo | Fuente | Tamaño |
+|--------|--------|--------|
+| Heading/H1 | Space Grotesk Bold | 32 px |
+| Heading/H2 | Space Grotesk Bold | 22 px |
+| Body/Default | Inter Regular | 16 px |
+| Body/Secondary | Inter Regular | 14 px |
+| Code/Default | JetBrains Mono Regular | 14 px |
+
+Space Grotesk se usa para títulos, Inter para lectura y JetBrains Mono para datos.
+
+## Espaciado (propuesta)
+
+Escala base de 4 px: `4`, `8`, `12`, `16`, `24`, `32`, `48`.
+
+## Radios (propuesta)
+
+| Token | Valor |
+|-------|-------|
+| `none` | 0 px |
+| `sm` | 4 px |
+| `md` | 8 px |
+| `lg` | 12 px |
+| `xl` | 16 px |
+| `full` | 9999 px |
+
+## Reglas
+
+- Naranja: reservado para acciones de elegir. Sobre naranja, el texto va en azul profundo, no en blanco.
+- El color no comunica por sí solo. Errores, selección y confirmación deben llevar texto o símbolos.
+- Texto normal (WCAG AA): contraste mínimo 4.5:1. Texto grande: mínimo 3:1.
+- Pendiente de definir: tamaños de controles, grid responsivo, iconografía de UI, estados y foco visible.
+- Las propuestas de espaciado, radios y semántica no sustituyen las reglas de marca.
+- Nodi: solo usar el SVG o la animación oficial. El marcador actual no es el personaje final.
