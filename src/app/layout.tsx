@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 
 import { HydrationMarker } from "@/components/HydrationMarker";
@@ -27,7 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: MOTION_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
-        {children}
+        {/* Crossfade between pages (React view transitions, see globals.css). */}
+        <ViewTransition>{children}</ViewTransition>
         <HydrationMarker />
       </body>
     </html>

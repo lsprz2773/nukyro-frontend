@@ -170,3 +170,33 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Page changes: a 200 ms crossfade (React <ViewTransition> in the root layout). It is a fade, so it
+ * stays with "Reducidas"; "Sin animaciones" and the OS setting without JavaScript turn it off.
+ * Clicks pass through the transition overlay to the live page.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 200ms;
+}
+
+:root[data-motion="none"]::view-transition-group(*),
+:root[data-motion="none"]::view-transition-old(*),
+:root[data-motion="none"]::view-transition-new(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion])::view-transition-group(*),
+  :root:not([data-motion])::view-transition-old(*),
+  :root:not([data-motion])::view-transition-new(*) {
+    animation-duration: 0s !important;
+  }
+}
