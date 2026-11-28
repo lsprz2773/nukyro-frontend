@@ -20,12 +20,12 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 10 | 01 · Acciones / Botones | Button | Decision · Hover | 19:28 | Aprobado | Pendiente |  |  |
 | 11 | 01 · Acciones / Botones | Button | Decision · Focus | 19:30 | Aprobado | Pendiente |  |  |
 | 12 | 01 · Acciones / Botones | Button | Decision · Disabled | 19:32 | Aprobado | Pendiente |  |  |
-| 13 | 02 · Selección / Opciones de decisión | Decision Option | Default | 19:38 | Aprobado | Pendiente |  |  |
+| 13 | 02 · Selección / Opciones de decisión | Decision Option | Default | 19:38 | Aprobado | En proceso | `src/features/case/DecisionOptions.tsx` | Opciones de decisión del simulador (escritorio y móvil) |
 | 14 | 02 · Selección / Opciones de decisión | Decision Option | Hover | 19:44 | Aprobado | Pendiente |  |  |
 | 15 | 02 · Selección / Opciones de decisión | Decision Option | Focus | 19:50 | Aprobado | Pendiente |  |  |
 | 16 | 02 · Selección / Opciones de decisión | Decision Option | Selected | 19:56 | Aprobado | Pendiente |  |  |
 | 17 | 02 · Selección / Opciones de decisión | Decision Option | Disabled | 19:62 | Aprobado | Pendiente |  |  |
-| 18 | 03 · Escenarios / Tarjeta | Scenario Card | — | 19:72 | Aprobado | Pendiente |  |  |
+| 18 | 03 · Escenarios / Tarjeta | Scenario Card | — | 19:72 | Aprobado | En proceso | `src/features/case/SimulatorView.tsx` | "Situación actual" en móvil |
 | 19 | 04 · Evaluaciones / Preguntas y respuestas | Evaluation / Question | — | 25:28 | Aprobado | En proceso | `src/features/pretest` | Pregunta y opciones de la evaluación inicial (escritorio y móvil) |
 | 20 | 04 · Evaluaciones / Preguntas y respuestas | Control / Radio | — | 25:32 | Aprobado | En proceso | `src/features/pretest` | Pregunta y opciones de la evaluación inicial (escritorio y móvil) |
 | 21 | 04 · Evaluaciones / Preguntas y respuestas | Control / Checkbox | — | 25:35 | Aprobado | En proceso | `src/components/ui/Checkbox.tsx` | Variantes desktop (caja de 24 px) y mobile (glifos) de las vistas de registro, con input nativo |

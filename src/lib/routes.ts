@@ -7,8 +7,6 @@ export const ROUTES = {
   pretest: "/pretest",
   caseIntro: "/case",
   simulator: "/case/simulator",
-  support: "/case/support",
-  confirmDecision: "/case/confirm",
   outcome: "/case/outcome",
   journey: "/case/journey",
   posttest: "/posttest",

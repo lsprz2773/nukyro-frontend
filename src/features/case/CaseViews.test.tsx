@@ -5,6 +5,7 @@ import { layout } from "@/test/layout";
 import { navigationMock, routerMock } from "@/test/next-navigation";
 
 import { CaseIntroView } from "./CaseIntroView";
+import { SimulatorView } from "./SimulatorView";
 
 vi.mock("next/navigation", () => navigationMock);
 
@@ -34,5 +35,13 @@ describe("case views", () => {
       "/case/simulator",
     );
     expect(layout("mobile").getByText("Contexto:")).toBeInTheDocument();
+  });
+
+  it("asks to choose an option before confirming (Simulador de decisiones)", () => {
+    render(<SimulatorView />);
+    const desktop = layout("desktop");
+    expect(desktop.getByRole("heading", { name: "¿Compartirías el listado completo de becarios?" })).toBeInTheDocument();
+    expect(desktop.getByRole("button", { name: "Elige una opción" })).toBeDisabled();
+    expect(layout("mobile").getByRole("button", { name: "Confirmar decisión" })).toBeDisabled();
   });
 });

@@ -13,8 +13,9 @@ export interface ModalProps {
    * `desktop`: dark veil rgba(20, 20, 40, 0.45) over the whole screen ("Ventana" frames).
    * `mobile`: #202038 at 38 % ("Fondo atenuado").
    * `drawer`: full-height panel on the right over rgba(20, 20, 40, 0.35) ("Panel lateral").
+   * `drawer-left`: same panel next to the side rail (88 px from the left edge).
    */
-  variant: "desktop" | "mobile" | "drawer";
+  variant: "desktop" | "mobile" | "drawer" | "drawer-left";
   className?: string;
   children: ReactNode;
 }
@@ -73,12 +74,14 @@ export function Modal({ open, onClose, labelledBy, variant, className, children 
 
   if (!open) return null;
 
-  const drawer = variant === "drawer";
+  const drawer = variant === "drawer" || variant === "drawer-left";
   return (
     <div
       className={cn(
         "fixed inset-0 z-50 flex",
-        drawer ? "justify-end" : "items-center justify-center p-4",
+        variant === "drawer" && "justify-end",
+        variant === "drawer-left" && "justify-start pl-[88px]",
+        !drawer && "items-center justify-center p-4",
       )}
     >
       <div
