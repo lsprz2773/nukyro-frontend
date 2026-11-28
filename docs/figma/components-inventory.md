@@ -99,6 +99,9 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 37 | Tu avance · preguntas numeradas | Ambas | Terminado | `src/features/posttest/PosttestView.tsx` (`ProgressNumbers`) | Tres números alrededor de la pregunta actual y "…"; escritorio en píldoras, móvil en botones de 54 × 48 px |
 | 38 | Situaciones · pestañas y lista con estado | Ambas | Terminado | `src/features/transfer/TransferView.tsx` | Escritorio: pestañas con ícono (ojo, reloj, check #1F7A4D); móvil: filas con ● / ✓ / ○ y leyenda |
 | 39 | Etiqueta de estado (ícono + texto) | Escritorio | Terminado | `src/components/ui/StatusBadge.tsx` | Tonos éxito (#E8F6EE / #1F7A4D), advertencia (#FFF4DC / #8A5A00) e info (tint / brand-blue) |
+| 40 | Tarjeta de resultado (ícono, título, etiqueta y enlace) | Escritorio | Terminado | `src/features/summary/SummaryView.tsx` (`ResultCard`) | Puntajes en cajas `page`; enlaces con flecha al final (`TextLink iconPosition="end"`) |
+| 41 | Encuesta de utilidad (voluntaria) | Ambas | Terminado | `src/features/summary/SummaryView.tsx` | Escritorio: franja `tint` con estrella, "Omitir" y botón pequeño; móvil: tarjeta con píldora "Voluntaria" |
+| 42 | Acceso de consulta (Reference Item con chevron) | Móvil | Terminado | `src/features/summary/SummaryView.tsx` (`AccessLink`) | Enlace a desenlace y recorrido |
 
 ## Componentes pendientes de validar
 

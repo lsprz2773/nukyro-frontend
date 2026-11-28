@@ -6,10 +6,19 @@ import { cn } from "@/lib/cn";
 
 export interface TextLinkProps extends ComponentProps<typeof Link> {
   icon?: IconName;
+  /** Where the icon goes: before the text (default) or after it ("Ver desenlace del caso →"). */
+  iconPosition?: "start" | "end";
 }
 
 /** Desktop text link ("Enlace · …"): 15 px semibold blue, 8 px padding, optional 18 px icon. */
-export function TextLink({ icon, className, children, ...props }: TextLinkProps) {
+export function TextLink({
+  icon,
+  iconPosition = "start",
+  className,
+  children,
+  ...props
+}: TextLinkProps) {
+  const glyph = icon && <Icon name={icon} size={18} className="shrink-0" />;
   return (
     <Link
       className={cn(
@@ -18,8 +27,9 @@ export function TextLink({ icon, className, children, ...props }: TextLinkProps)
       )}
       {...props}
     >
-      {icon && <Icon name={icon} size={18} className="shrink-0" />}
+      {iconPosition === "start" && glyph}
       {children}
+      {iconPosition === "end" && glyph}
     </Link>
   );
 }
