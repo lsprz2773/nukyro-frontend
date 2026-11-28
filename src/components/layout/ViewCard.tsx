@@ -2,6 +2,12 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
+/**
+ * The card is 15 % wider than in Figma (920 → 1056 px, 640 → 736 px), as asked after reviewing the
+ * views on wide screens; it still fits the 1440 px frame next to the rail.
+ */
+const WIDTH_FACTOR = 1.15;
+
 /** "Tarjeta centrada" of the desktop views: white, 24 px radius, items centered with 20 px gaps. */
 export function ViewCard({
   width,
@@ -15,7 +21,7 @@ export function ViewCard({
 }) {
   return (
     <section
-      style={{ width }}
+      style={{ width: Math.round((width * WIDTH_FACTOR) / 8) * 8 }}
       className={cn(
         "flex max-w-full flex-col items-center gap-5 rounded-3xl border border-line bg-white px-14 pt-7 pb-8",
         className,

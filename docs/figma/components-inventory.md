@@ -70,13 +70,13 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 8 | Consejo de Nukyo | Móvil | Terminado | `src/components/nukyo/NukyoTip.tsx` | Usa `<Nukyo />`; estado fijo, TODO(backend) |
 | 9 | Acción principal · degradado | Móvil | Terminado | `src/components/ui/Button.tsx` (`variant="gradient"`) |  |
 | 10 | Íconos de línea (icon/*) | Ambas | Terminado | `src/components/icons/Icon.tsx` | Exportados de Figma a `assets/icons`; `node scripts/generate-icons.mjs` los convierte |
-| 11 | Tarjeta centrada | Escritorio | Terminado | `src/components/layout/ViewCard.tsx` (`ViewCard`) | Ancho por vista (920 o 640 px) |
+| 11 | Tarjeta centrada | Escritorio | Terminado | `src/components/layout/ViewCard.tsx` (`ViewCard`) | 15 % más ancha que en Figma a pedido de Luis: 1056 px (Figma 920) y 736 px en acceso (Figma 640) |
 | 12 | Tarjeta móvil (borde lila) | Móvil | Terminado | `src/components/layout/ViewCard.tsx` (`MobileCard`) |  |
 | 13 | Cabecera móvil (antetítulo, título y subtítulo) | Móvil | Terminado | `src/components/layout/ViewCard.tsx` (`MobileHeading`) | Palabra con degradado con `Highlight` |
 | 14 | Palabra con degradado de marca | Móvil | Terminado | `src/components/ui/Highlight.tsx` | El degradado abarca todo el título, como en Figma |
 | 15 | Enlace · texto con ícono | Escritorio | Terminado | `src/components/ui/TextLink.tsx` | "Aviso de privacidad", "Volver al inicio", "Crear cuenta" |
 | 16 | Entrada · correo y contraseña | Ambas | Terminado | `src/components/ui/TextField.tsx` | Con control "Mostrar contraseña" en móvil |
-| 17 | Imagen de la etapa · marcador | Escritorio | Terminado | `src/components/ui/StageBanner.tsx` | Fondo lila con ícono cuando la etapa no tiene imagen |
+| 17 | Imagen de la etapa · marcador | Escritorio | Terminado | `src/components/ui/StageBanner.tsx` | Fondo lila con ícono cuando la etapa no tiene imagen. El círculo de Nukyo mide 128 px (Figma 100) a pedido de Luis, centrado en el borde inferior de la imagen |
 | 18 | Botón secundario · borde azul | Escritorio | Terminado | `src/components/ui/Button.tsx` (`variant="outline"`) |  |
 | 19 | Botón secundario · lila | Móvil | Terminado | `src/components/ui/Button.tsx` (`variant="soft"`) |  |
 | 20 | Casilla · aviso de privacidad | Ambas | Terminado | `src/components/ui/Checkbox.tsx` | Sin marcar y marcada |

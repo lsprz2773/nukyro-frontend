@@ -12,10 +12,14 @@ export interface StageBannerProps {
   nukyo?: NukyoAvatarProps["state"];
 }
 
+/** Nukyo's circle in the banner: 128 px (Figma: 100 px), centred on the bottom edge of the picture. */
+const NUKYO_SIZE = 128;
+const PICTURE_HEIGHT = 156;
+
 /** "Banner de etapa + Nukyo": 156 px stage picture with Nukyo overlapping its bottom edge. */
 export function StageBanner({ image, action, nukyo }: StageBannerProps) {
   return (
-    <div className="relative h-[206px] w-full shrink-0">
+    <div className="relative w-full shrink-0" style={{ height: PICTURE_HEIGHT + NUKYO_SIZE / 2 }}>
       <div className="absolute inset-x-0 top-0 h-[156px] overflow-hidden rounded-2xl bg-placeholder">
         {image ? (
           <Image src={image} alt="" fill sizes="808px" className="object-cover" priority />
@@ -28,7 +32,12 @@ export function StageBanner({ image, action, nukyo }: StageBannerProps) {
         )}
         {action && <div className="absolute right-3 bottom-3">{action}</div>}
       </div>
-      <NukyoAvatar state={nukyo} className="absolute top-[106px] left-1/2 -translate-x-1/2" />
+      <NukyoAvatar
+        state={nukyo}
+        size={NUKYO_SIZE}
+        className="absolute left-1/2 -translate-x-1/2"
+        style={{ top: PICTURE_HEIGHT - NUKYO_SIZE / 2 }}
+      />
     </div>
   );
 }
