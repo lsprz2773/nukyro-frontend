@@ -44,3 +44,17 @@ test.describe("access · register", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 });
+
+test.describe("access · register with the notice read", () => {
+  test("marks the privacy notice and keeps it after a failed submit", async ({ page, view }) => {
+    await page.goto("/register");
+    const notice = view.getByRole("checkbox", { name: /He leído el/ });
+    await notice.check();
+    await expect(notice).toBeChecked();
+    await view.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(view.getByText("Escribe tu correo electrónico.")).toBeVisible();
+    await expect(notice).toBeChecked();
+    await notice.uncheck();
+    await expect(notice).not.toBeChecked();
+  });
+});
