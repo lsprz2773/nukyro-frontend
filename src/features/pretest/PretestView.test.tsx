@@ -1,0 +1,33 @@
+import { act, render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { layout } from "@/test/layout";
+import { navigationMock } from "@/test/next-navigation";
+
+import { QUESTIONS, SIMULATED_SEND_MS } from "./content";
+import { PretestView } from "./PretestView";
+
+vi.mock("next/navigation", () => navigationMock);
+
+describe("PretestView", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("blocks moving on until an option is chosen (Pregunta sin responder)", async () => {
+    render(<PretestView />);
+    const desktop = layout("desktop");
+    expect(desktop.getByText("ANTES DE CONOCER EL CASO · PREGUNTA 1 DE 5")).toBeInTheDocument();
+    expect(desktop.getByRole("button", { name: "Elige una opción" })).toBeDisabled();
+    expect(desktop.getByRole("link", { name: "Volver a instrucciones" })).toHaveAttribute(
+      "href",
+      "/instructions",
+    );
+    expect(layout("mobile").getByRole("button", { name: "Siguiente pregunta" })).toBeDisabled();
+    await userEvent.click(desktop.getByRole("radio", { name: /Que permita conocer/ }));
+    expect(desktop.getByRole("radio", { name: /Que permita conocer/ })).toBeChecked();
+    await userEvent.click(desktop.getByRole("button", { name: "Siguiente pregunta" }));
+    expect(desktop.getByRole("heading", { name: QUESTIONS[1].title })).toBeInTheDocument();
+    await userEvent.click(desktop.getByRole("button", { name: "Anterior" }));
+    expect(desktop.getByRole("radio", { name: /Que permita conocer/ })).toBeChecked();
+  });
+});

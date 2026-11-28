@@ -26,10 +26,10 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 16 | 02 · Selección / Opciones de decisión | Decision Option | Selected | 19:56 | Aprobado | Pendiente |  |  |
 | 17 | 02 · Selección / Opciones de decisión | Decision Option | Disabled | 19:62 | Aprobado | Pendiente |  |  |
 | 18 | 03 · Escenarios / Tarjeta | Scenario Card | — | 19:72 | Aprobado | Pendiente |  |  |
-| 19 | 04 · Evaluaciones / Preguntas y respuestas | Evaluation / Question | — | 25:28 | Aprobado | Pendiente |  |  |
-| 20 | 04 · Evaluaciones / Preguntas y respuestas | Control / Radio | — | 25:32 | Aprobado | Pendiente |  |  |
+| 19 | 04 · Evaluaciones / Preguntas y respuestas | Evaluation / Question | — | 25:28 | Aprobado | En proceso | `src/features/pretest` | Pregunta y opciones de la evaluación inicial (escritorio y móvil) |
+| 20 | 04 · Evaluaciones / Preguntas y respuestas | Control / Radio | — | 25:32 | Aprobado | En proceso | `src/features/pretest` | Pregunta y opciones de la evaluación inicial (escritorio y móvil) |
 | 21 | 04 · Evaluaciones / Preguntas y respuestas | Control / Checkbox | — | 25:35 | Aprobado | En proceso | `src/components/ui/Checkbox.tsx` | Variantes desktop (caja de 24 px) y mobile (glifos) de las vistas de registro, con input nativo |
-| 22 | 05 · Evaluaciones / Navegación | Navegación de preguntas | Default | 25:41 | Aprobado | Pendiente |  |  |
+| 22 | 05 · Evaluaciones / Navegación | Navegación de preguntas | Default | 25:41 | Aprobado | En proceso | `src/features/pretest/PretestDesktop.tsx` | Anterior / Siguiente pregunta / Revisar respuestas y puntos de avance |
 | 23 | 06 · Formularios / Inputs | Text Field | Default | 19:105 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
 | 24 | 06 · Formularios / Inputs | Text Field | Focus | 19:109 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
 | 25 | 06 · Formularios / Inputs | Text Field | Error | 19:113 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
@@ -90,6 +90,9 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 28 | Etiqueta · Contenido ilustrativo | Ambas | Terminado | `src/features/instructions/InstructionsView.tsx` | Escritorio: fondo #FFF4DC, texto #8A5A00; móvil: píldora lila |
 | 29 | Panel lateral (velo + panel derecho) | Escritorio | Terminado | `src/components/ui/Modal.tsx` (`variant="drawer"`) | Velo rgba(20,20,40,0.35), panel de 520 px |
 | 30 | Apartado del aviso (Reference Item) | Ambas | Terminado | `src/features/instructions/NoticeDetail.tsx` | Escritorio: tarjeta gris; móvil: título y texto |
+| 31 | Opción de respuesta (letra + radio) | Ambas | Terminado | `src/features/pretest/PretestDesktop.tsx`, `PretestMobile.tsx` | Radio nativo; escritorio con letra y check, móvil con ◯ / ◉ |
+| 32 | Avance de preguntas (puntos) | Escritorio | Terminado | `src/features/pretest/PretestDesktop.tsx` | Actual en azul, respondidas en lila |
+| 33 | Aviso con ícono (info, éxito, error) | Escritorio | Terminado | `src/components/ui/Notice.tsx` | Éxito: #E8F6EE / #174D33 / ícono #1F7A4D |
 
 ## Componentes pendientes de validar
 
