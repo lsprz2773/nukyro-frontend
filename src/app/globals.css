@@ -35,6 +35,20 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
+  /*
+   * Figma writes most texts with line height "normal" (the font's own, about 1.21 for Inter)
+   * unless it gives an explicit value. Tailwind's text sizes default to 1.5 or more, which made
+   * the views taller than the design; texts with an explicit leading-* keep their value.
+   */
+  --text-xs--line-height: normal;
+  --text-sm--line-height: normal;
+  --text-base--line-height: normal;
+  --text-lg--line-height: normal;
+  --text-xl--line-height: normal;
+  --text-2xl--line-height: normal;
+  --text-3xl--line-height: normal;
+  --text-4xl--line-height: normal;
+
 }
 
 @utility bg-brand-gradient {
@@ -69,4 +83,12 @@
 html {
   color: var(--color-brand-deep);
   font-family: var(--font-sans);
+}
+
+/* Same reason as the --text-*--line-height tokens: arbitrary sizes (text-[15px]) inherit this. */
+@layer base {
+  html,
+  :host {
+    line-height: normal;
+  }
 }

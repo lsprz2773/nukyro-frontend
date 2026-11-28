@@ -85,6 +85,7 @@ Tokens en `src/app/globals.css` (Tailwind v4, `@theme`). Se pueden ver en `/desi
 | Colores semánticos | Pendiente | | Siguen como propuesta en Figma |
 | Degradados de marca | Terminado | `bg-brand-gradient`, `text-brand-gradient`, `gradient-text-host` + `Highlight`, `text-nodi-gradient`, `bg-mobile-page` | En los títulos móviles el degradado abarca todo el título y solo se ve en la palabra resaltada |
 | Tipografía | Terminado | `next/font/google` en `src/app/layout.tsx` | `font-display` (Space Grotesk), `font-sans` (Inter, por defecto), `font-mono` (JetBrains Mono) |
+| Interlineado | Terminado | `--text-*--line-height: normal` y `line-height: normal` en `html` (`src/app/globals.css`) | Figma usa el interlineado propio de la fuente salvo que indique un valor; los textos con valor explícito usan `leading-*`. Antes las vistas de escritorio quedaban de 10 a 60 px más altas |
 | Espaciado | Terminado | Escala de Tailwind (4 px) | Los valores de las vistas que salen de la escala se usan tal cual |
 | Radios | Terminado | Escala de Tailwind | `rounded-lg` 8, `rounded-xl` 12, `rounded-2xl` 16, `rounded-3xl` 24 |
 | Colores de estado | En proceso | Error: fondo `#FDECEE`, texto `#6B1420`, ícono `#B42335`; botón ocupado `#E4E2F0` | Tomados de Bienvenida · Error de comprobación y Comprobando sesión |
