@@ -88,6 +88,7 @@ Tokens en `src/app/globals.css` (Tailwind v4, `@theme`). Se pueden ver en `/desi
 | Espaciado | Terminado | Escala de Tailwind (4 px) | Los valores de las vistas que salen de la escala se usan tal cual |
 | Radios | Terminado | Escala de Tailwind | `rounded-lg` 8, `rounded-xl` 12, `rounded-2xl` 16, `rounded-3xl` 24 |
 | Colores de estado | En proceso | Error: fondo `#FDECEE`, texto `#6B1420`, ícono `#B42335`; botón ocupado `#E4E2F0` | Tomados de Bienvenida · Error de comprobación y Comprobando sesión |
+| Colores de éxito | Terminado | Fondo `#E8F6EE`, texto `#174D33`, ícono y etiqueta `#1F7A4D` | Evaluación inicial enviada y revisión |
 | Etiquetas de prototipo | Terminado | Fondo `#FFF4DC`, texto `#8A5A00` | "Contenido ilustrativo" y "PROTOTIPO" en Instrucciones |
 | Barra de progreso | Terminado | Pista `#E6E3FA` (escritorio) o `brand-pale` (móvil), relleno `brand-blue` o degradado | |
 | Foco visible | En proceso | Botones y navegación | Anillo de 3 px `brand-deep` según el componente Button (Focus) |
