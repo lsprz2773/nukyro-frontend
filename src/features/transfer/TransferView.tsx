@@ -12,6 +12,7 @@ import { StepTransition, useStepDirection } from "@/components/ui/StepTransition
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ClosingDesktopFrame, ClosingMobileFrame, CLOSING_STAGES } from "@/features/closing/ClosingLayout";
 import { cn } from "@/lib/cn";
+import type { NukyoState } from "@/lib/nukyo";
 import { ROUTES } from "@/lib/routes";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { STEP_TITLE, useFocusStepTitle } from "@/lib/useFocusStepTitle";
@@ -28,6 +29,13 @@ const STATUS: Record<
   answered: { label: "Respondida", icon: "check", desktop: "text-[#1f7a4d]", glyph: "✓", mobile: "text-brand-stone" },
   pending: { label: "Pendiente", icon: "clock", desktop: "text-brand-stone", glyph: "○", mobile: "text-brand-stone" },
 };
+
+/** Nukyo warns about pending situations and thinks while the send is confirmed. */
+function nukyoOf(transfer: Transfer): NukyoState {
+  if (transfer.dialog === "pending") return "alert";
+  if (transfer.dialog === "confirm") return "thinking";
+  return "idle";
+}
 
 interface ViewProps {
   transfer: Transfer;
@@ -46,7 +54,7 @@ export function TransferDesktop({ transfer }: ViewProps) {
     >
       <ViewCard width={920}>
         {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner nukyo="idle" />
+        <StageBanner nukyo={nukyoOf(transfer)} />
         <TipBubble>{TIP}</TipBubble>
         <ol aria-label="Situaciones" className="flex w-full items-start gap-2">
           {SITUATIONS.map((_, i) => {
@@ -242,7 +250,7 @@ export function TransferMobile({ transfer }: ViewProps) {
         )}
       </div>
       <div className="w-full p-4">
-        <NukyoTip>{TIP}</NukyoTip>
+        <NukyoTip state={nukyoOf(transfer)}>{TIP}</NukyoTip>
       </div>
     </ClosingMobileFrame>
   );

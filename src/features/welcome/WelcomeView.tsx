@@ -14,6 +14,7 @@ import { Highlight } from "@/components/ui/Highlight";
 import { StageBanner } from "@/components/ui/StageBanner";
 import { TextLink } from "@/components/ui/TextLink";
 import { TipBubble } from "@/components/ui/TipBubble";
+import type { NukyoState } from "@/lib/nukyo";
 import { ROUTES } from "@/lib/routes";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 
@@ -52,6 +53,15 @@ const ACTIVITIES = [
   desktopIcon: IconName;
   mobileIcon: { image: string } | { icon: IconName };
 }>;
+
+/** Nukyo while the session is checked: thinking, then alert when the check fails. */
+const NUKYO_BY_BLOCK: Record<SessionBlock, NukyoState> = {
+  none: "idle",
+  "in-progress": "wink",
+  finished: "wink",
+  checking: "thinking",
+  error: "alert",
+};
 
 /** Copy of the session block per state. */
 const SESSION_COPY: Record<SessionBlock, { title: string; desktop: string; mobile: string }> = {
@@ -161,7 +171,7 @@ export function WelcomeDesktop({ session }: { session: WelcomeSession }) {
     >
       <ViewCard width={920}>
         {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner image="/images/case-scholarship.png" nukyo="idle" />
+        <StageBanner image="/images/case-scholarship.png" nukyo={NUKYO_BY_BLOCK[session.block]} />
         <TipBubble>{TIP}</TipBubble>
         <div className="flex w-full flex-col items-center gap-2 text-center">
           <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
@@ -278,7 +288,7 @@ export function WelcomeMobile({ session }: { session: WelcomeSession }) {
           ))}
         </ul>
       </MobileCard>
-      <NukyoTip>{TIP}</NukyoTip>
+      <NukyoTip state={NUKYO_BY_BLOCK[session.block]}>{TIP}</NukyoTip>
       <section
         aria-label="Estado de sesión"
         aria-live="polite"

@@ -248,7 +248,7 @@ export function PretestMobile({ pretest }: { pretest: Pretest }) {
         </div>
       </StepTransition>
       <div className="w-full p-4">
-        <NukyoTip>{TIPS[pretest.screen]}</NukyoTip>
+        <NukyoTip state={pretest.nukyo}>{TIPS[pretest.screen]}</NukyoTip>
       </div>
     </MobileFrame>
   );

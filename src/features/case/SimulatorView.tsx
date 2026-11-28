@@ -28,7 +28,7 @@ export function SimulatorDesktop({ simulator }: { simulator: Simulator }) {
         {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
         <StageBanner
           image="/images/case-scholarship.png"
-          nukyo="idle"
+          nukyo={simulator.panel === "confirm" ? "thinking" : simulator.selected ? "wide" : "idle"}
           action={
             <button
               type="button"
@@ -119,7 +119,7 @@ export function SimulatorMobile({ simulator }: { simulator: Simulator }) {
           Confirmar decisión
         </Button>
       </div>
-      <NukyoTip>{DILEMMA.tip}</NukyoTip>
+      <NukyoTip state={simulator.selected ? "wide" : "idle"}>{DILEMMA.tip}</NukyoTip>
     </CaseMobileFrame>
   );
 }

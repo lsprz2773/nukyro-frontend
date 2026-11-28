@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/icons/Icon";
 import type { StatusBadgeTone } from "@/components/ui/StatusBadge";
+import type { NukyoState } from "@/lib/nukyo";
 import { ROUTES, type Route } from "@/lib/routes";
 
 /**
@@ -32,6 +33,8 @@ export interface SummaryContent {
   /** "Decisiones y consecuencias" (desktop) / "Comprensión de tu recorrido" (mobile). */
   causal: { text: string; badge: Badge; mobile: string };
   action: { label: string; href: Route; icon: IconName };
+  /** Nukyo celebrates the available results and points to what is pending. */
+  nukyo: NukyoState;
 }
 
 const AVAILABLE: SummaryContent = {
@@ -62,6 +65,7 @@ const AVAILABLE: SummaryContent = {
     mobile: "✓ Resultado disponible",
   },
   action: { label: "Volver al inicio", href: ROUTES.welcome, icon: "home" },
+  nukyo: "wink",
 };
 
 const PENDING: SummaryContent = {
@@ -91,6 +95,7 @@ const PENDING: SummaryContent = {
   },
   // TODO(backend): open the evaluation that is still pending.
   action: { label: "Continuar evaluación", href: ROUTES.journey, icon: "arrow-right" },
+  nukyo: "notify",
 };
 
 const COMPARISON_PENDING: SummaryContent = {

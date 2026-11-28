@@ -277,7 +277,7 @@ export function PretestDesktop({ pretest }: { pretest: Pretest }) {
     >
       <ViewCard width={920}>
         {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner nukyo="idle" />
+        <StageBanner nukyo={pretest.nukyo} />
         <TipBubble>{TIPS[pretest.screen]}</TipBubble>
         <StepTransition
           stepKey={pretest.step}

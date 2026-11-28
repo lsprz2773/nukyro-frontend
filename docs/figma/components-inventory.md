@@ -108,6 +108,7 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 46 | Ajuste de animaciones | Ambas | Terminado | `src/components/settings/MotionSetting.tsx` | Grupo de radios: Según el sistema, Reducidas, Sin animaciones |
 | 47 | Menú móvil | Móvil | Terminado | `src/components/layout/MobileMenu.tsx` | Botón a la derecha de la barra oscura (Figma no lo tiene): ventana con Inicio, Caso, Progreso, Ayuda, cuenta y Animaciones. "Nukyro" ya no ocupa 120 px fijos y las migas se alinean a la derecha |
 | 48 | Transición de paso | Ambas | Terminado | `src/components/ui/StepTransition.tsx` | Pretest, postest y transferencia: el contenido nuevo entra con fundido y 8 px desde el lado del avance (200 ms); con "Reducidas" solo fundido |
+| 49 | Estados de Nukyo por acción | Ambas | Terminado | Vistas de bienvenida, pretest, simulador, transferencia y resumen | Pensando al comprobar o enviar, guiño al terminar, alerta o sorpresa ante un error o pendientes, atento al elegir una opción. TODO(backend): seguir el avance real |
 
 ## Componentes pendientes de validar
 

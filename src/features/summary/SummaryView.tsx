@@ -64,7 +64,7 @@ export function SummaryDesktop({ content, survey, actionRef }: ViewProps) {
     <ClosingDesktopFrame eyebrow="CIERRE · CASO DE BECAS" title="Tu aprendizaje" stage={CLOSING_STAGES.summary}>
       <ViewCard width={920}>
         {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner image="/images/case-scholarship.png" nukyo="idle" />
+        <StageBanner image="/images/case-scholarship.png" nukyo={content.nukyo} />
         <TipBubble>{TIP}</TipBubble>
         <div className="flex w-full flex-col items-center gap-2 text-center">
           <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
@@ -276,7 +276,7 @@ export function SummaryMobile({ content, survey, actionRef }: ViewProps) {
         </ButtonLink>
       </div>
       <div className="w-full p-4">
-        <NukyoTip>{TIP}</NukyoTip>
+        <NukyoTip state={content.nukyo}>{TIP}</NukyoTip>
       </div>
     </ClosingMobileFrame>
   );
