@@ -13,7 +13,8 @@ export function NavigationTag({ children }: { children: ReactNode }) {
       >
         Nukyro
       </Link>
-      <div className="min-w-0 flex-1 text-sm leading-5 text-lilac">{children}</div>
+      {/* Figma indents this text with three spaces (≈12 px). */}
+      <div className="min-w-0 flex-1 pl-3 text-sm leading-5 text-lilac">{children}</div>
     </nav>
   );
 }

@@ -12,10 +12,10 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 2 | 01 · Acciones / Botones | Button | Primary · Hover | 19:12 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante primary (escritorio) y gradient (móvil) de las vistas; colores de hover, foco y deshabilitado de esta biblioteca |
 | 3 | 01 · Acciones / Botones | Button | Primary · Focus | 19:14 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante primary (escritorio) y gradient (móvil) de las vistas; colores de hover, foco y deshabilitado de esta biblioteca |
 | 4 | 01 · Acciones / Botones | Button | Primary · Disabled | 19:16 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante primary (escritorio) y gradient (móvil) de las vistas; colores de hover, foco y deshabilitado de esta biblioteca |
-| 5 | 01 · Acciones / Botones | Button | Secondary · Default | 19:18 | Aprobado | Pendiente |  |  |
-| 6 | 01 · Acciones / Botones | Button | Secondary · Hover | 19:20 | Aprobado | Pendiente |  |  |
-| 7 | 01 · Acciones / Botones | Button | Secondary · Focus | 19:22 | Aprobado | Pendiente |  |  |
-| 8 | 01 · Acciones / Botones | Button | Secondary · Disabled | 19:24 | Aprobado | Pendiente |  |  |
+| 5 | 01 · Acciones / Botones | Button | Secondary · Default | 19:18 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante outline (escritorio) y soft (móvil) de las vistas |
+| 6 | 01 · Acciones / Botones | Button | Secondary · Hover | 19:20 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante outline (escritorio) y soft (móvil) de las vistas |
+| 7 | 01 · Acciones / Botones | Button | Secondary · Focus | 19:22 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante outline (escritorio) y soft (móvil) de las vistas |
+| 8 | 01 · Acciones / Botones | Button | Secondary · Disabled | 19:24 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante outline (escritorio) y soft (móvil) de las vistas |
 | 9 | 01 · Acciones / Botones | Button | Decision · Default | 19:26 | Aprobado | Pendiente |  |  |
 | 10 | 01 · Acciones / Botones | Button | Decision · Hover | 19:28 | Aprobado | Pendiente |  |  |
 | 11 | 01 · Acciones / Botones | Button | Decision · Focus | 19:30 | Aprobado | Pendiente |  |  |
@@ -28,11 +28,11 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 18 | 03 · Escenarios / Tarjeta | Scenario Card | — | 19:72 | Aprobado | Pendiente |  |  |
 | 19 | 04 · Evaluaciones / Preguntas y respuestas | Evaluation / Question | — | 25:28 | Aprobado | Pendiente |  |  |
 | 20 | 04 · Evaluaciones / Preguntas y respuestas | Control / Radio | — | 25:32 | Aprobado | Pendiente |  |  |
-| 21 | 04 · Evaluaciones / Preguntas y respuestas | Control / Checkbox | — | 25:35 | Aprobado | Pendiente |  |  |
+| 21 | 04 · Evaluaciones / Preguntas y respuestas | Control / Checkbox | — | 25:35 | Aprobado | En proceso | `src/components/ui/Checkbox.tsx` | Variantes desktop (caja de 24 px) y mobile (glifos) de las vistas de registro, con input nativo |
 | 22 | 05 · Evaluaciones / Navegación | Navegación de preguntas | Default | 25:41 | Aprobado | Pendiente |  |  |
-| 23 | 06 · Formularios / Inputs | Text Field | Default | 19:105 | Aprobado | Pendiente |  |  |
-| 24 | 06 · Formularios / Inputs | Text Field | Focus | 19:109 | Aprobado | Pendiente |  |  |
-| 25 | 06 · Formularios / Inputs | Text Field | Error | 19:113 | Aprobado | Pendiente |  |  |
+| 23 | 06 · Formularios / Inputs | Text Field | Default | 19:105 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
+| 24 | 06 · Formularios / Inputs | Text Field | Focus | 19:109 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
+| 25 | 06 · Formularios / Inputs | Text Field | Error | 19:113 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
 | 26 | 07 · Formularios / Controles adicionales | Form / Text Area | — | 25:47 | Aprobado | Pendiente |  |  |
 | 27 | 07 · Formularios / Controles adicionales | Form / Select | — | 25:50 | Aprobado | Pendiente |  |  |
 | 28 | 07 · Formularios / Controles adicionales | Form / Search | — | 25:53 | Aprobado | Pendiente |  |  |
@@ -70,6 +70,17 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 8 | Consejo de Nukyo | Móvil | Terminado | `src/components/nukyo/NukyoTip.tsx` | Usa `<Nukyo />`; estado fijo, TODO(backend) |
 | 9 | Acción principal · degradado | Móvil | Terminado | `src/components/ui/Button.tsx` (`variant="gradient"`) |  |
 | 10 | Íconos de línea (icon/*) | Ambas | Terminado | `src/components/icons/Icon.tsx` | Exportados de Figma a `assets/icons`; `node scripts/generate-icons.mjs` los convierte |
+| 11 | Tarjeta centrada | Escritorio | Terminado | `src/components/layout/ViewCard.tsx` (`ViewCard`) | Ancho por vista (920 o 640 px) |
+| 12 | Tarjeta móvil (borde lila) | Móvil | Terminado | `src/components/layout/ViewCard.tsx` (`MobileCard`) |  |
+| 13 | Cabecera móvil (antetítulo, título y subtítulo) | Móvil | Terminado | `src/components/layout/ViewCard.tsx` (`MobileHeading`) | Palabra con degradado con `Highlight` |
+| 14 | Palabra con degradado de marca | Móvil | Terminado | `src/components/ui/Highlight.tsx` | El degradado abarca todo el título, como en Figma |
+| 15 | Enlace · texto con ícono | Escritorio | Terminado | `src/components/ui/TextLink.tsx` | "Aviso de privacidad", "Volver al inicio", "Crear cuenta" |
+| 16 | Entrada · correo y contraseña | Ambas | Terminado | `src/components/ui/TextField.tsx` | Con control "Mostrar contraseña" en móvil |
+| 17 | Imagen de la etapa · marcador | Escritorio | Terminado | `src/components/ui/StageBanner.tsx` | Fondo lila con ícono cuando la etapa no tiene imagen |
+| 18 | Botón secundario · borde azul | Escritorio | Terminado | `src/components/ui/Button.tsx` (`variant="outline"`) |  |
+| 19 | Botón secundario · lila | Móvil | Terminado | `src/components/ui/Button.tsx` (`variant="soft"`) |  |
+| 20 | Casilla · aviso de privacidad | Ambas | Terminado | `src/components/ui/Checkbox.tsx` | Sin marcar y marcada |
+| 21 | Tarjeta de acceso (login y registro) | Ambas | Terminado | `src/features/access/AccessLayout.tsx` | Estructura compartida por las vistas de acceso |
 
 ## Componentes pendientes de validar
 

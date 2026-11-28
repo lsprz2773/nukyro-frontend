@@ -81,9 +81,9 @@ Tokens en `src/app/globals.css` (Tailwind v4, `@theme`). Se pueden ver en `/desi
 | Fundamento | Estado | Dónde | Observaciones |
 |------------|--------|-------|---------------|
 | Colores de marca (primitivos) | Terminado | `--color-brand-*` | `brand-blue`, `brand-deep`, `brand-orange`, `brand-pale`, `brand-stone` |
-| Paleta de las vistas | Terminado | `--color-ink`, `indigo`, `lilac`, `rail-*`, `body`, `page`, `line`, `tint`, `halo` | Valores tomados de las vistas del rediseño, no están en "Foundations" |
+| Paleta de las vistas | Terminado | `--color-ink`, `indigo`, `lilac`, `rail-*`, `body`, `page`, `line`, `tint`, `halo`, `soft`, `placeholder`, `field`, `icon-muted`, `disabled` | Valores tomados de las vistas del rediseño, no están en "Foundations" |
 | Colores semánticos | Pendiente | | Siguen como propuesta en Figma |
-| Degradados de marca | Terminado | `bg-brand-gradient`, `text-brand-gradient`, `text-nodi-gradient`, `bg-mobile-page` | |
+| Degradados de marca | Terminado | `bg-brand-gradient`, `text-brand-gradient`, `gradient-text-host` + `Highlight`, `text-nodi-gradient`, `bg-mobile-page` | En los títulos móviles el degradado abarca todo el título y solo se ve en la palabra resaltada |
 | Tipografía | Terminado | `next/font/google` en `src/app/layout.tsx` | `font-display` (Space Grotesk), `font-sans` (Inter, por defecto), `font-mono` (JetBrains Mono) |
 | Espaciado | Terminado | Escala de Tailwind (4 px) | Los valores de las vistas que salen de la escala se usan tal cual |
 | Radios | Terminado | Escala de Tailwind | `rounded-lg` 8, `rounded-xl` 12, `rounded-2xl` 16, `rounded-3xl` 24 |
