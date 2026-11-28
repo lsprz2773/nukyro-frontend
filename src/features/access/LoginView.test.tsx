@@ -1,18 +1,13 @@
-import { render, screen, within } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { layout } from "@/test/layout";
 import { navigationMock, routerMock } from "@/test/next-navigation";
 
 import { LoginView } from "./LoginView";
 
 vi.mock("next/navigation", () => navigationMock);
-
-function layout(name: "desktop" | "mobile") {
-  const element = document.querySelector<HTMLElement>(`[data-layout=${name}]`);
-  if (!element) throw new Error(`No ${name} layout`);
-  return within(element);
-}
 
 describe("LoginView", () => {
   beforeEach(() => routerMock.push.mockClear());
