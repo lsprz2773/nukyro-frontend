@@ -231,7 +231,8 @@ export function WelcomeMobile({ session }: { session: WelcomeSession }) {
     <MobileFrame navigation="Simulación educativa">
       <MobileHeading
         eyebrow="BIENVENIDO A NUKYRO"
-        eyebrowClassName="font-display"
+        // Figma places the eyebrow 8 px down inside a 25 px row ("Bienvenida · Identificación").
+        eyebrowClassName="pt-2 font-display"
         title={
           <>
             Cada decisión
