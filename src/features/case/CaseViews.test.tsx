@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { layout } from "@/test/layout";
@@ -43,5 +44,14 @@ describe("case views", () => {
     expect(desktop.getByRole("heading", { name: "¿Compartirías el listado completo de becarios?" })).toBeInTheDocument();
     expect(desktop.getByRole("button", { name: "Elige una opción" })).toBeDisabled();
     expect(layout("mobile").getByRole("button", { name: "Confirmar decisión" })).toBeDisabled();
+  });
+
+  it("enables the confirmation once an option is chosen (Opción seleccionada)", async () => {
+    render(<SimulatorView />);
+    const desktop = layout("desktop");
+    await userEvent.click(desktop.getByRole("radio", { name: /Revisar permisos/ }));
+    expect(desktop.getByRole("radio", { name: /Revisar permisos/ })).toBeChecked();
+    expect(desktop.getByRole("button", { name: "Confirmar decisión" })).toBeEnabled();
+    expect(layout("mobile").getByText("Seleccionada")).toBeInTheDocument();
   });
 });
