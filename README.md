@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Nukyro
+
+- `npm run dev`: start the dev server.
+- `npm test`: run the unit tests (Vitest).
+- `npm run lint` / `npm run build`.
+
+Copy `.env.example` to `.env` before running the app.
+
+The animated mascot lives in [`src/lib/nukyo`](src/lib/nukyo/README.md); its
+test page is [`/playground`](http://localhost:3000/playground).
+
 ## Getting Started
 
 First, run the development server:
