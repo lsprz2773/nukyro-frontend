@@ -29,7 +29,11 @@ function Heading({ eyebrow, title, subtitle }: { eyebrow: string; title: string;
   );
 }
 
-/** "Avance de preguntas": 10 px dots, answered in lilac and the current one in blue. */
+/**
+ * "Avance de preguntas": 10 px dots. Figma tells the states apart only by colour; to meet WCAG
+ * 1.4.1 they also differ in shape: the current one is a wide blue pill, an answered one a filled
+ * dot and a pending one a ring (both #8680C0, 3.6:1 on white).
+ */
 function QuestionDots({ pretest }: { pretest: Pretest }) {
   return (
     <ol aria-label="Avance de preguntas" className="flex items-center gap-2">
@@ -39,12 +43,12 @@ function QuestionDots({ pretest }: { pretest: Pretest }) {
           aria-current={i === pretest.index ? "step" : undefined}
           aria-label={`Pregunta ${i + 1}${pretest.answers[i] ? ", respondida" : ""}`}
           className={cn(
-            "size-2.5 rounded-full",
+            "h-2.5 rounded-full transition-[width,background-color] duration-150",
             i === pretest.index
-              ? "bg-brand-blue"
+              ? "w-6 bg-brand-blue"
               : pretest.answers[i]
-                ? "bg-rail-accent"
-                : "bg-[#dad7ec]",
+                ? "w-2.5 bg-field-mobile"
+                : "w-2.5 border-2 border-field-mobile bg-white",
           )}
         />
       ))}

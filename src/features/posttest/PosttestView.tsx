@@ -46,10 +46,11 @@ function ProgressNumbers({
                 desktop
                   ? "rounded-[14px] px-2.5 py-[5px] text-[13px] font-semibold"
                   : "flex h-12 w-[54px] items-center justify-center rounded-xl px-2 text-base leading-[22px] font-bold",
+                // Desktop: the current number also gets a blue border, not only a colour (WCAG 1.4.1).
                 desktop
                   ? current
-                    ? "bg-tint text-brand-blue"
-                    : "bg-page text-brand-stone"
+                    ? "bg-tint text-brand-blue shadow-[inset_0_0_0_1.5px_#4737ff]"
+                    : "bg-page text-brand-stone hover:bg-tint"
                   : current
                     ? "bg-brand-gradient text-white"
                     : "bg-soft text-brand-deep",
