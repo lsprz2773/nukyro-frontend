@@ -48,4 +48,16 @@ describe("PretestView", () => {
     await userEvent.click(desktop.getByRole("button", { name: "Editar la respuesta 2" }));
     expect(desktop.getByRole("heading", { name: QUESTIONS[1].title })).toBeInTheDocument();
   });
+
+  it("sends the evaluation and confirms it (Enviando y Evaluación enviada)", () => {
+    vi.useFakeTimers();
+    render(<PretestView initialState="review" />);
+    const desktop = layout("desktop");
+    act(() => desktop.getByRole("button", { name: "Enviar evaluación" }).click());
+    expect(desktop.getByRole("heading", { name: "Estamos enviando tu evaluación" })).toBeInTheDocument();
+    expect(desktop.getByRole("button", { name: "Enviando…" })).toBeDisabled();
+    act(() => vi.advanceTimersByTime(SIMULATED_SEND_MS));
+    expect(desktop.getByRole("heading", { name: "Evaluación inicial enviada" })).toBeInTheDocument();
+    expect(desktop.getByRole("link", { name: "Conocer el caso" })).toHaveAttribute("href", "/case");
+  });
 });
