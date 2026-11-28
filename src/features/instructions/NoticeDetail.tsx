@@ -12,13 +12,20 @@ interface NoticeDetailProps {
   open: boolean;
   onClose: () => void;
   variant: "desktop" | "mobile";
+  /** Text of the button that closes it ("Volver a instrucciones" in the instructions view). */
+  backLabel?: string;
 }
 
 /**
  * Full privacy notice: side panel on desktop (Figma 277:759) and window on mobile (180:1388).
  * TODO(backend): replace the prototype copy with the final notice.
  */
-export function NoticeDetail({ open, onClose, variant }: NoticeDetailProps) {
+export function NoticeDetail({
+  open,
+  onClose,
+  variant,
+  backLabel = "Volver a instrucciones",
+}: NoticeDetailProps) {
   const titleId = useId();
 
   if (variant === "desktop") {
@@ -52,7 +59,7 @@ export function NoticeDetail({ open, onClose, variant }: NoticeDetailProps) {
             </section>
           ))}
           <Button variant="outline" icon="arrow-left" onClick={onClose} className="w-full">
-            Volver a instrucciones
+            {backLabel}
           </Button>
         </div>
       </Modal>
@@ -91,7 +98,7 @@ export function NoticeDetail({ open, onClose, variant }: NoticeDetailProps) {
           ))}
         </div>
         <Button variant="gradient" onClick={onClose}>
-          Volver a instrucciones
+          {backLabel}
         </Button>
       </div>
     </Modal>

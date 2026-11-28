@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { FormEvent, ReactNode } from "react";
 
+import { Icon } from "@/components/icons/Icon";
 import { DesktopFrame } from "@/components/layout/DesktopFrame";
 import { MobileFrame } from "@/components/layout/MobileFrame";
 import { MobileCard, MobileHeading, ViewCard } from "@/components/layout/ViewCard";
@@ -11,7 +12,8 @@ import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/Highlight";
 import { StageBanner } from "@/components/ui/StageBanner";
-import { TextLink } from "@/components/ui/TextLink";
+import { TEXT_LINK, TextLink } from "@/components/ui/TextLink";
+import { PrivacyNoticeButton } from "@/features/instructions/PrivacyNoticeButton";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ROUTES } from "@/lib/routes";
 
@@ -50,9 +52,10 @@ export function AccessDesktop({ copy, onSubmit, fields }: AccessLayoutProps) {
       eyebrow={copy.eyebrow}
       title="Acceso a tu cuenta"
       aside={
-        <TextLink href={ROUTES.instructions} icon="shield">
+        <PrivacyNoticeButton className={TEXT_LINK}>
+          <Icon name="shield" size={18} className="shrink-0" />
           Aviso de privacidad
-        </TextLink>
+        </PrivacyNoticeButton>
       }
     >
       <ViewCard width={640}>
@@ -133,9 +136,9 @@ export function AccessMobile({ copy, onSubmit, fields }: AccessLayoutProps) {
         <Link href={ROUTES.welcome} className={`w-full ${MOBILE_LINK}`}>
           ← Volver al inicio
         </Link>
-        <Link href={ROUTES.instructions} className={`w-full text-right underline ${MOBILE_LINK}`}>
+        <PrivacyNoticeButton className={`w-full text-right underline ${MOBILE_LINK}`}>
           Aviso de privacidad
-        </Link>
+        </PrivacyNoticeButton>
       </nav>
       <div className="relative h-[120px] w-full overflow-hidden rounded-2xl">
         <Image src="/images/case-scholarship.png" alt="" fill sizes="358px" className="object-cover" />

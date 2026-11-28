@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -40,13 +40,14 @@ describe("RegisterView", () => {
     expect(routerMock.push).toHaveBeenCalledWith("/");
   });
 
-  it("links to the login and to the privacy notice", () => {
+  it("links to the login and opens the privacy notice in place", async () => {
     render(<RegisterView />);
     const desktop = layout("desktop");
     expect(desktop.getByRole("link", { name: "Inicia sesión" })).toHaveAttribute("href", "/login");
-    expect(desktop.getAllByRole("link", { name: "Aviso de privacidad" })[0]).toHaveAttribute(
-      "href",
-      "/instructions",
-    );
+    await userEvent.click(desktop.getAllByRole("button", { name: "Aviso de privacidad" })[0]);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Entidad responsable");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Volver" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
