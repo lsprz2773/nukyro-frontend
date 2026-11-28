@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import type { CSSProperties } from "react";
 
 import { Nukyo, type NukyoState } from "@/lib/nukyo";
 
@@ -12,17 +13,18 @@ export interface NukyoAvatarProps {
    * the real progress (for example `thinking` while an answer is being sent).
    */
   state?: NukyoState;
-  /** Circle diameter in px (100 in the stage banner, 48 in the confirmation window). */
+  /** Circle diameter in px (128 in the stage banner, 48 in the confirmation window). */
   size?: number;
   className?: string;
+  style?: CSSProperties;
 }
 
 /** "Nukyo · Área para animación": 100 px lilac circle with a white ring and Nukyo inside. */
-export function NukyoAvatar({ state = "idle", size = 100, className }: NukyoAvatarProps) {
+export function NukyoAvatar({ state = "idle", size = 100, className, style }: NukyoAvatarProps) {
   const scale = size / 100;
   const still = useNukyoStill(state);
   return (
-    <div className={`relative ${className ?? ""}`} style={{ width: size, height: size }}>
+    <div className={`relative ${className ?? ""}`} style={{ ...style, width: size, height: size }}>
       <Image src="/images/nukyo-halo.svg" alt="" width={size} height={size} className="absolute inset-0" />
       {/* Sized and offset so the body matches the Figma render (≈55 %, centered at 50 %, 52 %). */}
       <Nukyo
