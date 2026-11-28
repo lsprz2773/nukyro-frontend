@@ -24,6 +24,12 @@
   --color-line: #e4e2f3; /* card borders */
   --color-tint: #f1efff; /* Nukyo tip bubble, highlighted blocks */
   --color-halo: #e9e6ff; /* circle behind Nukyo */
+  --color-soft: #eeefff; /* secondary button (mobile), secondary hover */
+  --color-placeholder: #ece9ff; /* stage picture placeholder */
+  --color-placeholder-icon: #b7b0f5;
+  --color-field: #7a7794; /* desktop input border */
+  --color-icon-muted: #77758c; /* mobile input icons */
+  --color-disabled: #e6e6eb;
 
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -43,6 +49,15 @@
   background-image: linear-gradient(90deg, #101018 0%, #3529bf 33.333%, #4737ff 66.667%, #aca5ff 100%);
   background-clip: text;
   color: transparent;
+}
+
+/*
+ * Figma paints a highlighted word with a gradient that spans the whole text box, not only the
+ * word. Put this on the heading and wrap the highlighted words in <Highlight>.
+ */
+@utility gradient-text-host {
+  background-image: linear-gradient(90deg, #101018 0%, #3529bf 33.333%, #4737ff 66.667%, #aca5ff 100%);
+  background-clip: text;
 }
 
 @utility text-nodi-gradient {

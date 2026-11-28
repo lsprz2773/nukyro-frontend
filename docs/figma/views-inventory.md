@@ -10,7 +10,7 @@ Medidas: escritorio 1440 px de ancho, móvil 390 × 844 px.
 
 | # | Sección | Vista (nombre en Figma) | Plataforma | ID Figma | Medidas (px) | Estado | Estado backend | Observaciones |
 |---|---------|-------------------------|------------|----------|--------------|--------|----------------|---------------|
-| 1 | 00 · Acceso — Login, registro y recuperación | Acceso — Login · Correo y contraseña | Escritorio | 276:395 | 1440×1071 | Pendiente | Pendiente |  |
+| 1 | 00 · Acceso — Login, registro y recuperación | Acceso — Login · Correo y contraseña | Escritorio | 276:395 | 1440×1071 | Terminado | Pendiente | Ruta `/login` (`src/features/access/LoginView.tsx`). Validación solo en el cliente; al enviar lleva a Bienvenida. TODO(backend): iniciar sesión y recuperar contraseña. Se omitió la etiqueta "Ilustración · acceso" (nota de diseño) |
 | 2 | 00 · Acceso — Login, registro y recuperación | Acceso — Registro · Aviso sin marcar | Escritorio | 276:501 | 1440×1103 | Pendiente | Pendiente |  |
 | 3 | 00 · Acceso — Login, registro y recuperación | Acceso — Registro · Aviso marcado | Escritorio | 276:611 | 1440×1103 | Pendiente | Pendiente |  |
 | 4 | 01 · Bienvenida — Estados de sesión | Vista 01 — Bienvenida · Sin sesión | Escritorio | 276:724 | 1440×1110 | Pendiente | Pendiente |  |
@@ -42,7 +42,7 @@ Medidas: escritorio 1440 px de ancho, móvil 390 × 844 px.
 | 30 | 12 · Resumen — Estados de resultados | Vista 12 — Resumen · Resultados disponibles | Escritorio | 280:922 | 1440×1391 | Pendiente | Pendiente |  |
 | 31 | 12 · Resumen — Estados de resultados | Vista 12 — Resumen · Evaluaciones pendientes | Escritorio | 280:1082 | 1440×1391 | Pendiente | Pendiente |  |
 | 32 | 12 · Resumen — Estados de resultados | Vista 12 — Resumen · Comparación pendiente | Escritorio | 280:1245 | 1440×1391 | Pendiente | Pendiente |  |
-| 33 | 00 · Acceso — Login, registro y variantes | Móvil · Acceso — Login · Correo y contraseña | Móvil | 176:395 | 390×844 | Pendiente | Pendiente |  |
+| 33 | 00 · Acceso — Login, registro y variantes | Móvil · Acceso — Login · Correo y contraseña | Móvil | 176:395 | 390×844 | Terminado | Pendiente | Ruta `/login`, misma vista que escritorio debajo de 1024 px. Incluye mostrar u ocultar contraseña |
 | 34 | 00 · Acceso — Login, registro y variantes | Móvil · Acceso — Registro · Aviso sin marcar | Móvil | 180:522 | 390×844 | Pendiente | Pendiente |  |
 | 35 | 00 · Acceso — Login, registro y variantes | Móvil · Acceso — Registro · Aviso marcado | Móvil | 180:607 | 390×844 | Pendiente | Pendiente |  |
 | 36 | 01 · Bienvenida — Estados de sesión | Móvil · Vista 01 — Bienvenida · Sin sesión | Móvil | 180:695 | 390×844 | Pendiente | Pendiente |  |
