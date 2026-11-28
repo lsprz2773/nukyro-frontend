@@ -34,7 +34,7 @@ export function Notice({ tone, icon, title, children, spin, role }: NoticeProps)
       <Icon
         name={icon}
         size={20}
-        className={cn("shrink-0", colors.icon, spin && "motion-safe:animate-spin")}
+        className={cn("shrink-0", colors.icon, spin && "motion-ok:animate-spin")}
       />
       <div className="flex min-w-px flex-1 flex-col gap-0.5">
         {title && <p className="text-base font-semibold">{title}</p>}

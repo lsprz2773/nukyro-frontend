@@ -130,7 +130,7 @@ function sessionActions(session: WelcomeSession, mobile: boolean): ReactNode {
         <Button
           disabled
           icon="loader"
-          iconClassName="motion-safe:animate-spin"
+          iconClassName="motion-ok:animate-spin"
           className="disabled:bg-[#e4e2f0]!"
         >
           Comprobando…

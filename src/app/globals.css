@@ -36,6 +36,9 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
+  /* Motion: soft ease-out for things that enter (see docs/figma/brand.md, "Animaciones"). */
+  --ease-soft: cubic-bezier(0.2, 0, 0, 1);
+
   /*
    * Figma writes most texts with line height "normal" (the font's own, about 1.21 for Inter)
    * unless it gives an explicit value. Tailwind's text sizes default to 1.5 or more, which made
@@ -91,5 +94,40 @@ html {
   html,
   :host {
     line-height: normal;
+  }
+}
+
+/*
+ * Animation preference (src/lib/motion.ts). `data-motion` on <html> is `full`, `reduced` or
+ * `none`; without it (no JavaScript) the OS setting decides.
+ *   motion-ok:   movement (slides, scales, spins): only with full motion.
+ *   motion-fade: fades: with full or reduced motion, not with "Sin animaciones".
+ */
+@custom-variant motion-ok {
+  &:where([data-motion="full"] *) {
+    @slot;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(:root:not([data-motion]) *) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant motion-fade {
+  &:where(:root:not([data-motion="none"]) *) {
+    @slot;
+  }
+}
+
+/* "Sin animaciones": every transition and animation ends at once. */
+@layer base {
+  [data-motion="none"] *,
+  [data-motion="none"] *::before,
+  [data-motion="none"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -211,7 +211,7 @@ function StatusScreen({ pretest }: { pretest: Pretest }) {
             el envío podrás continuar con el caso.
           </Notice>
           <div className="flex w-full justify-end">
-            <Button disabled icon="loader" iconClassName="motion-safe:animate-spin" className={BUSY}>
+            <Button disabled icon="loader" iconClassName="motion-ok:animate-spin" className={BUSY}>
               Enviando…
             </Button>
           </div>

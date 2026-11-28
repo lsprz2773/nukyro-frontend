@@ -10,4 +10,16 @@ test.describe("accessibility", () => {
     await page.keyboard.press("Enter");
     await expect(page.locator("main:visible")).toBeFocused();
   });
+
+  test("the stored animation preference applies before the page paints", async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem("nukyro-motion", "none"));
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "none");
+  });
+
+  test("the OS setting reduces motion by default", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
+  });
 });
