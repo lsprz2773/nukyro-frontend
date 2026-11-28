@@ -1,0 +1,28 @@
+import { render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { layout } from "@/test/layout";
+import { navigationMock } from "@/test/next-navigation";
+
+import { WelcomeView } from "./WelcomeView";
+
+vi.mock("next/navigation", () => navigationMock);
+
+describe("WelcomeView", () => {
+  it("without a session invites to start (Sin sesión)", () => {
+    render(<WelcomeView />);
+    const desktop = layout("desktop");
+    expect(
+      desktop.getByRole("heading", { name: "Cada decisión deja una huella" }),
+    ).toBeInTheDocument();
+    expect(desktop.getByText("Comienza una nueva experiencia.")).toBeInTheDocument();
+    expect(desktop.getByRole("link", { name: "Comenzar" })).toHaveAttribute("href", "/instructions");
+    expect(desktop.getByRole("heading", { name: "¿Qué harás durante la experiencia?" })).toBeInTheDocument();
+    expect(desktop.getByText("Analizar situaciones")).toBeInTheDocument();
+    const mobile = layout("mobile");
+    expect(mobile.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Cada decisióndeja una huella",
+    );
+    expect(mobile.getByRole("link", { name: "Comenzar" })).toHaveAttribute("href", "/instructions");
+  });
+});

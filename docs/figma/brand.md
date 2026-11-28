@@ -87,4 +87,5 @@ Tokens en `src/app/globals.css` (Tailwind v4, `@theme`). Se pueden ver en `/desi
 | Tipografía | Terminado | `next/font/google` en `src/app/layout.tsx` | `font-display` (Space Grotesk), `font-sans` (Inter, por defecto), `font-mono` (JetBrains Mono) |
 | Espaciado | Terminado | Escala de Tailwind (4 px) | Los valores de las vistas que salen de la escala se usan tal cual |
 | Radios | Terminado | Escala de Tailwind | `rounded-lg` 8, `rounded-xl` 12, `rounded-2xl` 16, `rounded-3xl` 24 |
+| Colores de estado | En proceso | Error: fondo `#FDECEE`, texto `#6B1420`, ícono `#B42335`; botón ocupado `#E4E2F0` | Tomados de Bienvenida · Error de comprobación y Comprobando sesión |
 | Foco visible | En proceso | Botones y navegación | Anillo de 3 px `brand-deep` según el componente Button (Focus) |

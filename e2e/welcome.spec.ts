@@ -1,0 +1,17 @@
+import { expect, test } from "./fixtures";
+
+test.describe("welcome · session states", () => {
+  test("without a session it starts with the instructions", async ({ page, view }) => {
+    await page.goto("/");
+    await expect(view.getByText("Comienza una nueva experiencia.")).toBeVisible();
+    await expect(view.getByRole("link", { name: "Comenzar" })).toHaveAttribute(
+      "href",
+      "/instructions",
+    );
+  });
+
+  test("the preview ignores unknown states", async ({ page, view }) => {
+    await page.goto("/?state=nope");
+    await expect(view.getByText("Comienza una nueva experiencia.")).toBeVisible();
+  });
+});
