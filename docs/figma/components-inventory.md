@@ -20,12 +20,12 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 10 | 01 · Acciones / Botones | Button | Decision · Hover | 19:28 | Aprobado | Pendiente |  |  |
 | 11 | 01 · Acciones / Botones | Button | Decision · Focus | 19:30 | Aprobado | Pendiente |  |  |
 | 12 | 01 · Acciones / Botones | Button | Decision · Disabled | 19:32 | Aprobado | Pendiente |  |  |
-| 13 | 02 · Selección / Opciones de decisión | Decision Option | Default | 19:38 | Aprobado | Pendiente |  |  |
+| 13 | 02 · Selección / Opciones de decisión | Decision Option | Default | 19:38 | Aprobado | En proceso | `src/features/case/DecisionOptions.tsx` | Opciones de decisión del simulador (escritorio y móvil) |
 | 14 | 02 · Selección / Opciones de decisión | Decision Option | Hover | 19:44 | Aprobado | Pendiente |  |  |
 | 15 | 02 · Selección / Opciones de decisión | Decision Option | Focus | 19:50 | Aprobado | Pendiente |  |  |
 | 16 | 02 · Selección / Opciones de decisión | Decision Option | Selected | 19:56 | Aprobado | Pendiente |  |  |
 | 17 | 02 · Selección / Opciones de decisión | Decision Option | Disabled | 19:62 | Aprobado | Pendiente |  |  |
-| 18 | 03 · Escenarios / Tarjeta | Scenario Card | — | 19:72 | Aprobado | Pendiente |  |  |
+| 18 | 03 · Escenarios / Tarjeta | Scenario Card | — | 19:72 | Aprobado | En proceso | `src/features/case/SimulatorView.tsx` | "Situación actual" en móvil |
 | 19 | 04 · Evaluaciones / Preguntas y respuestas | Evaluation / Question | — | 25:28 | Aprobado | En proceso | `src/features/pretest` | Pregunta y opciones de la evaluación inicial (escritorio y móvil) |
 | 20 | 04 · Evaluaciones / Preguntas y respuestas | Control / Radio | — | 25:32 | Aprobado | En proceso | `src/features/pretest` | Pregunta y opciones de la evaluación inicial (escritorio y móvil) |
 | 21 | 04 · Evaluaciones / Preguntas y respuestas | Control / Checkbox | — | 25:35 | Aprobado | En proceso | `src/components/ui/Checkbox.tsx` | Variantes desktop (caja de 24 px) y mobile (glifos) de las vistas de registro, con input nativo |
@@ -33,11 +33,11 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 23 | 06 · Formularios / Inputs | Text Field | Default | 19:105 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
 | 24 | 06 · Formularios / Inputs | Text Field | Focus | 19:109 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
 | 25 | 06 · Formularios / Inputs | Text Field | Error | 19:113 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
-| 26 | 07 · Formularios / Controles adicionales | Form / Text Area | — | 25:47 | Aprobado | Pendiente |  |  |
+| 26 | 07 · Formularios / Controles adicionales | Form / Text Area | — | 25:47 | Aprobado | En proceso | `src/features/case/JourneyView.tsx` | Reflexión opcional (escritorio y móvil) |
 | 27 | 07 · Formularios / Controles adicionales | Form / Select | — | 25:50 | Aprobado | Pendiente |  |  |
 | 28 | 07 · Formularios / Controles adicionales | Form / Search | — | 25:53 | Aprobado | Pendiente |  |  |
 | 29 | 08 · Progreso / Etapas | Progress / Segmented | — | 19:121 | Aprobado | En proceso | `src/components/ui/StageProgress.tsx` | En las vistas: "Etapa N de 12" con barra (escritorio 200 × 6 px; móvil 13 px con degradado) |
-| 30 | 09 · Resultados / Consecuencias | Consequences Panel | — | 19:80 | Aprobado | Pendiente |  |  |
+| 30 | 09 · Resultados / Consecuencias | Consequences Panel | — | 19:80 | Aprobado | En proceso | `src/features/case/OutcomeView.tsx` | Resultado y efectos del caso |
 | 31 | 10 · Resultados / Explicaciones y fundamentos | Result Summary | — | 25:59 | Aprobado | Pendiente |  |  |
 | 32 | 10 · Resultados / Explicaciones y fundamentos | Explanation Accordion | — | 25:62 | Aprobado | Pendiente |  |  |
 | 33 | 10 · Resultados / Explicaciones y fundamentos | Reference Item | — | 25:65 | Aprobado | En proceso | `src/features/instructions/NoticeDetail.tsx` | Apartados del aviso completo |
@@ -93,6 +93,8 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 31 | Opción de respuesta (letra + radio) | Ambas | Terminado | `src/features/pretest/PretestDesktop.tsx`, `PretestMobile.tsx` | Radio nativo; escritorio con letra y check, móvil con ◯ / ◉ |
 | 32 | Avance de preguntas (puntos) | Escritorio | Terminado | `src/features/pretest/PretestDesktop.tsx` | Actual en azul, respondidas en lila |
 | 33 | Aviso con ícono (info, éxito, error) | Escritorio | Terminado | `src/components/ui/Notice.tsx` | Éxito: #E8F6EE / #174D33 / ícono #1F7A4D |
+| 34 | Tarjeta · ícono, título y texto (fila de 3) | Escritorio | Terminado | `src/components/ui/FeatureCard.tsx` | Introducción, desenlace y recorrido |
+| 35 | Marco del caso (riel con Contexto, foto móvil estirada) | Ambas | Terminado | `src/features/case/CaseLayout.tsx` | Migas "Simulador / Caso de becas" en móvil |
 
 ## Componentes pendientes de validar
 
