@@ -39,4 +39,13 @@ describe("PretestView", () => {
     await userEvent.click(desktop.getByRole("button", { name: "Revisar respuestas" }));
     expect(desktop.getByRole("heading", { name: "Revisa tus respuestas" })).toBeInTheDocument();
   });
+
+  it("lists every answer and lets you edit one (Revisión antes de enviar)", async () => {
+    render(<PretestView initialState="review" />);
+    const desktop = layout("desktop");
+    expect(desktop.getByText("5 de 5 respondidas · Ejemplo ilustrativo")).toBeInTheDocument();
+    expect(desktop.getByText("C · Para la finalidad informada.")).toBeInTheDocument();
+    await userEvent.click(desktop.getByRole("button", { name: "Editar la respuesta 2" }));
+    expect(desktop.getByRole("heading", { name: QUESTIONS[1].title })).toBeInTheDocument();
+  });
 });

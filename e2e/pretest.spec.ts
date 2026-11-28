@@ -23,4 +23,10 @@ test.describe("pretest", () => {
     await expect(view.getByRole("heading", { name: "Evaluación inicial enviada" })).toBeVisible();
     await expect(view.getByRole("link", { name: "Conocer el caso" })).toHaveAttribute("href", "/case");
   });
+
+  test("the review edits an answer", async ({ page, view }) => {
+    await page.goto("/pretest?state=review");
+    await view.getByRole("button", { name: "Editar la respuesta 3" }).click();
+    await expect(view.getByText("¿Qué permite examinar la equidad de un sistema?").first()).toBeVisible();
+  });
 });
