@@ -6,6 +6,7 @@ import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/Highlight";
 import { MobileStageProgress } from "@/components/ui/StageProgress";
+import { StepTransition, useStepDirection } from "@/components/ui/StepTransition";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
 import { STEP_TITLE } from "@/lib/useFocusStepTitle";
@@ -196,6 +197,7 @@ function Actions({ pretest }: { pretest: Pretest }) {
 /** Figma 180:3073, 180:3171, 180:3269, 180:3362, 180:3426 and 180:3493 (mobile). */
 export function PretestMobile({ pretest }: { pretest: Pretest }) {
   const note = MOBILE_NOTE[pretest.screen];
+  const direction = useStepDirection(pretest.step);
   return (
     <MobileFrame navigation="Evaluación inicial">
       <div className="flex w-full flex-col gap-2">
@@ -235,14 +237,16 @@ export function PretestMobile({ pretest }: { pretest: Pretest }) {
         </h2>
         <p className="w-full text-sm leading-5 text-brand-stone">{note.text}</p>
       </MobileCard>
-      {pretest.screen === "question" && <QuestionCard pretest={pretest} />}
-      {pretest.screen === "review" && <ReviewCard pretest={pretest} />}
-      {(pretest.screen === "sending" || pretest.screen === "error" || pretest.screen === "sent") && (
-        <StatusCard screen={pretest.screen} />
-      )}
-      <div className="flex w-full flex-col gap-3">
-        <Actions pretest={pretest} />
-      </div>
+      <StepTransition stepKey={pretest.step} direction={direction} className="flex w-full flex-col gap-4">
+        {pretest.screen === "question" && <QuestionCard pretest={pretest} />}
+        {pretest.screen === "review" && <ReviewCard pretest={pretest} />}
+        {(pretest.screen === "sending" || pretest.screen === "error" || pretest.screen === "sent") && (
+          <StatusCard screen={pretest.screen} />
+        )}
+        <div className="flex w-full flex-col gap-3">
+          <Actions pretest={pretest} />
+        </div>
+      </StepTransition>
       <div className="w-full p-4">
         <NukyoTip>{TIPS[pretest.screen]}</NukyoTip>
       </div>

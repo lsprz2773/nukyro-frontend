@@ -19,6 +19,8 @@ export interface Pretest {
   answers: Answers;
   current: OptionLetter | undefined;
   isLast: boolean;
+  /** Position of the screen in the flow (questions first), for the step transition. */
+  step: number;
   select: (letter: OptionLetter) => void;
   next: () => void;
   previous: () => void;
@@ -59,6 +61,7 @@ export function usePretest(initial: PretestState = "question"): Pretest {
     answers,
     current: answers[index],
     isLast,
+    step: screen === "question" ? index : QUESTIONS.length + ["review", "sending", "error", "sent"].indexOf(screen),
     select(letter) {
       setAnswers((all) => all.map((answer, i) => (i === index ? letter : answer)));
     },

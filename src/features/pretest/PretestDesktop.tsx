@@ -7,6 +7,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { StageBanner } from "@/components/ui/StageBanner";
 import { StageProgress } from "@/components/ui/StageProgress";
+import { StepTransition, useStepDirection } from "@/components/ui/StepTransition";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
@@ -266,6 +267,7 @@ function StatusScreen({ pretest }: { pretest: Pretest }) {
 
 /** Figma 277:795, 277:903, 277:1013, 277:1140, 277:1231 and 277:1316 (desktop). */
 export function PretestDesktop({ pretest }: { pretest: Pretest }) {
+  const direction = useStepDirection(pretest.step);
   return (
     <DesktopFrame
       rail={{ active: "progress" }}
@@ -277,9 +279,15 @@ export function PretestDesktop({ pretest }: { pretest: Pretest }) {
         {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
         <StageBanner nukyo="idle" />
         <TipBubble>{TIPS[pretest.screen]}</TipBubble>
-        {pretest.screen === "question" && <QuestionScreen pretest={pretest} />}
-        {pretest.screen === "review" && <ReviewScreen pretest={pretest} />}
-        {["sending", "error", "sent"].includes(pretest.screen) && <StatusScreen pretest={pretest} />}
+        <StepTransition
+          stepKey={pretest.step}
+          direction={direction}
+          className="flex w-full flex-col items-center gap-5"
+        >
+          {pretest.screen === "question" && <QuestionScreen pretest={pretest} />}
+          {pretest.screen === "review" && <ReviewScreen pretest={pretest} />}
+          {["sending", "error", "sent"].includes(pretest.screen) && <StatusScreen pretest={pretest} />}
+        </StepTransition>
       </ViewCard>
     </DesktopFrame>
   );

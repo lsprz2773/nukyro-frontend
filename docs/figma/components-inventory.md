@@ -107,6 +107,7 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 45 | Menú de usuario (riel) | Escritorio | Terminado | `src/components/layout/UserMenu.tsx` | Botón con `aria-expanded` que abre "Tu cuenta": iniciar sesión, crear cuenta y Animaciones. Esc o clic fuera lo cierran. TODO(backend): cuenta activa y cerrar sesión |
 | 46 | Ajuste de animaciones | Ambas | Terminado | `src/components/settings/MotionSetting.tsx` | Grupo de radios: Según el sistema, Reducidas, Sin animaciones |
 | 47 | Menú móvil | Móvil | Terminado | `src/components/layout/MobileMenu.tsx` | Botón a la derecha de la barra oscura (Figma no lo tiene): ventana con Inicio, Caso, Progreso, Ayuda, cuenta y Animaciones. "Nukyro" ya no ocupa 120 px fijos y las migas se alinean a la derecha |
+| 48 | Transición de paso | Ambas | Terminado | `src/components/ui/StepTransition.tsx` | Pretest, postest y transferencia: el contenido nuevo entra con fundido y 8 px desde el lado del avance (200 ms); con "Reducidas" solo fundido |
 
 ## Componentes pendientes de validar
 
