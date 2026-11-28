@@ -4,14 +4,14 @@ Fuente: página de Figma **"Componentes · Nukyro — Biblioteca central"** (nod
 
 Una fila por componente o variante, tal como aparece en Figma. Las guías y la lista de pendientes están al final.
 
-Estado en código: **Terminado**, **En proceso**, **Pendiente**. En `dev` no hay componentes en `src/components`, solo `playground`, así que todo está en **Pendiente**.
+Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del rediseño usan su propia versión de varios componentes; se registra aquí la ruta del componente en código que los cubre. Los componentes que solo existen en las vistas están en la sección "Componentes de las vistas".
 
 | # | Categoría (Figma) | Componente | Variante / estado | ID Figma | Estado en Figma | Estado en código | Ruta en código | Observaciones |
 |---|-------------------|------------|-------------------|----------|-----------------|------------------|----------------|---------------|
-| 1 | 01 · Acciones / Botones | Button | Primary · Default | 19:10 | Aprobado | Pendiente |  |  |
-| 2 | 01 · Acciones / Botones | Button | Primary · Hover | 19:12 | Aprobado | Pendiente |  |  |
-| 3 | 01 · Acciones / Botones | Button | Primary · Focus | 19:14 | Aprobado | Pendiente |  |  |
-| 4 | 01 · Acciones / Botones | Button | Primary · Disabled | 19:16 | Aprobado | Pendiente |  |  |
+| 1 | 01 · Acciones / Botones | Button | Primary · Default | 19:10 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante primary (escritorio) y gradient (móvil) de las vistas; colores de hover, foco y deshabilitado de esta biblioteca |
+| 2 | 01 · Acciones / Botones | Button | Primary · Hover | 19:12 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante primary (escritorio) y gradient (móvil) de las vistas; colores de hover, foco y deshabilitado de esta biblioteca |
+| 3 | 01 · Acciones / Botones | Button | Primary · Focus | 19:14 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante primary (escritorio) y gradient (móvil) de las vistas; colores de hover, foco y deshabilitado de esta biblioteca |
+| 4 | 01 · Acciones / Botones | Button | Primary · Disabled | 19:16 | Aprobado | En proceso | `src/components/ui/Button.tsx` | Variante primary (escritorio) y gradient (móvil) de las vistas; colores de hover, foco y deshabilitado de esta biblioteca |
 | 5 | 01 · Acciones / Botones | Button | Secondary · Default | 19:18 | Aprobado | Pendiente |  |  |
 | 6 | 01 · Acciones / Botones | Button | Secondary · Hover | 19:20 | Aprobado | Pendiente |  |  |
 | 7 | 01 · Acciones / Botones | Button | Secondary · Focus | 19:22 | Aprobado | Pendiente |  |  |
@@ -41,18 +41,35 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. En `dev` no hay
 | 31 | 10 · Resultados / Explicaciones y fundamentos | Result Summary | — | 25:59 | Aprobado | Pendiente |  |  |
 | 32 | 10 · Resultados / Explicaciones y fundamentos | Explanation Accordion | — | 25:62 | Aprobado | Pendiente |  |  |
 | 33 | 10 · Resultados / Explicaciones y fundamentos | Reference Item | — | 25:65 | Aprobado | Pendiente |  |  |
-| 34 | 11 · Identidad / Nodi Message | Nodi Message | Awaiting official asset | 19:88 | Pendiente de activo oficial | Pendiente |  | Usar el asset oficial cuando esté disponible |
+| 34 | 11 · Identidad / Nodi Message | Nodi Message | Awaiting official asset | 19:88 | Pendiente de activo oficial | En proceso | `src/components/nukyo/NukyoAvatar.tsx`, `src/components/nukyo/NukyoTip.tsx` | Se usa el personaje Nukyo (`src/lib/nukyo`). Estados fijos por vista; TODO(backend) para la lógica de estados |
 | 35 | 12 · Notificaciones / Toast y Alert | Toast | — | 19:96 | Aprobado | Pendiente |  |  |
 | 36 | 12 · Notificaciones / Toast y Alert | Alert | — | 19:99 | Aprobado | Pendiente |  |  |
 | 37 | 13 · Estados de sistema / Diálogos y carga | Confirmation Dialog | — | 25:71 | Aprobado | Pendiente |  |  |
 | 38 | 13 · Estados de sistema / Diálogos y carga | Empty State | — | 25:74 | Aprobado | Pendiente |  |  |
 | 39 | 13 · Estados de sistema / Diálogos y carga | Loading State | — | 25:77 | Aprobado | Pendiente |  |  |
 | 40 | 13 · Estados de sistema / Diálogos y carga | Tooltip | — | 25:80 | Aprobado | Pendiente |  |  |
-| 41 | 14 · Navegación / Header | Navigation / Header | — | 25:10 | Aprobado | Pendiente |  |  |
+| 41 | 14 · Navegación / Header | Navigation / Header | — | 25:10 | Aprobado | En proceso | `src/components/layout/AppRail.tsx`, `src/components/layout/NavigationTag.tsx` | En las vistas: riel lateral (escritorio) y Navigation tag (móvil) |
 | 42 | 15 · Navegación / Breadcrumb | Breadcrumb | Default | 25:16 | Aprobado | Pendiente |  |  |
 | 43 | 16 · Navegación / Tabs | Tabs | Default | 25:22 | Aprobado | Pendiente |  |  |
-| 44 | 17 · Identidad / Degradados | Brand / Hero Gradient | — | 25:86 | Aprobado con restricciones | Pendiente |  | Solo portada, fondo destacado o recurso oficial de Nodi |
+| 44 | 17 · Identidad / Degradados | Brand / Hero Gradient | — | 25:86 | Aprobado con restricciones | Terminado | `src/app/globals.css` (`bg-brand-gradient`, `text-brand-gradient`) | Solo portada, fondo destacado o recurso oficial de Nodi. En móvil se usa en el botón principal y en títulos, como en Figma |
 | 45 | 17 · Identidad / Degradados | Brand / Highlight Background | — | 25:89 | Aprobado con restricciones | Pendiente |  | Solo portada, fondo destacado o recurso oficial de Nodi |
+
+## Componentes de las vistas
+
+Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · Móvil" sin un equivalente directo en la biblioteca. Se crean al construir la primera vista que los usa.
+
+| # | Componente (nombre en Figma) | Plataforma | Estado en código | Ruta en código | Observaciones |
+|---|------------------------------|------------|------------------|----------------|---------------|
+| 1 | NavBar · Riel lateral | Escritorio | Terminado | `src/components/layout/AppRail.tsx` | Ítems configurables (Inicio, Caso, Contexto, Progreso, Ayuda) y activo por vista |
+| 2 | Encabezado de página | Escritorio | Terminado | `src/components/layout/DesktopFrame.tsx` | Antetítulo, título y contenido a la derecha |
+| 3 | Navigation tag | Móvil | Terminado | `src/components/layout/NavigationTag.tsx` | Texto de la derecha configurable por vista |
+| 4 | Layout móvil · Contenido | Móvil | Terminado | `src/components/layout/MobileFrame.tsx` | Fondo degradado lila, 16 px de margen y separación |
+| 5 | Banner de etapa + Nukyo | Escritorio | Terminado | `src/components/ui/StageBanner.tsx` | Imagen por etapa y Nukyo encima del borde inferior |
+| 6 | Nukyo · Área para animación | Escritorio | Terminado | `src/components/nukyo/NukyoAvatar.tsx` | Usa `<Nukyo />`; estado fijo, TODO(backend) |
+| 7 | Burbuja de Nukyo · consejo | Escritorio | Terminado | `src/components/ui/TipBubble.tsx` |  |
+| 8 | Consejo de Nukyo | Móvil | Terminado | `src/components/nukyo/NukyoTip.tsx` | Usa `<Nukyo />`; estado fijo, TODO(backend) |
+| 9 | Acción principal · degradado | Móvil | Terminado | `src/components/ui/Button.tsx` (`variant="gradient"`) |  |
+| 10 | Íconos de línea (icon/*) | Ambas | Terminado | `src/components/icons/Icon.tsx` | Exportados de Figma a `assets/icons`; `node scripts/generate-icons.mjs` los convierte |
 
 ## Componentes pendientes de validar
 

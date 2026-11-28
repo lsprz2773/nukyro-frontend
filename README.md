@@ -3,8 +3,14 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 ## Nukyro
 
 - `npm run dev`: start the dev server.
-- `npm test`: run the unit tests (Vitest).
-- `npm run lint` / `npm run build`.
+- `npm test`: run the unit and component tests (Vitest, jsdom, Testing Library).
+- `npm run e2e`: run the end-to-end tests (Playwright, desktop 1440 and mobile 390).
+- `npm run lint` / `npm run typecheck` / `npm run build`.
+
+Views are built from the Figma file (page "Vistas · Rediseño C2" and "Vistas · Móvil"); progress
+is tracked in [`docs/figma`](docs/figma). With `NUKYRO_PREVIEW_ENABLED=true`,
+[`/design-system`](http://localhost:3000/design-system) shows the tokens and base components, and
+views with several states can open one with `?state=<name>`.
 
 Copy `.env.example` to `.env` before running the app.
 
