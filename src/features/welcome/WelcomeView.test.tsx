@@ -69,7 +69,7 @@ describe("WelcomeView", () => {
     act(() => desktop.getByRole("button", { name: "Reintentar" }).click());
     expect(desktop.getByRole("button", { name: "Comprobando…" })).toBeDisabled();
     act(() => vi.advanceTimersByTime(SIMULATED_CHECK_MS));
-    expect(desktop.getByText("Comienza una nueva experiencia.")).toBeInTheDocument();
+    expect(desktop.getByText("Encontramos una sesión en curso.")).toBeInTheDocument();
   });
 
   it("asks before starting a new session (Confirmar nueva sesión)", async () => {

@@ -32,7 +32,7 @@ test.describe("welcome · session states", () => {
   test("a failed check can be retried", async ({ page, view }) => {
     await page.goto("/?state=error");
     await view.getByRole("button", { name: "Reintentar" }).click();
-    await expect(view.getByText("Comienza una nueva experiencia.")).toBeVisible();
+    await expect(view.getByText("Encontramos una sesión en curso.")).toBeVisible();
   });
 
   test("starting a new session asks for confirmation", async ({ page, view }) => {

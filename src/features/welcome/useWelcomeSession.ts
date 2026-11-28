@@ -29,8 +29,9 @@ export function useWelcomeSession(initial: WelcomeState): WelcomeSession {
     retry() {
       setBlock("checking");
       clearTimeout(timer.current);
-      // TODO(backend): check the session for real; for now the check finds no session.
-      timer.current = setTimeout(() => setBlock("none"), SIMULATED_CHECK_MS);
+      // TODO(backend): check the session for real. Until then it follows the Figma prototype
+      // ("Error de comprobación" → "Comprobando sesión" → "Sesión en curso").
+      timer.current = setTimeout(() => setBlock("in-progress"), SIMULATED_CHECK_MS);
     },
   };
 }
