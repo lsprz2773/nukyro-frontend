@@ -37,7 +37,7 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 27 | 07 · Formularios / Controles adicionales | Form / Select | — | 25:50 | Aprobado | Pendiente |  |  |
 | 28 | 07 · Formularios / Controles adicionales | Form / Search | — | 25:53 | Aprobado | Pendiente |  |  |
 | 29 | 08 · Progreso / Etapas | Progress / Segmented | — | 19:121 | Aprobado | En proceso | `src/components/ui/StageProgress.tsx` | En las vistas: "Etapa N de 12" con barra (escritorio 200 × 6 px; móvil 13 px con degradado) |
-| 30 | 09 · Resultados / Consecuencias | Consequences Panel | — | 19:80 | Aprobado | Pendiente |  |  |
+| 30 | 09 · Resultados / Consecuencias | Consequences Panel | — | 19:80 | Aprobado | En proceso | `src/features/case/OutcomeView.tsx` | Resultado y efectos del caso |
 | 31 | 10 · Resultados / Explicaciones y fundamentos | Result Summary | — | 25:59 | Aprobado | Pendiente |  |  |
 | 32 | 10 · Resultados / Explicaciones y fundamentos | Explanation Accordion | — | 25:62 | Aprobado | Pendiente |  |  |
 | 33 | 10 · Resultados / Explicaciones y fundamentos | Reference Item | — | 25:65 | Aprobado | En proceso | `src/features/instructions/NoticeDetail.tsx` | Apartados del aviso completo |

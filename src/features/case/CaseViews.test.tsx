@@ -6,6 +6,7 @@ import { layout } from "@/test/layout";
 import { navigationMock, routerMock } from "@/test/next-navigation";
 
 import { CaseIntroView } from "./CaseIntroView";
+import { OutcomeView } from "./OutcomeView";
 import { SimulatorView } from "./SimulatorView";
 
 vi.mock("next/navigation", () => navigationMock);
@@ -82,5 +83,19 @@ describe("case views", () => {
     expect(dialog).toHaveTextContent("antes de compartir los datos");
     await userEvent.click(screen.getByRole("button", { name: "Confirmar y continuar" }));
     expect(routerMock.push).toHaveBeenCalledWith("/case/outcome");
+  });
+
+  it("shows the effects of the decisions (Desenlace del caso)", async () => {
+    render(<OutcomeView />);
+    expect(layout("desktop").getByText("Para la operación")).toBeInTheDocument();
+    expect(layout("desktop").getByRole("link", { name: "Ver mi recorrido" })).toHaveAttribute(
+      "href",
+      "/case/journey",
+    );
+    const mobile = layout("mobile");
+    const toggle = mobile.getByRole("button", { name: /Para los estudiantes/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 });
