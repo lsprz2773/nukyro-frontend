@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -110,5 +110,13 @@ describe("case views", () => {
       "href",
       "/posttest",
     );
+  });
+
+  it("opens the case context from the rail in the outcome view", async () => {
+    render(<OutcomeView />);
+    await userEvent.click(layout("desktop").getByRole("button", { name: "Contexto" }));
+    const panel = screen.getByRole("dialog", { name: "Contexto del caso" });
+    await userEvent.click(within(panel).getByRole("button", { name: "Volver" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

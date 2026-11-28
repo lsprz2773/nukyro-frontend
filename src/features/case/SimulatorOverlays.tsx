@@ -50,7 +50,11 @@ function MobileClose({ onClose }: { onClose: () => void }) {
 }
 
 /** "Contexto del caso" (Figma 279:827): left panel next to the rail. Desktop only. */
-export function ContextPanel({ open, onClose }: OverlayProps) {
+export function ContextPanel({
+  open,
+  onClose,
+  backLabel = "Volver a la decisión",
+}: OverlayProps & { backLabel?: string }) {
   const titleId = useId();
   return (
     <Modal open={open} onClose={onClose} labelledBy={titleId} variant="drawer-left">
@@ -73,7 +77,7 @@ export function ContextPanel({ open, onClose }: OverlayProps) {
           ))}
         </ul>
         <Button variant="outline" icon="arrow-left" onClick={onClose}>
-          Volver a la decisión
+          {backLabel}
         </Button>
       </div>
     </Modal>

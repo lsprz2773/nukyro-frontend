@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { DesktopFrame } from "@/components/layout/DesktopFrame";
 import { MobileFrame } from "@/components/layout/MobileFrame";
@@ -9,6 +9,7 @@ import { MobileHeading } from "@/components/layout/ViewCard";
 import { MobileStageProgress, StageProgress } from "@/components/ui/StageProgress";
 
 import { STAGES } from "./content";
+import { ContextPanel } from "./SimulatorOverlays";
 
 export const CASE_RAIL = ["home", "case", "context", "progress", "help"] as const;
 
@@ -25,14 +26,21 @@ export function CaseDesktopFrame({
   onContext?: () => void;
   children: ReactNode;
 }) {
+  // Views without their own context panel (introduction, outcome, journey) open this one.
+  const [contextOpen, setContextOpen] = useState(false);
   return (
     <DesktopFrame
-      rail={{ items: [...CASE_RAIL], active: "case", onAction: () => onContext?.() }}
+      rail={{
+        items: [...CASE_RAIL],
+        active: "case",
+        onAction: () => (onContext ? onContext() : setContextOpen(true)),
+      }}
       eyebrow="CASO DE BECAS"
       title={title}
       aside={<StageProgress stage={stage} total={STAGES.total} />}
     >
       {children}
+      {!onContext && <ContextPanel open={contextOpen} onClose={() => setContextOpen(false)} backLabel="Volver" />}
     </DesktopFrame>
   );
 }
