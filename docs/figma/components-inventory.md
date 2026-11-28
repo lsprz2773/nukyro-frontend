@@ -1,34 +1,82 @@
 # Inventario de componentes (progreso)
 
-Fuente: página de Figma **"Componentes · Nukyro — Biblioteca central"** (nodo `19:2`). Los componentes se agrupan por categoría, como aparecen en Figma.
+Fuente: página de Figma **"Componentes · Nukyro — Biblioteca central"** (nodo `19:2`).
 
-Valores de estado en código: **Terminado**, **En proceso**, **Pendiente**. Estado en Figma viene de las notas de la propia biblioteca.
+Una fila por componente o variante, tal como aparece en Figma. Las guías y la lista de pendientes están al final.
 
-En `dev` no hay componentes en `src/components`, solo la carpeta `playground`. Por eso todo el estado en código está en **Pendiente**.
+Estado en código: **Terminado**, **En proceso**, **Pendiente**. En `dev` no hay componentes en `src/components`, solo `playground`, así que todo está en **Pendiente**.
 
-## Resumen por categoría
+| # | Categoría (Figma) | Componente | Variante / estado | ID Figma | Estado en Figma | Estado en código | Ruta en código | Observaciones |
+|---|-------------------|------------|-------------------|----------|-----------------|------------------|----------------|---------------|
+| 1 | 01 · Acciones / Botones | Button | Primary · Default | 19:10 | Aprobado | Pendiente |  |  |
+| 2 | 01 · Acciones / Botones | Button | Primary · Hover | 19:12 | Aprobado | Pendiente |  |  |
+| 3 | 01 · Acciones / Botones | Button | Primary · Focus | 19:14 | Aprobado | Pendiente |  |  |
+| 4 | 01 · Acciones / Botones | Button | Primary · Disabled | 19:16 | Aprobado | Pendiente |  |  |
+| 5 | 01 · Acciones / Botones | Button | Secondary · Default | 19:18 | Aprobado | Pendiente |  |  |
+| 6 | 01 · Acciones / Botones | Button | Secondary · Hover | 19:20 | Aprobado | Pendiente |  |  |
+| 7 | 01 · Acciones / Botones | Button | Secondary · Focus | 19:22 | Aprobado | Pendiente |  |  |
+| 8 | 01 · Acciones / Botones | Button | Secondary · Disabled | 19:24 | Aprobado | Pendiente |  |  |
+| 9 | 01 · Acciones / Botones | Button | Decision · Default | 19:26 | Aprobado | Pendiente |  |  |
+| 10 | 01 · Acciones / Botones | Button | Decision · Hover | 19:28 | Aprobado | Pendiente |  |  |
+| 11 | 01 · Acciones / Botones | Button | Decision · Focus | 19:30 | Aprobado | Pendiente |  |  |
+| 12 | 01 · Acciones / Botones | Button | Decision · Disabled | 19:32 | Aprobado | Pendiente |  |  |
+| 13 | 02 · Selección / Opciones de decisión | Decision Option | Default | 19:38 | Aprobado | Pendiente |  |  |
+| 14 | 02 · Selección / Opciones de decisión | Decision Option | Hover | 19:44 | Aprobado | Pendiente |  |  |
+| 15 | 02 · Selección / Opciones de decisión | Decision Option | Focus | 19:50 | Aprobado | Pendiente |  |  |
+| 16 | 02 · Selección / Opciones de decisión | Decision Option | Selected | 19:56 | Aprobado | Pendiente |  |  |
+| 17 | 02 · Selección / Opciones de decisión | Decision Option | Disabled | 19:62 | Aprobado | Pendiente |  |  |
+| 18 | 03 · Escenarios / Tarjeta | Scenario Card | — | 19:72 | Aprobado | Pendiente |  |  |
+| 19 | 04 · Evaluaciones / Preguntas y respuestas | Evaluation / Question | — | 25:28 | Aprobado | Pendiente |  |  |
+| 20 | 04 · Evaluaciones / Preguntas y respuestas | Control / Radio | — | 25:32 | Aprobado | Pendiente |  |  |
+| 21 | 04 · Evaluaciones / Preguntas y respuestas | Control / Checkbox | — | 25:35 | Aprobado | Pendiente |  |  |
+| 22 | 05 · Evaluaciones / Navegación | Navegación de preguntas | Default | 25:41 | Aprobado | Pendiente |  |  |
+| 23 | 06 · Formularios / Inputs | Text Field | Default | 19:105 | Aprobado | Pendiente |  |  |
+| 24 | 06 · Formularios / Inputs | Text Field | Focus | 19:109 | Aprobado | Pendiente |  |  |
+| 25 | 06 · Formularios / Inputs | Text Field | Error | 19:113 | Aprobado | Pendiente |  |  |
+| 26 | 07 · Formularios / Controles adicionales | Form / Text Area | — | 25:47 | Aprobado | Pendiente |  |  |
+| 27 | 07 · Formularios / Controles adicionales | Form / Select | — | 25:50 | Aprobado | Pendiente |  |  |
+| 28 | 07 · Formularios / Controles adicionales | Form / Search | — | 25:53 | Aprobado | Pendiente |  |  |
+| 29 | 08 · Progreso / Etapas | Progress / Segmented | — | 19:121 | Aprobado | Pendiente |  |  |
+| 30 | 09 · Resultados / Consecuencias | Consequences Panel | — | 19:80 | Aprobado | Pendiente |  |  |
+| 31 | 10 · Resultados / Explicaciones y fundamentos | Result Summary | — | 25:59 | Aprobado | Pendiente |  |  |
+| 32 | 10 · Resultados / Explicaciones y fundamentos | Explanation Accordion | — | 25:62 | Aprobado | Pendiente |  |  |
+| 33 | 10 · Resultados / Explicaciones y fundamentos | Reference Item | — | 25:65 | Aprobado | Pendiente |  |  |
+| 34 | 11 · Identidad / Nodi Message | Nodi Message | Awaiting official asset | 19:88 | Pendiente de activo oficial | Pendiente |  | Usar el asset oficial cuando esté disponible |
+| 35 | 12 · Notificaciones / Toast y Alert | Toast | — | 19:96 | Aprobado | Pendiente |  |  |
+| 36 | 12 · Notificaciones / Toast y Alert | Alert | — | 19:99 | Aprobado | Pendiente |  |  |
+| 37 | 13 · Estados de sistema / Diálogos y carga | Confirmation Dialog | — | 25:71 | Aprobado | Pendiente |  |  |
+| 38 | 13 · Estados de sistema / Diálogos y carga | Empty State | — | 25:74 | Aprobado | Pendiente |  |  |
+| 39 | 13 · Estados de sistema / Diálogos y carga | Loading State | — | 25:77 | Aprobado | Pendiente |  |  |
+| 40 | 13 · Estados de sistema / Diálogos y carga | Tooltip | — | 25:80 | Aprobado | Pendiente |  |  |
+| 41 | 14 · Navegación / Header | Navigation / Header | — | 25:10 | Aprobado | Pendiente |  |  |
+| 42 | 15 · Navegación / Breadcrumb | Breadcrumb | Default | 25:16 | Aprobado | Pendiente |  |  |
+| 43 | 16 · Navegación / Tabs | Tabs | Default | 25:22 | Aprobado | Pendiente |  |  |
+| 44 | 17 · Identidad / Degradados | Brand / Hero Gradient | — | 25:86 | Aprobado con restricciones | Pendiente |  | Solo portada, fondo destacado o recurso oficial de Nodi |
+| 45 | 17 · Identidad / Degradados | Brand / Highlight Background | — | 25:89 | Aprobado con restricciones | Pendiente |  | Solo portada, fondo destacado o recurso oficial de Nodi |
 
-| # | Categoría (Figma) | Componentes | Estado en Figma | Estado en código | Observaciones |
-|---|-------------------|-------------|-----------------|------------------|---------------|
-| 1 | Acciones / Botones | Button (Primary, Secondary, Decision × Default, Hover, Focus, Disabled) | Aprobado | Pendiente | 12 variantes. Son componentes principales. |
-| 2 | Selección / Opciones de decisión | Decision Option (Default, Hover, Focus, Selected, Disabled) | Aprobado | Pendiente | Tarjeta completa con identificador y estado explícito. |
-| 3 | Escenarios / Tarjeta | Scenario Card | Aprobado | Pendiente | Resumen del caso con acción para ver el contexto completo. |
-| 4 | Evaluaciones / Preguntas y respuestas | Evaluation / Question, Control / Radio, Control / Checkbox | Aprobado | Pendiente | Para evaluación inicial y final. |
-| 5 | Evaluaciones / Navegación | Navegación de preguntas / Default | Aprobado | Pendiente | Respeta las reglas del examen. |
-| 6 | Formularios / Inputs | Text Field (Default, Focus, Error) | Aprobado | Pendiente | Para pre-test, examen y justificaciones. |
-| 7 | Formularios / Controles adicionales | Form / Text Area, Form / Select, Form / Search | Aprobado | Pendiente | Campos con etiquetas y ayuda. |
-| 8 | Progreso / Etapas | Progress / Segmented | Aprobado | Pendiente | No representa moralidad ni puntaje. Solo indica la ubicación en el flujo. |
-| 9 | Resultados / Consecuencias | Consequences Panel | Aprobado | Pendiente | Explica resultados sin calificar al estudiante. |
-| 10 | Resultados / Explicaciones | Result Summary, Explanation Accordion, Reference Item | Aprobado | Pendiente | Consecuencias y aprendizaje, sin juzgar. |
-| 11 | Identidad / Nodi Message | Nodi Message | Pendiente de activo oficial | Pendiente | El personaje Nodi usa un marcador. Falta el asset animado oficial. |
-| 12 | Notificaciones | Toast, Alert | Aprobado | Pendiente | Toast para confirmación, alert para riesgos y errores. |
-| 13 | Estados de sistema | Confirmation Dialog, Empty State, Loading State, Tooltip | Aprobado | Pendiente | Errores, carga, contenido vacío y confirmación. |
-| 14 | Navegación / Header | Navigation / Header | Aprobado | Pendiente | Cabecera, migas, pasos y pestañas. |
-| 15 | Navegación / Breadcrumb | Breadcrumb / Default | Aprobado | Pendiente | Ubicación dentro del recorrido. |
-| 16 | Navegación / Tabs | Tabs / Default | Aprobado | Pendiente | Alterna secciones de contenido. |
-| 17 | Identidad / Degradados | Brand / Hero Gradient, Brand / Highlight Background | Aprobado con restricciones | Pendiente | Uso restringido a portada, fondo destacado y recurso oficial de Nodi. |
-| 18 | Guías / Implementación | Reglas (no es componente) | — | — | Ver reglas abajo. |
-| 19 | Guías / Componentes pendientes | Lista de componentes por validar (ver abajo) | Pendiente de validar | Pendiente | No son obligatorios por ahora. |
+## Componentes pendientes de validar
+
+Figma los lista en la categoría 19 sin ID propio. Se agregan aquí para seguimiento.
+
+| # | Componente | Estado en Figma | Estado en código | Ruta en código | Observaciones |
+|---|------------|-----------------|------------------|----------------|---------------|
+| 1 | App Header | Pendiente de validar | Pendiente |  |  |
+| 2 | Breadcrumb | Pendiente de validar | Pendiente |  |  |
+| 3 | Step Navigation | Pendiente de validar | Pendiente |  |  |
+| 4 | Question Card | Pendiente de validar | Pendiente |  |  |
+| 5 | Answer Option | Pendiente de validar | Pendiente |  |  |
+| 6 | Radio | Pendiente de validar | Pendiente |  |  |
+| 7 | Checkbox | Pendiente de validar | Pendiente |  |  |
+| 8 | Result Summary | Pendiente de validar | Pendiente |  |  |
+| 9 | Explanation Accordion | Pendiente de validar | Pendiente |  |  |
+| 10 | Reference Item | Pendiente de validar | Pendiente |  |  |
+| 11 | Confirmation Dialog | Pendiente de validar | Pendiente |  |  |
+| 12 | Empty State | Pendiente de validar | Pendiente |  |  |
+| 13 | Loading | Pendiente de validar | Pendiente |  |  |
+| 14 | Tooltip | Pendiente de validar | Pendiente |  |  |
+| 15 | Icon Button | Pendiente de validar | Pendiente |  |  |
+| 16 | Text Area | Pendiente de validar | Pendiente |  |  |
+| 17 | Select | Pendiente de validar | Pendiente |  |  |
 
 ## Reglas de implementación (de Figma)
 
@@ -38,15 +86,4 @@ En `dev` no hay componentes en `src/components`, solo la carpeta `playground`. P
 - El degradado no se aplica automáticamente a botones ni al logotipo.
 - Pendiente: reemplazar el marcador de Nodi por los activos animados oficiales.
 
-## Componentes pendientes de validar (categoría 19)
-
-- App Header, Breadcrumb, Step Navigation
-- Question Card, Answer Option, Radio, Checkbox
-- Result Summary, Explanation Accordion, Reference Item
-- Confirmation Dialog, Empty State, Loading, Tooltip
-- Icon Button, Text Area, Select
-
-## Notas
-
-- Usar los IDs de Figma para localizar cada componente. Si Figma cambia, actualizar la fila.
-- Cuando un componente se implemente en `src/components`, cambiar su estado a **Terminado** y anotar la ruta del archivo en Observaciones.
+Total de filas con ID: 45
