@@ -25,4 +25,18 @@ describe("WelcomeView", () => {
     );
     expect(mobile.getByRole("link", { name: "Comenzar" })).toHaveAttribute("href", "/instructions");
   });
+
+  it("offers to resume a session in progress (Sesión en curso)", () => {
+    render(<WelcomeView initialState="in-progress" />);
+    const desktop = layout("desktop");
+    expect(desktop.getByText("Encontramos una sesión en curso.")).toBeInTheDocument();
+    expect(desktop.getByRole("link", { name: "Reanudar" })).toHaveAttribute(
+      "href",
+      "/case/simulator",
+    );
+    expect(desktop.getByRole("button", { name: "Comenzar nueva sesión" })).toBeInTheDocument();
+    expect(
+      layout("mobile").getByText("Continúa desde tu último avance confirmado."),
+    ).toBeInTheDocument();
+  });
 });

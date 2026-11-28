@@ -14,4 +14,10 @@ test.describe("welcome · session states", () => {
     await page.goto("/?state=nope");
     await expect(view.getByText("Comienza una nueva experiencia.")).toBeVisible();
   });
+
+  test("a session in progress can be resumed", async ({ page, view }) => {
+    await page.goto("/?state=in-progress");
+    await expect(view.getByText("Encontramos una sesión en curso.")).toBeVisible();
+    await expect(view.getByRole("link", { name: "Reanudar" })).toBeVisible();
+  });
 });
