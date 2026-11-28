@@ -13,4 +13,13 @@ test.describe("case", () => {
     await view.getByRole("button", { name: "Ver contexto completo" }).click();
     await expect(page.getByRole("dialog", { name: "Contexto del caso" })).toBeVisible();
   });
+
+  test("opens the support information", async ({ page, view }) => {
+    await page.goto("/case/simulator");
+    await view.getByRole("button", { name: /Información de apoyo|Consultar información de apoyo/ }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Permisos y propósito");
+    await dialog.getByRole("button", { name: "Volver al simulador" }).click();
+    await expect(dialog).toBeHidden();
+  });
 });

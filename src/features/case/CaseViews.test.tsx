@@ -65,4 +65,14 @@ describe("case views", () => {
     await userEvent.click(layout("desktop").getByRole("button", { name: "Ver contexto completo" }));
     expect(screen.getByRole("dialog", { name: "Contexto del caso" })).toBeInTheDocument();
   });
+
+  it("shows the support information and keeps the selection (Información de apoyo)", async () => {
+    render(<SimulatorView initialState="selected" />);
+    await userEvent.click(layout("desktop").getByRole("button", { name: "Información de apoyo" }));
+    expect(screen.getByRole("dialog", { name: "Información de apoyo" })).toHaveTextContent(
+      "Permisos y propósito",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Volver al simulador" }));
+    expect(layout("desktop").getByRole("radio", { name: /Revisar permisos/ })).toBeChecked();
+  });
 });
