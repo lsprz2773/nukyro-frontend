@@ -33,7 +33,7 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 23 | 06 · Formularios / Inputs | Text Field | Default | 19:105 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
 | 24 | 06 · Formularios / Inputs | Text Field | Focus | 19:109 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
 | 25 | 06 · Formularios / Inputs | Text Field | Error | 19:113 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
-| 26 | 07 · Formularios / Controles adicionales | Form / Text Area | — | 25:47 | Aprobado | Pendiente |  |  |
+| 26 | 07 · Formularios / Controles adicionales | Form / Text Area | — | 25:47 | Aprobado | En proceso | `src/features/case/JourneyView.tsx` | Reflexión opcional (escritorio y móvil) |
 | 27 | 07 · Formularios / Controles adicionales | Form / Select | — | 25:50 | Aprobado | Pendiente |  |  |
 | 28 | 07 · Formularios / Controles adicionales | Form / Search | — | 25:53 | Aprobado | Pendiente |  |  |
 | 29 | 08 · Progreso / Etapas | Progress / Segmented | — | 19:121 | Aprobado | En proceso | `src/components/ui/StageProgress.tsx` | En las vistas: "Etapa N de 12" con barra (escritorio 200 × 6 px; móvil 13 px con degradado) |

@@ -6,6 +6,7 @@ import { layout } from "@/test/layout";
 import { navigationMock, routerMock } from "@/test/next-navigation";
 
 import { CaseIntroView } from "./CaseIntroView";
+import { JourneyView } from "./JourneyView";
 import { OutcomeView } from "./OutcomeView";
 import { SimulatorView } from "./SimulatorView";
 
@@ -97,5 +98,17 @@ describe("case views", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("lists the journey and keeps the optional reflection (Recorrido y retroalimentación)", async () => {
+    render(<JourneyView />);
+    const desktop = layout("desktop");
+    expect(desktop.getByText("Dilema 02")).toBeInTheDocument();
+    await userEvent.type(desktop.getByLabelText(/información adicional/), "Pedir la autorización");
+    expect(layout("mobile").getByLabelText(/información adicional/)).toHaveValue("Pedir la autorización");
+    expect(desktop.getByRole("link", { name: "Continuar al postest" })).toHaveAttribute(
+      "href",
+      "/posttest",
+    );
   });
 });
