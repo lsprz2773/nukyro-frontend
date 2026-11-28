@@ -7,4 +7,20 @@ test.describe("pretest", () => {
       view.getByRole("button", { name: /Elige una opción|Siguiente pregunta/ }),
     ).toBeDisabled();
   });
+
+  test("answers the five questions, reviews and sends", async ({ page, view }) => {
+    await page.goto("/pretest");
+    for (let i = 0; i < 5; i++) {
+      await view.getByRole("radiogroup").locator("label").first().click();
+      await expect(view.getByRole("radio").first()).toBeChecked();
+      const next = view.getByRole("button", {
+        name: i < 4 ? "Siguiente pregunta" : "Revisar respuestas",
+      });
+      await next.click();
+    }
+    await expect(view.getByRole("heading", { name: "Revisa tus respuestas" })).toBeVisible();
+    await view.getByRole("button", { name: "Enviar evaluación" }).click();
+    await expect(view.getByRole("heading", { name: "Evaluación inicial enviada" })).toBeVisible();
+    await expect(view.getByRole("link", { name: "Conocer el caso" })).toHaveAttribute("href", "/case");
+  });
 });

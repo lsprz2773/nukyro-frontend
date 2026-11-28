@@ -30,4 +30,13 @@ describe("PretestView", () => {
     await userEvent.click(desktop.getByRole("button", { name: "Anterior" }));
     expect(desktop.getByRole("radio", { name: /Que permita conocer/ })).toBeChecked();
   });
+
+  it("shows the last question with an answer and leads to the review (Última pregunta)", async () => {
+    render(<PretestView initialState="last-question" />);
+    const desktop = layout("desktop");
+    expect(desktop.getByRole("radio", { name: /Conservar todos los datos/ })).toBeChecked();
+    expect(layout("mobile").getByText("Seleccionada")).toBeInTheDocument();
+    await userEvent.click(desktop.getByRole("button", { name: "Revisar respuestas" }));
+    expect(desktop.getByRole("heading", { name: "Revisa tus respuestas" })).toBeInTheDocument();
+  });
 });
