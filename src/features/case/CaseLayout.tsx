@@ -52,7 +52,7 @@ export function CaseMobileFrame({
   children: ReactNode;
 }) {
   return (
-    <MobileFrame navigation={<span className="whitespace-pre-wrap">Simulador  /  Caso de becas</span>}>
+    <MobileFrame navigation={<span className="whitespace-pre">Simulador  /  Caso de becas</span>}>
       <div className="flex w-full flex-col gap-2">
         <MobileStageProgress stage={stage} total={STAGES.total} />
         <MobileHeading
