@@ -36,15 +36,15 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 26 | 07 · Formularios / Controles adicionales | Form / Text Area | — | 25:47 | Aprobado | Pendiente |  |  |
 | 27 | 07 · Formularios / Controles adicionales | Form / Select | — | 25:50 | Aprobado | Pendiente |  |  |
 | 28 | 07 · Formularios / Controles adicionales | Form / Search | — | 25:53 | Aprobado | Pendiente |  |  |
-| 29 | 08 · Progreso / Etapas | Progress / Segmented | — | 19:121 | Aprobado | Pendiente |  |  |
+| 29 | 08 · Progreso / Etapas | Progress / Segmented | — | 19:121 | Aprobado | En proceso | `src/components/ui/StageProgress.tsx` | En las vistas: "Etapa N de 12" con barra (escritorio 200 × 6 px; móvil 13 px con degradado) |
 | 30 | 09 · Resultados / Consecuencias | Consequences Panel | — | 19:80 | Aprobado | Pendiente |  |  |
 | 31 | 10 · Resultados / Explicaciones y fundamentos | Result Summary | — | 25:59 | Aprobado | Pendiente |  |  |
 | 32 | 10 · Resultados / Explicaciones y fundamentos | Explanation Accordion | — | 25:62 | Aprobado | Pendiente |  |  |
-| 33 | 10 · Resultados / Explicaciones y fundamentos | Reference Item | — | 25:65 | Aprobado | Pendiente |  |  |
+| 33 | 10 · Resultados / Explicaciones y fundamentos | Reference Item | — | 25:65 | Aprobado | En proceso | `src/features/instructions/NoticeDetail.tsx` | Apartados del aviso completo |
 | 34 | 11 · Identidad / Nodi Message | Nodi Message | Awaiting official asset | 19:88 | Pendiente de activo oficial | En proceso | `src/components/nukyo/NukyoAvatar.tsx`, `src/components/nukyo/NukyoTip.tsx` | Se usa el personaje Nukyo (`src/lib/nukyo`). Estados fijos por vista; TODO(backend) para la lógica de estados |
 | 35 | 12 · Notificaciones / Toast y Alert | Toast | — | 19:96 | Aprobado | Pendiente |  |  |
 | 36 | 12 · Notificaciones / Toast y Alert | Alert | — | 19:99 | Aprobado | Pendiente |  |  |
-| 37 | 13 · Estados de sistema / Diálogos y carga | Confirmation Dialog | — | 25:71 | Aprobado | Pendiente |  |  |
+| 37 | 13 · Estados de sistema / Diálogos y carga | Confirmation Dialog | — | 25:71 | Aprobado | En proceso | `src/components/ui/Modal.tsx`, `src/features/welcome/NewSessionDialog.tsx` | Ventana de las vistas (escritorio y móvil) con foco atrapado, Esc y velo para cerrar |
 | 38 | 13 · Estados de sistema / Diálogos y carga | Empty State | — | 25:74 | Aprobado | Pendiente |  |  |
 | 39 | 13 · Estados de sistema / Diálogos y carga | Loading State | — | 25:77 | Aprobado | Pendiente |  |  |
 | 40 | 13 · Estados de sistema / Diálogos y carga | Tooltip | — | 25:80 | Aprobado | Pendiente |  |  |
@@ -81,6 +81,15 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 19 | Botón secundario · lila | Móvil | Terminado | `src/components/ui/Button.tsx` (`variant="soft"`) |  |
 | 20 | Casilla · aviso de privacidad | Ambas | Terminado | `src/components/ui/Checkbox.tsx` | Sin marcar y marcada |
 | 21 | Tarjeta de acceso (login y registro) | Ambas | Terminado | `src/features/access/AccessLayout.tsx` | Estructura compartida por las vistas de acceso |
+| 22 | Tarjeta · actividad (Analizar, Decidir, Revisar) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Escritorio: tarjeta gris con ícono; móvil: fila con ícono en caja lila |
+| 23 | Acciones de sesión (bloque por estado) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Sin sesión, en curso, terminada, comprobando y error |
+| 24 | Aviso de error (rojo) | Escritorio | Terminado | `src/features/welcome/WelcomeView.tsx` | Fondo #FDECEE, texto #6B1420, ícono #B42335 |
+| 25 | Ventana emergente (velo + ventana) | Ambas | Terminado | `src/components/ui/Modal.tsx` | Escritorio: velo rgba(20,20,40,0.45), ventana 560 px; móvil: velo #202038 al 38 %, ventana con cerrar |
+| 26 | Progreso de etapa (encabezado) | Ambas | Terminado | `src/components/ui/StageProgress.tsx` | Accesible como `progressbar` |
+| 27 | Tarjeta · paso numerado / dato | Escritorio | Terminado | `src/features/instructions/InstructionsView.tsx` | "El recorrido, en breve" e "Información sobre tus datos" |
+| 28 | Etiqueta · Contenido ilustrativo | Ambas | Terminado | `src/features/instructions/InstructionsView.tsx` | Escritorio: fondo #FFF4DC, texto #8A5A00; móvil: píldora lila |
+| 29 | Panel lateral (velo + panel derecho) | Escritorio | Terminado | `src/components/ui/Modal.tsx` (`variant="drawer"`) | Velo rgba(20,20,40,0.35), panel de 520 px |
+| 30 | Apartado del aviso (Reference Item) | Ambas | Terminado | `src/features/instructions/NoticeDetail.tsx` | Escritorio: tarjeta gris; móvil: título y texto |
 
 ## Componentes pendientes de validar
 

@@ -47,7 +47,8 @@ export function MobileHeading({
   title,
   subtitle,
 }: {
-  eyebrow: string;
+  /** Small line above the title; some views have none. */
+  eyebrow?: string;
   /** Figma uses Inter in some views and Space Grotesk in others for the eyebrow. */
   eyebrowClassName?: string;
   title: ReactNode;
@@ -55,9 +56,11 @@ export function MobileHeading({
 }) {
   return (
     <header className="flex w-full flex-col gap-2">
-      <p className={cn("text-xs leading-[17px] font-bold text-brand-blue", eyebrowClassName)}>
-        {eyebrow}
-      </p>
+      {eyebrow && (
+        <p className={cn("text-xs leading-[17px] font-bold text-brand-blue", eyebrowClassName)}>
+          {eyebrow}
+        </p>
+      )}
       <h1 className="gradient-text-host font-display text-[32px] leading-10 font-bold text-brand-deep">
         {title}
       </h1>
