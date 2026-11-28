@@ -117,7 +117,7 @@ export function ReviewDialog({
         </div>
         <div className="flex w-full flex-col gap-3 rounded-xl bg-brand-pale p-4">
           <p className="font-display text-lg leading-[26px] font-bold text-brand-deep">{count}</p>
-          <ul className="text-[15px] leading-[21px] text-brand-stone">
+          <ul className="text-[15px] leading-[21px] text-brand-deep">
             {kind === "pending" ? (
               pendingLines.map((line) => <li key={line}>○ {line}</li>)
             ) : (

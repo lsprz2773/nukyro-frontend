@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { ROUTES } from "@/lib/routes";
 
+import { focusFirstError } from "./focusFirstError";
 import {
   hasErrors,
   validateRegister,
@@ -47,7 +48,10 @@ export function useRegisterForm(): RegisterForm {
       event.preventDefault();
       const found = validateRegister(values);
       setErrors(found);
-      if (hasErrors(found)) return;
+      if (hasErrors(found)) {
+        focusFirstError(event.currentTarget, found, ["email", "password"]);
+        return;
+      }
       // TODO(backend): create the account (and store whether the notice was read).
       router.push(ROUTES.welcome);
     },

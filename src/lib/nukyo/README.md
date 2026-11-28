@@ -40,6 +40,7 @@ after hydration.
 | `size`          | `number \| string`  | `200`     | Width and height (numbers are px).                       |
 | `followPointer` | `boolean`           | `false`   | Eyes follow the pointer in states that allow it.         |
 | `paused`        | `boolean`           | `false`   | Stops the animation loop.                                |
+| `still`         | `boolean`           | `false`   | Shows the still pose of the state, like reduced motion.  |
 | `label`         | `string`            | `"Nukyo"` | Accessible name.                                         |
 | `ref`           | `Ref<NukyoHandle>`  |           | `setState(state)` / `getState()` without re-rendering.   |
 

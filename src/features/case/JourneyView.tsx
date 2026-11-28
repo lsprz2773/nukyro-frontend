@@ -110,7 +110,7 @@ export function JourneyMobile({ reflection, onChange }: ReflectionProps) {
             <li key={step.title} className="relative flex w-full items-center gap-3">
               <span
                 aria-hidden="true"
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-pale font-display text-sm leading-[19px] font-bold text-brand-blue"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-pale font-display text-sm leading-[19px] font-bold text-indigo"
               >
                 {step.mark}
               </span>
@@ -171,7 +171,7 @@ export function JourneyMobile({ reflection, onChange }: ReflectionProps) {
           value={reflection}
           onChange={(event) => onChange(event.target.value)}
           placeholder="Escribe tu reflexión (opcional)…"
-          className="h-[140px] w-full resize-none rounded-lg border border-brand-pale bg-white px-4 py-3 text-[15px] leading-[21px] text-brand-deep outline-none placeholder:text-brand-stone focus-visible:border-brand-blue"
+          className="h-[140px] w-full resize-none rounded-lg border border-field-mobile bg-white px-4 py-3 text-[15px] leading-[21px] text-brand-deep outline-none placeholder:text-brand-stone focus-visible:border-brand-blue"
         />
         <p className="w-full text-sm leading-5 text-brand-stone">No hay una única forma de analizar el caso.</p>
       </MobileCard>

@@ -1,14 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { DesktopFrame } from "@/components/layout/DesktopFrame";
 import { MobileFrame } from "@/components/layout/MobileFrame";
 import { MobileHeading } from "@/components/layout/ViewCard";
 import { MobileStageProgress, StageProgress } from "@/components/ui/StageProgress";
 import { CASE_RAIL } from "@/features/case/CaseLayout";
-import { ROUTES } from "@/lib/routes";
+import { ContextPanel } from "@/features/case/SimulatorOverlays";
 
 /** Stages of the closing views (Figma "Etapa 10/11/12 de 12"). */
 export const CLOSING_STAGES = { posttest: 10, transfer: 11, summary: 12, total: 12 } as const;
@@ -28,20 +27,21 @@ export function ClosingDesktopFrame({
   stage: number;
   children: ReactNode;
 }) {
-  const router = useRouter();
+  const [contextOpen, setContextOpen] = useState(false);
   return (
     <DesktopFrame
       rail={{
         items: [...CASE_RAIL],
         active: "progress",
-        // "Contexto" has no panel in these views: it opens the case introduction.
-        onAction: (id) => id === "context" && router.push(ROUTES.caseIntro),
+        // "Contexto" opens the case context, as in the simulator.
+        onAction: (id) => id === "context" && setContextOpen(true),
       }}
       eyebrow={eyebrow}
       title={title}
       aside={<StageProgress stage={stage} total={CLOSING_STAGES.total} />}
     >
       {children}
+      <ContextPanel open={contextOpen} onClose={() => setContextOpen(false)} backLabel="Volver" />
     </DesktopFrame>
   );
 }
@@ -64,7 +64,7 @@ export function ClosingMobileFrame({
   children: ReactNode;
 }) {
   return (
-    <MobileFrame navigation={<span className="whitespace-pre">{navigation}</span>}>
+    <MobileFrame navigation={<span className="whitespace-pre-wrap">{navigation}</span>}>
       <div className="flex w-full flex-col gap-2">
         <MobileStageProgress stage={stage} total={CLOSING_STAGES.total} />
         <MobileHeading

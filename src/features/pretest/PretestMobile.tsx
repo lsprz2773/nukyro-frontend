@@ -6,8 +6,10 @@ import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/Highlight";
 import { MobileStageProgress } from "@/components/ui/StageProgress";
+import { StepTransition, useStepDirection } from "@/components/ui/StepTransition";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
+import { STEP_TITLE } from "@/lib/useFocusStepTitle";
 
 import { OPTION_LETTERS, QUESTIONS, STAGE, answeredCount, optionIndex } from "./content";
 import { MOBILE_NOTE, MOBILE_STATUS, TIPS } from "./copy";
@@ -28,7 +30,7 @@ function QuestionCard({ pretest }: { pretest: Pretest }) {
         </p>
       </div>
       <div className="flex w-full flex-col gap-2">
-        <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">{question.title}</h2>
+        <h2 {...STEP_TITLE} className="outline-none font-display text-xl leading-7 font-bold text-brand-deep">{question.title}</h2>
         <p className="text-sm leading-5 text-brand-stone">Selecciona una opción.</p>
       </div>
       <div role="radiogroup" aria-label={question.title} className="flex w-full flex-col gap-3">
@@ -39,8 +41,8 @@ function QuestionCard({ pretest }: { pretest: Pretest }) {
             <label
               key={letter}
               className={cn(
-                "flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-4 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-blue",
-                selected ? "border-2 border-brand-blue" : "border border-brand-pale",
+                "flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-4 transition-colors has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-blue",
+                selected ? "border-2 border-brand-blue" : "border border-brand-pale hover:bg-page",
               )}
             >
               <input
@@ -81,7 +83,7 @@ function QuestionCard({ pretest }: { pretest: Pretest }) {
 function ReviewCard({ pretest }: { pretest: Pretest }) {
   return (
     <MobileCard>
-      <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
+      <h2 {...STEP_TITLE} className="outline-none w-full font-display text-xl leading-7 font-bold text-brand-deep">
         Revisa tus respuestas
       </h2>
       <p className="w-full text-sm leading-5 text-brand-stone">
@@ -130,7 +132,7 @@ function StatusCard({ screen }: { screen: "sending" | "error" | "sent" }) {
       >
         {status.eyebrow}
       </p>
-      <h2 className="w-full font-display text-2xl leading-[30px] font-bold text-brand-deep">
+      <h2 {...STEP_TITLE} className="outline-none w-full font-display text-2xl leading-[30px] font-bold text-brand-deep">
         {status.title}
       </h2>
       <p className="w-full text-lg leading-[26px] text-brand-deep">{status.subtitle}</p>
@@ -195,6 +197,7 @@ function Actions({ pretest }: { pretest: Pretest }) {
 /** Figma 180:3073, 180:3171, 180:3269, 180:3362, 180:3426 and 180:3493 (mobile). */
 export function PretestMobile({ pretest }: { pretest: Pretest }) {
   const note = MOBILE_NOTE[pretest.screen];
+  const direction = useStepDirection(pretest.step);
   return (
     <MobileFrame navigation="Evaluación inicial">
       <div className="flex w-full flex-col gap-2">
@@ -234,16 +237,18 @@ export function PretestMobile({ pretest }: { pretest: Pretest }) {
         </h2>
         <p className="w-full text-sm leading-5 text-brand-stone">{note.text}</p>
       </MobileCard>
-      {pretest.screen === "question" && <QuestionCard pretest={pretest} />}
-      {pretest.screen === "review" && <ReviewCard pretest={pretest} />}
-      {(pretest.screen === "sending" || pretest.screen === "error" || pretest.screen === "sent") && (
-        <StatusCard screen={pretest.screen} />
-      )}
-      <div className="flex w-full flex-col gap-3">
-        <Actions pretest={pretest} />
-      </div>
+      <StepTransition stepKey={pretest.step} direction={direction} className="flex w-full flex-col gap-4">
+        {pretest.screen === "question" && <QuestionCard pretest={pretest} />}
+        {pretest.screen === "review" && <ReviewCard pretest={pretest} />}
+        {(pretest.screen === "sending" || pretest.screen === "error" || pretest.screen === "sent") && (
+          <StatusCard screen={pretest.screen} />
+        )}
+        <div className="flex w-full flex-col gap-3">
+          <Actions pretest={pretest} />
+        </div>
+      </StepTransition>
       <div className="w-full p-4">
-        <NukyoTip>{TIPS[pretest.screen]}</NukyoTip>
+        <NukyoTip state={pretest.nukyo}>{TIPS[pretest.screen]}</NukyoTip>
       </div>
     </MobileFrame>
   );

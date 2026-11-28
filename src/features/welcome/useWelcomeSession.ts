@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { SIMULATED_CHECK_MS, sessionBlockOf, type SessionBlock, type WelcomeState } from "./session";
 
@@ -17,9 +17,19 @@ export interface WelcomeSession {
 export function useWelcomeSession(initial: WelcomeState): WelcomeSession {
   const [block, setBlock] = useState<SessionBlock>(sessionBlockOf(initial));
   const [dialogOpen, setDialogOpen] = useState(initial === "confirm-new");
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Only a retried check finishes on its own; the "Comprobando sesión" preview stays as it is.
+  const [retrying, setRetrying] = useState(false);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!retrying) return;
+    // TODO(backend): check the session for real. Until then it follows the Figma prototype
+    // ("Error de comprobación" → "Comprobando sesión" → "Sesión en curso").
+    const timer = setTimeout(() => {
+      setRetrying(false);
+      setBlock("in-progress");
+    }, SIMULATED_CHECK_MS);
+    return () => clearTimeout(timer);
+  }, [retrying]);
 
   return {
     block,
@@ -28,9 +38,7 @@ export function useWelcomeSession(initial: WelcomeState): WelcomeSession {
     closeDialog: () => setDialogOpen(false),
     retry() {
       setBlock("checking");
-      clearTimeout(timer.current);
-      // TODO(backend): check the session for real; for now the check finds no session.
-      timer.current = setTimeout(() => setBlock("none"), SIMULATED_CHECK_MS);
+      setRetrying(true);
     },
   };
 }

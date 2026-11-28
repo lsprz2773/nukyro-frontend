@@ -64,7 +64,7 @@ export function SummaryDesktop({ content, survey, actionRef }: ViewProps) {
     <ClosingDesktopFrame eyebrow="CIERRE · CASO DE BECAS" title="Tu aprendizaje" stage={CLOSING_STAGES.summary}>
       <ViewCard width={920}>
         {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner image="/images/case-scholarship.png" nukyo="idle" />
+        <StageBanner image="/images/case-scholarship.png" nukyo={content.nukyo} />
         <TipBubble>{TIP}</TipBubble>
         <div className="flex w-full flex-col items-center gap-2 text-center">
           <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
@@ -227,7 +227,7 @@ export function SummaryMobile({ content, survey, actionRef }: ViewProps) {
           <MobileScore {...content.pretest} />
           <MobileScore {...content.posttest} />
         </div>
-        <p className="w-full rounded-lg bg-brand-pale p-2 font-display text-sm leading-5 font-bold text-brand-blue">
+        <p className="w-full rounded-lg bg-brand-pale p-2 font-display text-sm leading-5 font-bold text-indigo">
           {content.change.mobile}
         </p>
       </MobileCard>
@@ -255,14 +255,14 @@ export function SummaryMobile({ content, survey, actionRef }: ViewProps) {
             <button
               type="button"
               onClick={survey.answer}
-              className="w-full rounded text-left font-display font-bold text-brand-blue outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className="w-full rounded text-left font-display font-bold text-brand-blue outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Responder encuesta →
             </button>
             <button
               type="button"
               onClick={survey.skip}
-              className="w-full rounded text-left text-brand-stone outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className="w-full rounded text-left text-brand-stone outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Omitir · No impide continuar
             </button>
@@ -276,7 +276,7 @@ export function SummaryMobile({ content, survey, actionRef }: ViewProps) {
         </ButtonLink>
       </div>
       <div className="w-full p-4">
-        <NukyoTip>{TIP}</NukyoTip>
+        <NukyoTip state={content.nukyo}>{TIP}</NukyoTip>
       </div>
     </ClosingMobileFrame>
   );

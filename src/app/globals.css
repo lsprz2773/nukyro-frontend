@@ -28,12 +28,55 @@
   --color-placeholder: #ece9ff; /* stage picture placeholder */
   --color-placeholder-icon: #b7b0f5;
   --color-field: #7a7794; /* desktop input border */
+  --color-field-mobile: #8680c0; /* mobile input border: Figma's #d1cdff is 1.5:1, WCAG 1.4.11 asks 3:1 */
   --color-icon-muted: #77758c; /* mobile input icons */
   --color-disabled: #e6e6eb;
 
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Motion: soft ease-out for things that enter (see docs/figma/brand.md, "Animaciones"). */
+  --ease-soft: cubic-bezier(0.2, 0, 0, 1);
+
+  /*
+   * Enter and leave of windows, panels and steps. Movement comes from variables that only the
+   * `motion-ok:` variant sets (--enter-scale, --enter-x, --enter-y), so with "Reducidas" the same
+   * animation is a plain fade.
+   */
+  --animate-enter: enter 200ms var(--ease-soft) both;
+  --animate-leave: leave 150ms ease-in both;
+  --animate-grow: grow 400ms var(--ease-soft) both;
+  --animate-pop: pop 150ms var(--ease-soft) both;
+
+  @keyframes grow {
+    from {
+      width: 0;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      scale: var(--enter-scale, 1);
+      translate: var(--enter-x, 0) var(--enter-y, 0);
+    }
+  }
+
+  @keyframes leave {
+    to {
+      opacity: 0;
+      scale: var(--enter-scale, 1);
+      translate: var(--enter-x, 0) var(--enter-y, 0);
+    }
+  }
 
   /*
    * Figma writes most texts with line height "normal" (the font's own, about 1.21 for Inter)
@@ -90,5 +133,70 @@ html {
   html,
   :host {
     line-height: normal;
+  }
+}
+
+/*
+ * Animation preference (src/lib/motion.ts). `data-motion` on <html> is `full`, `reduced` or
+ * `none`; without it (no JavaScript) the OS setting decides.
+ *   motion-ok:   movement (slides, scales, spins): only with full motion.
+ *   motion-fade: fades: with full or reduced motion, not with "Sin animaciones".
+ */
+@custom-variant motion-ok {
+  &:where([data-motion="full"] *) {
+    @slot;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(:root:not([data-motion]) *) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant motion-fade {
+  &:where(:root:not([data-motion="none"]) *) {
+    @slot;
+  }
+}
+
+/* "Sin animaciones": every transition and animation ends at once. */
+@layer base {
+  [data-motion="none"] *,
+  [data-motion="none"] *::before,
+  [data-motion="none"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Page changes: a 200 ms crossfade (React <ViewTransition> in the root layout). It is a fade, so it
+ * stays with "Reducidas"; "Sin animaciones" and the OS setting without JavaScript turn it off.
+ * Clicks pass through the transition overlay to the live page.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 200ms;
+}
+
+:root[data-motion="none"]::view-transition-group(*),
+:root[data-motion="none"]::view-transition-old(*),
+:root[data-motion="none"]::view-transition-new(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion])::view-transition-group(*),
+  :root:not([data-motion])::view-transition-old(*),
+  :root:not([data-motion])::view-transition-new(*) {
+    animation-duration: 0s !important;
   }
 }

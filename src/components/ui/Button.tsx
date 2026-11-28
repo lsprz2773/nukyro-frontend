@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 export type ButtonVariant = "primary" | "outline" | "gradient" | "soft";
 
 const BASE =
-  "inline-flex items-center justify-center outline-none transition-colors disabled:cursor-not-allowed aria-disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center outline-none transition-[color,background-color,border-color,box-shadow,filter,scale] duration-150 motion-ok:enabled:active:scale-[0.98] disabled:cursor-not-allowed aria-disabled:cursor-not-allowed";
 
 const FOCUS_RING = "focus-visible:shadow-[inset_0_0_0_3px_#202038]";
 

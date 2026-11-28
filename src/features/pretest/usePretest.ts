@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import type { NukyoState } from "@/lib/nukyo";
+
 import {
   QUESTIONS,
   SAMPLE_ANSWERS,
@@ -19,6 +21,10 @@ export interface Pretest {
   answers: Answers;
   current: OptionLetter | undefined;
   isLast: boolean;
+  /** Position of the screen in the flow (questions first), for the step transition. */
+  step: number;
+  /** Nukyo follows the send: thinking while it goes, a wink when it is saved, alarm on error. */
+  nukyo: NukyoState;
   select: (letter: OptionLetter) => void;
   next: () => void;
   previous: () => void;
@@ -59,6 +65,8 @@ export function usePretest(initial: PretestState = "question"): Pretest {
     answers,
     current: answers[index],
     isLast,
+    nukyo: screen === "sending" ? "thinking" : screen === "sent" ? "wink" : screen === "error" ? "exclaim" : "idle",
+    step: screen === "question" ? index : QUESTIONS.length + ["review", "sending", "error", "sent"].indexOf(screen),
     select(letter) {
       setAnswers((all) => all.map((answer, i) => (i === index ? letter : answer)));
     },

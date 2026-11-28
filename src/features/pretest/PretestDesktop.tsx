@@ -7,9 +7,11 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { StageBanner } from "@/components/ui/StageBanner";
 import { StageProgress } from "@/components/ui/StageProgress";
+import { StepTransition, useStepDirection } from "@/components/ui/StepTransition";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
+import { STEP_TITLE } from "@/lib/useFocusStepTitle";
 
 import { OPTION_LETTERS, QUESTIONS, STAGE, answeredCount, optionIndex } from "./content";
 import { TIPS, NO_HINTS } from "./copy";
@@ -21,7 +23,7 @@ function Heading({ eyebrow, title, subtitle }: { eyebrow: string; title: string;
   return (
     <div className="flex w-full flex-col items-center gap-2 text-center">
       <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">{eyebrow}</p>
-      <h2 className="w-full font-display text-[30px] leading-[38px] font-bold text-brand-deep">
+      <h2 {...STEP_TITLE} className="outline-none w-full font-display text-[30px] leading-[38px] font-bold text-brand-deep">
         {title}
       </h2>
       <p className="w-full text-[17px] leading-[26px] text-body">{subtitle}</p>
@@ -29,7 +31,11 @@ function Heading({ eyebrow, title, subtitle }: { eyebrow: string; title: string;
   );
 }
 
-/** "Avance de preguntas": 10 px dots, answered in lilac and the current one in blue. */
+/**
+ * "Avance de preguntas": 10 px dots. Figma tells the states apart only by colour; to meet WCAG
+ * 1.4.1 they also differ in shape: the current one is a wide blue pill, an answered one a filled
+ * dot and a pending one a ring (both #8680C0, 3.6:1 on white).
+ */
 function QuestionDots({ pretest }: { pretest: Pretest }) {
   return (
     <ol aria-label="Avance de preguntas" className="flex items-center gap-2">
@@ -39,12 +45,12 @@ function QuestionDots({ pretest }: { pretest: Pretest }) {
           aria-current={i === pretest.index ? "step" : undefined}
           aria-label={`Pregunta ${i + 1}${pretest.answers[i] ? ", respondida" : ""}`}
           className={cn(
-            "size-2.5 rounded-full",
+            "h-2.5 rounded-full transition-[width,background-color] duration-150",
             i === pretest.index
-              ? "bg-brand-blue"
+              ? "w-6 bg-brand-blue"
               : pretest.answers[i]
-                ? "bg-rail-accent"
-                : "bg-[#dad7ec]",
+                ? "w-2.5 bg-field-mobile"
+                : "w-2.5 border-2 border-field-mobile bg-white",
           )}
         />
       ))}
@@ -104,7 +110,7 @@ function QuestionScreen({ pretest }: { pretest: Pretest }) {
                   selected ? "bg-brand-blue text-white" : "border-2 border-field bg-white",
                 )}
               >
-                {selected && <Icon name="check" size={14} />}
+                {selected && <Icon name="check" size={14} className="motion-ok:animate-pop" />}
               </span>
             </label>
           );
@@ -206,7 +212,7 @@ function StatusScreen({ pretest }: { pretest: Pretest }) {
             el envío podrás continuar con el caso.
           </Notice>
           <div className="flex w-full justify-end">
-            <Button disabled icon="loader" iconClassName="motion-safe:animate-spin" className={BUSY}>
+            <Button disabled icon="loader" iconClassName="motion-ok:animate-spin" className={BUSY}>
               Enviando…
             </Button>
           </div>
@@ -261,6 +267,7 @@ function StatusScreen({ pretest }: { pretest: Pretest }) {
 
 /** Figma 277:795, 277:903, 277:1013, 277:1140, 277:1231 and 277:1316 (desktop). */
 export function PretestDesktop({ pretest }: { pretest: Pretest }) {
+  const direction = useStepDirection(pretest.step);
   return (
     <DesktopFrame
       rail={{ active: "progress" }}
@@ -270,11 +277,17 @@ export function PretestDesktop({ pretest }: { pretest: Pretest }) {
     >
       <ViewCard width={920}>
         {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner nukyo="idle" />
+        <StageBanner nukyo={pretest.nukyo} />
         <TipBubble>{TIPS[pretest.screen]}</TipBubble>
-        {pretest.screen === "question" && <QuestionScreen pretest={pretest} />}
-        {pretest.screen === "review" && <ReviewScreen pretest={pretest} />}
-        {["sending", "error", "sent"].includes(pretest.screen) && <StatusScreen pretest={pretest} />}
+        <StepTransition
+          stepKey={pretest.step}
+          direction={direction}
+          className="flex w-full flex-col items-center gap-5"
+        >
+          {pretest.screen === "question" && <QuestionScreen pretest={pretest} />}
+          {pretest.screen === "review" && <ReviewScreen pretest={pretest} />}
+          {["sending", "error", "sent"].includes(pretest.screen) && <StatusScreen pretest={pretest} />}
+        </StepTransition>
       </ViewCard>
     </DesktopFrame>
   );

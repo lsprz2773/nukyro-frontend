@@ -84,24 +84,31 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 22 | Tarjeta · actividad (Analizar, Decidir, Revisar) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Escritorio: tarjeta gris con ícono; móvil: fila con ícono en caja lila |
 | 23 | Acciones de sesión (bloque por estado) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Sin sesión, en curso, terminada, comprobando y error |
 | 24 | Aviso de error (rojo) | Escritorio | Terminado | `src/features/welcome/WelcomeView.tsx` | Fondo #FDECEE, texto #6B1420, ícono #B42335 |
-| 25 | Ventana emergente (velo + ventana) | Ambas | Terminado | `src/components/ui/Modal.tsx` | Escritorio: velo rgba(20,20,40,0.45), ventana 560 px; móvil: velo #202038 al 38 %, ventana con cerrar |
+| 25 | Ventana emergente (velo + ventana) | Ambas | Terminado | `src/components/ui/Modal.tsx` | Escritorio: velo rgba(20,20,40,0.45), ventana 560 px; móvil: velo #202038 al 38 %, ventana con cerrar. Mientras está abierta, la página de fondo queda `inert`. Entra con fundido y escala de 0.96 (paneles: 24 px desde su lado, 250 ms) y sale en 150 ms; con "Reducidas" solo fundido |
 | 26 | Progreso de etapa (encabezado) | Ambas | Terminado | `src/components/ui/StageProgress.tsx` | Accesible como `progressbar` |
 | 27 | Tarjeta · paso numerado / dato | Escritorio | Terminado | `src/features/instructions/InstructionsView.tsx` | "El recorrido, en breve" e "Información sobre tus datos" |
 | 28 | Etiqueta · Contenido ilustrativo | Ambas | Terminado | `src/features/instructions/InstructionsView.tsx` | Escritorio: fondo #FFF4DC, texto #8A5A00; móvil: píldora lila |
 | 29 | Panel lateral (velo + panel derecho) | Escritorio | Terminado | `src/components/ui/Modal.tsx` (`variant="drawer"`) | Velo rgba(20,20,40,0.35), panel de 520 px |
 | 30 | Apartado del aviso (Reference Item) | Ambas | Terminado | `src/features/instructions/NoticeDetail.tsx` | Escritorio: tarjeta gris; móvil: título y texto |
-| 31 | Opción de respuesta (letra + radio) | Ambas | Terminado | `src/features/pretest/PretestDesktop.tsx`, `PretestMobile.tsx` | Radio nativo; escritorio con letra y check, móvil con ◯ / ◉ |
-| 32 | Avance de preguntas (puntos) | Escritorio | Terminado | `src/features/pretest/PretestDesktop.tsx` | Actual en azul, respondidas en lila |
+| 31 | Opción de respuesta (letra + radio) | Ambas | Terminado | `src/features/pretest/PretestDesktop.tsx`, `PretestMobile.tsx` | Radio nativo; escritorio con letra y check, móvil con ◯ / ◉. Hover con fondo `page` también en móvil (opciones, filas de situaciones y números de avance) |
+| 32 | Avance de preguntas (puntos) | Escritorio | Terminado | `src/features/pretest/PretestDesktop.tsx` | Actual: píldora azul ancha; respondida: punto lleno; pendiente: aro (#8680C0). Forma además de color (WCAG 1.4.1) |
 | 33 | Aviso con ícono (info, éxito, advertencia, error) | Escritorio | Terminado | `src/components/ui/Notice.tsx` | Éxito: #E8F6EE / #174D33 / ícono #1F7A4D; advertencia: #FFF4DC / #4D3300 / ícono #8A5A00. El título es opcional |
 | 34 | Tarjeta · ícono, título y texto (fila de 3) | Escritorio | Terminado | `src/components/ui/FeatureCard.tsx` | Introducción, desenlace y recorrido |
 | 35 | Marco del caso (riel con Contexto, foto móvil estirada) | Ambas | Terminado | `src/features/case/CaseLayout.tsx` | Migas "Simulador / Caso de becas" en móvil |
-| 36 | Marco de cierre (riel con Progreso activo) | Ambas | Terminado | `src/features/closing/ClosingLayout.tsx` | Postest, transferencia y resumen; "Contexto" abre la introducción del caso |
-| 37 | Tu avance · preguntas numeradas | Ambas | Terminado | `src/features/posttest/PosttestView.tsx` (`ProgressNumbers`) | Tres números alrededor de la pregunta actual y "…"; escritorio en píldoras, móvil en botones de 54 × 48 px |
+| 36 | Marco de cierre (riel con Progreso activo) | Ambas | Terminado | `src/features/closing/ClosingLayout.tsx` | Postest, transferencia y resumen; "Contexto" abre el panel "Contexto del caso", igual que en las vistas del caso |
+| 37 | Tu avance · preguntas numeradas | Ambas | Terminado | `src/features/posttest/PosttestView.tsx` (`ProgressNumbers`) | Tres números alrededor de la pregunta actual y "…"; escritorio en píldoras (la actual con borde azul, WCAG 1.4.1), móvil en botones de 54 × 48 px |
 | 38 | Situaciones · pestañas y lista con estado | Ambas | Terminado | `src/features/transfer/TransferView.tsx` | Escritorio: pestañas con ícono (ojo, reloj, check #1F7A4D); móvil: filas con ● / ✓ / ○ y leyenda |
 | 39 | Etiqueta de estado (ícono + texto) | Escritorio | Terminado | `src/components/ui/StatusBadge.tsx` | Tonos éxito (#E8F6EE / #1F7A4D), advertencia (#FFF4DC / #8A5A00) e info (tint / brand-blue) |
 | 40 | Tarjeta de resultado (ícono, título, etiqueta y enlace) | Escritorio | Terminado | `src/features/summary/SummaryView.tsx` (`ResultCard`) | Puntajes en cajas `page`; enlaces con flecha al final (`TextLink iconPosition="end"`) |
 | 41 | Encuesta de utilidad (voluntaria) | Ambas | Terminado | `src/features/summary/SummaryView.tsx` | Escritorio: franja `tint` con estrella, "Omitir" y botón pequeño; móvil: tarjeta con píldora "Voluntaria" |
 | 42 | Acceso de consulta (Reference Item con chevron) | Móvil | Terminado | `src/features/summary/SummaryView.tsx` (`AccessLink`) | Enlace a desenlace y recorrido |
+| 43 | Saltar al contenido | Ambas | Terminado | `src/components/layout/SkipLink.tsx` | Primer control de cada vista, visible al recibir foco (WCAG 2.4.1); lleva a `#contenido` o `#contenido-movil` |
+| 44 | Título de paso con foco | Ambas | Terminado | `src/lib/useFocusStepTitle.ts` | Al cambiar de pregunta, situación o pantalla del pretest, el foco va al título visible (WCAG 2.4.3) |
+| 45 | Menú de usuario (riel) | Escritorio | Terminado | `src/components/layout/UserMenu.tsx` | Botón con `aria-expanded` que abre "Tu cuenta": iniciar sesión, crear cuenta y Animaciones. Esc o clic fuera lo cierran. TODO(backend): cuenta activa y cerrar sesión |
+| 46 | Ajuste de animaciones | Ambas | Terminado | `src/components/settings/MotionSetting.tsx` | Grupo de radios: Según el sistema, Reducidas, Sin animaciones |
+| 47 | Menú móvil | Móvil | Terminado | `src/components/layout/MobileMenu.tsx` | Botón a la derecha de la barra oscura (Figma no lo tiene): ventana con Inicio, Caso, Progreso, Ayuda, cuenta y Animaciones. "Nukyro" ya no ocupa 120 px fijos y las migas se alinean a la derecha; en 390 px caben en una línea y debajo de eso se parten (revisado en 320 px y con espaciado de texto ampliado, WCAG 1.4.10 y 1.4.12) |
+| 48 | Transición de paso | Ambas | Terminado | `src/components/ui/StepTransition.tsx` | Pretest, postest y transferencia: el contenido nuevo entra con fundido y 8 px desde el lado del avance (200 ms); con "Reducidas" solo fundido |
+| 49 | Estados de Nukyo por acción | Ambas | Terminado | Vistas de bienvenida, pretest, simulador, transferencia y resumen | Pensando al comprobar o enviar, guiño al terminar, alerta o sorpresa ante un error o pendientes, atento al elegir una opción. TODO(backend): seguir el avance real |
 
 ## Componentes pendientes de validar
 

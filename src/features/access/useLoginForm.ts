@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { ROUTES } from "@/lib/routes";
 
+import { focusFirstError } from "./focusFirstError";
 import { hasErrors, validateLogin, type LoginErrors, type LoginValues } from "./validation";
 
 export interface LoginForm {
@@ -37,7 +38,10 @@ export function useLoginForm(): LoginForm {
       event.preventDefault();
       const found = validateLogin(values);
       setErrors(found);
-      if (hasErrors(found)) return;
+      if (hasErrors(found)) {
+        focusFirstError(event.currentTarget, found, ["email", "password"]);
+        return;
+      }
       // TODO(backend): sign in with the API and handle wrong credentials.
       router.push(ROUTES.welcome);
     },

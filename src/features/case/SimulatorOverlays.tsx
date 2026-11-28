@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useId, useState, type ReactNode } from "react";
 
+import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { NukyoAvatar } from "@/components/nukyo/NukyoAvatar";
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
@@ -50,7 +51,11 @@ function MobileClose({ onClose }: { onClose: () => void }) {
 }
 
 /** "Contexto del caso" (Figma 279:827): left panel next to the rail. Desktop only. */
-export function ContextPanel({ open, onClose }: OverlayProps) {
+export function ContextPanel({
+  open,
+  onClose,
+  backLabel = "Volver a la decisión",
+}: OverlayProps & { backLabel?: string }) {
   const titleId = useId();
   return (
     <Modal open={open} onClose={onClose} labelledBy={titleId} variant="drawer-left">
@@ -73,7 +78,7 @@ export function ContextPanel({ open, onClose }: OverlayProps) {
           ))}
         </ul>
         <Button variant="outline" icon="arrow-left" onClick={onClose}>
-          Volver a la decisión
+          {backLabel}
         </Button>
       </div>
     </Modal>
@@ -114,13 +119,20 @@ function SupportSection({
           >
             {title}
             <Icon
-              name={open ? "chevron-down" : "chevron-right"}
+              name="chevron-right"
               size={20}
-              className="absolute top-[19px] right-[11px] text-brand-deep"
+              className={cn(
+                "absolute top-[19px] right-[11px] text-brand-deep motion-ok:transition-transform motion-ok:duration-200",
+                open && "rotate-90",
+              )}
             />
           </button>
         </h3>
-        <div id={contentId} hidden={!open} className="flex w-full flex-col gap-3">
+        <div
+          id={contentId}
+          hidden={!open}
+          className="flex w-full flex-col gap-3 motion-fade:animate-enter motion-ok:[--enter-y:-4px]"
+        >
           {children}
         </div>
       </div>

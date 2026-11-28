@@ -8,11 +8,14 @@ import { MobileCard, ViewCard } from "@/components/layout/ViewCard";
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { StageBanner } from "@/components/ui/StageBanner";
+import { StepTransition, useStepDirection } from "@/components/ui/StepTransition";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ClosingDesktopFrame, ClosingMobileFrame, CLOSING_STAGES } from "@/features/closing/ClosingLayout";
 import { cn } from "@/lib/cn";
+import type { NukyoState } from "@/lib/nukyo";
 import { ROUTES } from "@/lib/routes";
 import { useIsDesktop } from "@/lib/useIsDesktop";
+import { STEP_TITLE, useFocusStepTitle } from "@/lib/useFocusStepTitle";
 
 import { SITUATIONS, TIP, pad, type SituationStatus, type TransferState } from "./content";
 import { ReviewDialog } from "./TransferDialogs";
@@ -22,10 +25,17 @@ const STATUS: Record<
   SituationStatus,
   { label: string; icon: IconName; desktop: string; glyph: string; mobile: string }
 > = {
-  current: { label: "Actual", icon: "eye", desktop: "text-brand-blue", glyph: "●", mobile: "text-brand-blue" },
+  current: { label: "Actual", icon: "eye", desktop: "text-brand-blue", glyph: "●", mobile: "text-indigo" },
   answered: { label: "Respondida", icon: "check", desktop: "text-[#1f7a4d]", glyph: "✓", mobile: "text-brand-stone" },
   pending: { label: "Pendiente", icon: "clock", desktop: "text-brand-stone", glyph: "○", mobile: "text-brand-stone" },
 };
+
+/** Nukyo warns about pending situations and thinks while the send is confirmed. */
+function nukyoOf(transfer: Transfer): NukyoState {
+  if (transfer.dialog === "pending") return "alert";
+  if (transfer.dialog === "confirm") return "thinking";
+  return "idle";
+}
 
 interface ViewProps {
   transfer: Transfer;
@@ -33,6 +43,7 @@ interface ViewProps {
 
 /** Figma 280:508 · "Vista 11 — Transferencia del aprendizaje" (desktop). */
 export function TransferDesktop({ transfer }: ViewProps) {
+  const direction = useStepDirection(transfer.index);
   const fieldId = useId();
   const situation = SITUATIONS[transfer.index];
   return (
@@ -43,7 +54,7 @@ export function TransferDesktop({ transfer }: ViewProps) {
     >
       <ViewCard width={920}>
         {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner nukyo="idle" />
+        <StageBanner nukyo={nukyoOf(transfer)} />
         <TipBubble>{TIP}</TipBubble>
         <ol aria-label="Situaciones" className="flex w-full items-start gap-2">
           {SITUATIONS.map((_, i) => {
@@ -72,49 +83,51 @@ export function TransferDesktop({ transfer }: ViewProps) {
             );
           })}
         </ol>
-        <div className="flex w-full flex-col items-center gap-2 text-center">
-          <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
-            SITUACIÓN {transfer.index + 1} DE {SITUATIONS.length}
+        <StepTransition stepKey={transfer.index} direction={direction} className="flex w-full flex-col items-center gap-5">
+          <div className="flex w-full flex-col items-center gap-2 text-center">
+            <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
+              SITUACIÓN {transfer.index + 1} DE {SITUATIONS.length}
+            </p>
+            <h2 {...STEP_TITLE} className="outline-none w-full font-display text-[30px] leading-[38px] font-bold text-brand-deep">
+              {situation.title}
+            </h2>
+            <p className="w-full text-[17px] leading-[26px] text-body">{situation.text}</p>
+          </div>
+          <div className="flex w-full flex-col gap-2">
+            <label htmlFor={fieldId} className="text-[15px] font-semibold text-brand-deep">
+              Tu respuesta
+            </label>
+            <textarea
+              id={fieldId}
+              value={transfer.answers[transfer.index]}
+              onChange={(event) => transfer.setAnswer(event.target.value)}
+              placeholder="Registra tu respuesta…"
+              className="h-[140px] w-full resize-none rounded-xl border border-field bg-white px-4 py-3.5 text-base text-brand-deep outline-none placeholder:text-brand-stone focus-visible:border-brand-blue focus-visible:shadow-[inset_0_0_0_1px_#4737ff]"
+            />
+          </div>
+          <p className="w-full text-sm leading-[21px] text-brand-stone">
+            Responde de acuerdo con las indicaciones de esta situación. Puedes revisar tu respuesta antes
+            de finalizar la evaluación.
           </p>
-          <h2 className="w-full font-display text-[30px] leading-[38px] font-bold text-brand-deep">
-            {situation.title}
-          </h2>
-          <p className="w-full text-[17px] leading-[26px] text-body">{situation.text}</p>
-        </div>
-        <div className="flex w-full flex-col gap-2">
-          <label htmlFor={fieldId} className="text-[15px] font-semibold text-brand-deep">
-            Tu respuesta
-          </label>
-          <textarea
-            id={fieldId}
-            value={transfer.answers[transfer.index]}
-            onChange={(event) => transfer.setAnswer(event.target.value)}
-            placeholder="Registra tu respuesta…"
-            className="h-[140px] w-full resize-none rounded-xl border border-field bg-white px-4 py-3.5 text-base text-brand-deep outline-none placeholder:text-brand-stone focus-visible:border-brand-blue focus-visible:shadow-[inset_0_0_0_1px_#4737ff]"
-          />
-        </div>
-        <p className="w-full text-sm leading-[21px] text-brand-stone">
-          Responde de acuerdo con las indicaciones de esta situación. Puedes revisar tu respuesta antes
-          de finalizar la evaluación.
-        </p>
-        <div className="flex w-full items-center justify-between">
-          {transfer.index === 0 ? (
-            <ButtonLink href={ROUTES.posttest} variant="outline" icon="arrow-left">
-              Anterior
-            </ButtonLink>
-          ) : (
-            <Button variant="outline" icon="arrow-left" onClick={transfer.previous}>
-              Anterior
-            </Button>
-          )}
-          {transfer.isLast ? (
-            <Button icon="flag" onClick={transfer.finish}>
-              Finalizar evaluación
-            </Button>
-          ) : (
-            <Button onClick={transfer.next}>Siguiente situación</Button>
-          )}
-        </div>
+          <div className="flex w-full items-center justify-between">
+            {transfer.index === 0 ? (
+              <ButtonLink href={ROUTES.posttest} variant="outline" icon="arrow-left">
+                Anterior
+              </ButtonLink>
+            ) : (
+              <Button variant="outline" icon="arrow-left" onClick={transfer.previous}>
+                Anterior
+              </Button>
+            )}
+            {transfer.isLast ? (
+              <Button icon="flag" onClick={transfer.finish}>
+                Finalizar evaluación
+              </Button>
+            ) : (
+              <Button onClick={transfer.next}>Siguiente situación</Button>
+            )}
+          </div>
+        </StepTransition>
       </ViewCard>
     </ClosingDesktopFrame>
   );
@@ -122,6 +135,7 @@ export function TransferDesktop({ transfer }: ViewProps) {
 
 /** Figma 180:4180 · "Móvil · Vista 11 — Transferencia del aprendizaje". */
 export function TransferMobile({ transfer }: ViewProps) {
+  const direction = useStepDirection(transfer.index);
   const titleId = useId();
   const situation = SITUATIONS[transfer.index];
   return (
@@ -163,13 +177,13 @@ export function TransferMobile({ transfer }: ViewProps) {
                   aria-current={current ? "step" : undefined}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-lg p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-blue",
-                    current ? "border-2 border-brand-pale bg-brand-pale" : "border border-brand-pale bg-white",
+                    current ? "border-2 border-brand-pale bg-brand-pale" : "border border-brand-pale bg-white hover:bg-page",
                   )}
                 >
                   <span
                     className={cn(
                       "shrink-0 font-display text-sm leading-5 font-bold",
-                      current ? "text-brand-blue" : "text-brand-deep",
+                      current ? "text-indigo" : "text-brand-deep",
                     )}
                   >
                     {pad(i + 1)}
@@ -189,31 +203,33 @@ export function TransferMobile({ transfer }: ViewProps) {
           {"● Actual   ✓ Respondida   ○ Pendiente"}
         </p>
       </MobileCard>
-      <section className="flex w-full flex-col gap-2.5 rounded-xl border border-[#c9c7dd] bg-white p-4">
-        <p className="text-xs leading-[17px] font-bold text-brand-blue">
-          SITUACIÓN {transfer.index + 1} DE {SITUATIONS.length}
-        </p>
-        <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">{situation.title}</h2>
-        <p className="text-base leading-[23px] text-brand-stone">{situation.text}</p>
-      </section>
-      <MobileCard>
-        <h2 id={titleId} className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
-          Tu respuesta
-        </h2>
-        <p className="w-full text-base leading-[23px] text-brand-deep">
-          Responde de acuerdo con las indicaciones de esta situación.
-        </p>
-        <textarea
-          aria-labelledby={titleId}
-          value={transfer.answers[transfer.index]}
-          onChange={(event) => transfer.setAnswer(event.target.value)}
-          placeholder="Registra tu respuesta…"
-          className="h-[140px] w-full resize-none rounded-lg border border-brand-pale bg-white p-4 text-[15px] leading-[21px] text-brand-deep outline-none placeholder:text-brand-stone focus-visible:border-brand-blue"
-        />
-        <p className="w-full text-sm leading-5 text-brand-stone">
-          Puedes revisar tu respuesta antes de finalizar la evaluación.
-        </p>
-      </MobileCard>
+      <StepTransition stepKey={transfer.index} direction={direction} className="flex w-full flex-col gap-4">
+        <section className="flex w-full flex-col gap-2.5 rounded-xl border border-[#c9c7dd] bg-white p-4">
+          <p className="text-xs leading-[17px] font-bold text-brand-blue">
+            SITUACIÓN {transfer.index + 1} DE {SITUATIONS.length}
+          </p>
+          <h2 {...STEP_TITLE} className="outline-none font-display text-xl leading-7 font-bold text-brand-deep">{situation.title}</h2>
+          <p className="text-base leading-[23px] text-brand-stone">{situation.text}</p>
+        </section>
+        <MobileCard>
+          <h2 id={titleId} className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
+            Tu respuesta
+          </h2>
+          <p className="w-full text-base leading-[23px] text-brand-deep">
+            Responde de acuerdo con las indicaciones de esta situación.
+          </p>
+          <textarea
+            aria-labelledby={titleId}
+            value={transfer.answers[transfer.index]}
+            onChange={(event) => transfer.setAnswer(event.target.value)}
+            placeholder="Registra tu respuesta…"
+            className="h-[140px] w-full resize-none rounded-lg border border-field-mobile bg-white p-4 text-[15px] leading-[21px] text-brand-deep outline-none placeholder:text-brand-stone focus-visible:border-brand-blue"
+          />
+          <p className="w-full text-sm leading-5 text-brand-stone">
+            Puedes revisar tu respuesta antes de finalizar la evaluación.
+          </p>
+        </MobileCard>
+      </StepTransition>
       <div className="flex w-full flex-col gap-3">
         <Button
           variant="soft"
@@ -234,7 +250,7 @@ export function TransferMobile({ transfer }: ViewProps) {
         )}
       </div>
       <div className="w-full p-4">
-        <NukyoTip>{TIP}</NukyoTip>
+        <NukyoTip state={nukyoOf(transfer)}>{TIP}</NukyoTip>
       </div>
     </ClosingMobileFrame>
   );
@@ -242,6 +258,7 @@ export function TransferMobile({ transfer }: ViewProps) {
 
 export function TransferView({ initialState = "situation" }: { initialState?: TransferState }) {
   const transfer = useTransfer(initialState);
+  useFocusStepTitle(transfer.index);
   const isDesktop = useIsDesktop();
   return (
     <>

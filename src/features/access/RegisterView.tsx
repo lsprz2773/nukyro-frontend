@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
-
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { PasswordToggle, TextField } from "@/components/ui/TextField";
+import { PrivacyNoticeButton } from "@/features/instructions/PrivacyNoticeButton";
 import { ROUTES } from "@/lib/routes";
 
 import { AccessDesktop, AccessMobile, type AccessCopy } from "./AccessLayout";
@@ -67,12 +66,9 @@ export function RegisterDesktop({ form }: { form: RegisterForm }) {
           >
             <span className="flex flex-wrap gap-1 text-[15px]">
               <span className="text-brand-deep">He leído el</span>
-              <Link
-                href={ROUTES.instructions}
-                className={`font-semibold text-brand-blue hover:underline ${NOTICE_LINK}`}
-              >
+              <PrivacyNoticeButton className={`font-semibold text-brand-blue hover:underline ${NOTICE_LINK} text-left`}>
                 Aviso de privacidad
-              </Link>
+              </PrivacyNoticeButton>
               <span className="text-brand-stone">(opcional)</span>
             </span>
           </Checkbox>
@@ -125,12 +121,9 @@ export function RegisterMobile({ form }: { form: RegisterForm }) {
           >
             <span className="flex items-center gap-2">
               <span className="min-w-px flex-1 text-sm leading-5 text-brand-deep">He leído el</span>
-              <Link
-                href={ROUTES.instructions}
-                className={`min-w-px flex-1 text-sm leading-5 text-brand-blue underline ${NOTICE_LINK}`}
-              >
+              <PrivacyNoticeButton className={`min-w-px flex-1 text-sm leading-5 text-brand-blue underline ${NOTICE_LINK} text-left`}>
                 Aviso de privacidad
-              </Link>
+              </PrivacyNoticeButton>
               <span className="min-w-px flex-1 text-xs leading-[17px] text-brand-stone">
                 (opcional)
               </span>

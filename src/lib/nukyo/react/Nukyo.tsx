@@ -40,6 +40,11 @@ export interface NukyoProps {
   followPointer?: boolean;
   /** Stops the animation loop (the current frame stays on screen). */
   paused?: boolean;
+  /**
+   * Shows the still pose of the state instead of animating it, as with `prefers-reduced-motion`
+   * (which is always honoured). The app sets it from its animation preference.
+   */
+  still?: boolean;
   /** Accessible name. Defaults to "Nukyo". */
   label?: string;
   className?: string;
@@ -68,6 +73,7 @@ export function Nukyo({
   size = 200,
   followPointer = false,
   paused = false,
+  still = false,
   label = "Nukyo",
   className,
   style,
@@ -87,7 +93,7 @@ export function Nukyo({
   const lastHtml = useRef<Partial<Record<HtmlKey, string>>>({});
   const pointer = useRef<Gaze>({ x: 0, y: 0 });
   const gaze = useRef<Gaze>({ x: 0, y: 0 });
-  const reducedMotion = usePrefersReducedMotion();
+  const reducedMotion = usePrefersReducedMotion() || still;
 
   // Animated elements, found once by their data-part attribute.
   const elements = useRef<Partial<Record<ElementKey, Element>> | null>(null);

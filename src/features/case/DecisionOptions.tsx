@@ -57,7 +57,7 @@ export function DecisionOptionsDesktop({ options, selected, onSelect, label, nam
                 isSelected ? "bg-brand-blue text-white" : "border-2 border-field bg-white",
               )}
             >
-              {isSelected && <Icon name="check" size={14} />}
+              {isSelected && <Icon name="check" size={14} className="motion-ok:animate-pop" />}
             </span>
           </label>
         );
@@ -76,8 +76,8 @@ export function DecisionOptionsMobile({ options, selected, onSelect, label, name
           <label
             key={option.letter}
             className={cn(
-              "flex w-full cursor-pointer items-center gap-3 rounded-xl p-4 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-blue",
-              isSelected ? "border-3 border-brand-blue bg-[#f0efff]" : "border border-[#c9c7dd] bg-white",
+              "flex w-full cursor-pointer items-center gap-3 rounded-xl p-4 transition-colors has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-blue",
+              isSelected ? "border-3 border-brand-blue bg-[#f0efff]" : "border border-[#c9c7dd] bg-white hover:bg-page",
             )}
           >
             <input

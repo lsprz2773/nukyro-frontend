@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AppRail, type AppRailProps } from "./AppRail";
+import { MAIN_ID, SkipLink } from "./SkipLink";
 
 export interface DesktopFrameProps {
   rail?: AppRailProps;
@@ -19,6 +20,7 @@ export interface DesktopFrameProps {
 export function DesktopFrame({ rail, eyebrow, title, aside, children }: DesktopFrameProps) {
   return (
     <div className="min-h-screen bg-page">
+      <SkipLink target={MAIN_ID.desktop} />
       <AppRail {...rail} />
       <div className="pl-[88px]">
         <header className="flex h-[88px] items-center justify-between px-14">
@@ -30,7 +32,7 @@ export function DesktopFrame({ rail, eyebrow, title, aside, children }: DesktopF
           </div>
           {aside}
         </header>
-        <main className="flex justify-center px-14 pt-2 pb-12">{children}</main>
+        <main id={MAIN_ID.desktop} tabIndex={-1} className="flex justify-center px-14 pt-2 pb-12 outline-none">{children}</main>
       </div>
     </div>
   );
