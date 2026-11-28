@@ -50,4 +50,10 @@ describe("WelcomeView", () => {
     );
     expect(desktop.getByRole("button", { name: "Comenzar nueva sesión" })).toBeInTheDocument();
   });
+
+  it("disables the action while checking the session (Comprobando sesión)", () => {
+    render(<WelcomeView initialState="checking" />);
+    expect(layout("desktop").getByRole("button", { name: "Comprobando…" })).toBeDisabled();
+    expect(layout("mobile").getByRole("button", { name: "Comprobando…" })).toBeDisabled();
+  });
 });

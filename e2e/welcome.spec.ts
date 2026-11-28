@@ -28,4 +28,9 @@ test.describe("welcome · session states", () => {
       "/summary",
     );
   });
+
+  test("checking disables the action", async ({ page, view }) => {
+    await page.goto("/?state=checking");
+    await expect(view.getByRole("button", { name: "Comprobando…" })).toBeDisabled();
+  });
 });
