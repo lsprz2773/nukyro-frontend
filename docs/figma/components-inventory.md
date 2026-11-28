@@ -93,6 +93,8 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 31 | Opción de respuesta (letra + radio) | Ambas | Terminado | `src/features/pretest/PretestDesktop.tsx`, `PretestMobile.tsx` | Radio nativo; escritorio con letra y check, móvil con ◯ / ◉ |
 | 32 | Avance de preguntas (puntos) | Escritorio | Terminado | `src/features/pretest/PretestDesktop.tsx` | Actual en azul, respondidas en lila |
 | 33 | Aviso con ícono (info, éxito, error) | Escritorio | Terminado | `src/components/ui/Notice.tsx` | Éxito: #E8F6EE / #174D33 / ícono #1F7A4D |
+| 34 | Tarjeta · ícono, título y texto (fila de 3) | Escritorio | Terminado | `src/components/ui/FeatureCard.tsx` | Introducción, desenlace y recorrido |
+| 35 | Marco del caso (riel con Contexto, foto móvil estirada) | Ambas | Terminado | `src/features/case/CaseLayout.tsx` | Migas "Simulador / Caso de becas" en móvil |
 
 ## Componentes pendientes de validar
 
