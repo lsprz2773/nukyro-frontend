@@ -93,4 +93,5 @@ Tokens en `src/app/globals.css` (Tailwind v4, `@theme`). Se pueden ver en `/desi
 | Colores de advertencia | Terminado | Fondo `#FFF4DC`, texto `#4D3300`, ícono y etiqueta `#8A5A00` | Ventana "Tienes situaciones pendientes" de la transferencia y avisos de evaluaciones pendientes del resumen |
 | Iconografía de las vistas | Terminado | `assets/icons/*.svg` → `src/components/icons/icon-data.ts` (`node scripts/generate-icons.mjs`) | Íconos exportados de Figma con trazo `currentColor`; incluye `star` de la encuesta de utilidad |
 | Barra de progreso | Terminado | Pista `#E6E3FA` (escritorio) o `brand-pale` (móvil), relleno `brand-blue` o degradado | Postest móvil: pista `brand-pale` de 12 px con relleno degradado según la pregunta |
+| Puntajes del resumen | Terminado | Escritorio: caja `page` con etiqueta 13 px `brand-stone` y valor Space Grotesk 22 px; móvil: caja `brand-pale` con valor de 24 px | "Sin resultado" usa el mismo estilo que el puntaje |
 | Foco visible | En proceso | Botones y navegación | Anillo de 3 px `brand-deep` según el componente Button (Focus) |

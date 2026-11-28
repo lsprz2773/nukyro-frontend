@@ -42,4 +42,15 @@ describe("SummaryView", () => {
     expect(mobile.getByText("↥ Enviada")).toBeInTheDocument();
     expect(mobile.getByText("○ Pendiente")).toBeInTheDocument();
   });
+
+  it("explains why the comparison is not available (Comparación pendiente)", () => {
+    render(<SummaryView initialState="comparison-pending" />);
+    const desktop = layout("desktop");
+    expect(desktop.getByText(/Hay respuestas pendientes y resultados aún no disponibles/)).toBeInTheDocument();
+    expect(desktop.getByText("Postest · Enviada")).toBeInTheDocument();
+    expect(desktop.getByText("Sin resultado")).toBeInTheDocument();
+    expect(
+      layout("mobile").getByText("Comparación no disponible: falta el resultado del postest."),
+    ).toBeInTheDocument();
+  });
 });

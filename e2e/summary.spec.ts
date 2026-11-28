@@ -23,4 +23,10 @@ test.describe("summary", () => {
       "/case/journey",
     );
   });
+
+  test("previews the pending comparison state", async ({ page, view }) => {
+    await page.goto("/summary?state=comparison-pending");
+    await expect(view.getByText("Sin resultado")).toBeVisible();
+    await expect(view.getByText(/Comparación no disponible/)).toBeVisible();
+  });
 });
