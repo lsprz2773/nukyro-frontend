@@ -60,4 +60,13 @@ describe("PretestView", () => {
     expect(desktop.getByRole("heading", { name: "Evaluación inicial enviada" })).toBeInTheDocument();
     expect(desktop.getByRole("link", { name: "Conocer el caso" })).toHaveAttribute("href", "/case");
   });
+
+  it("offers to retry or go back after a failed send (Error de envío)", async () => {
+    render(<PretestView initialState="error" />);
+    const desktop = layout("desktop");
+    expect(desktop.getByRole("alert")).toHaveTextContent("Puedes volver a intentarlo");
+    expect(desktop.getByRole("button", { name: "Reintentar envío" })).toBeInTheDocument();
+    await userEvent.click(desktop.getByRole("button", { name: "Volver a revisión" }));
+    expect(desktop.getByRole("heading", { name: "Revisa tus respuestas" })).toBeInTheDocument();
+  });
 });

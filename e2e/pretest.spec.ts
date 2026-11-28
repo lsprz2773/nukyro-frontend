@@ -29,4 +29,10 @@ test.describe("pretest", () => {
     await view.getByRole("button", { name: "Editar la respuesta 3" }).click();
     await expect(view.getByText("¿Qué permite examinar la equidad de un sistema?").first()).toBeVisible();
   });
+
+  test("a failed send can be retried", async ({ page, view }) => {
+    await page.goto("/pretest?state=error");
+    await view.getByRole("button", { name: "Reintentar envío" }).click();
+    await expect(view.getByRole("heading", { name: "Evaluación inicial enviada" })).toBeVisible();
+  });
 });
