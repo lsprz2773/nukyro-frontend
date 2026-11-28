@@ -255,7 +255,7 @@ export function PosttestMobile({ posttest }: { posttest: Posttest }) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="flex w-9 shrink-0 items-center rounded-lg bg-brand-pale font-display text-lg leading-[26px] font-bold text-brand-blue"
+                  className="flex w-9 shrink-0 items-center rounded-lg bg-brand-pale font-display text-lg leading-[26px] font-bold text-indigo"
                 >
                   {letter}
                 </span>

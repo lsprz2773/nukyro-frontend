@@ -22,7 +22,7 @@ const STATUS: Record<
   SituationStatus,
   { label: string; icon: IconName; desktop: string; glyph: string; mobile: string }
 > = {
-  current: { label: "Actual", icon: "eye", desktop: "text-brand-blue", glyph: "●", mobile: "text-brand-blue" },
+  current: { label: "Actual", icon: "eye", desktop: "text-brand-blue", glyph: "●", mobile: "text-indigo" },
   answered: { label: "Respondida", icon: "check", desktop: "text-[#1f7a4d]", glyph: "✓", mobile: "text-brand-stone" },
   pending: { label: "Pendiente", icon: "clock", desktop: "text-brand-stone", glyph: "○", mobile: "text-brand-stone" },
 };
@@ -169,7 +169,7 @@ export function TransferMobile({ transfer }: ViewProps) {
                   <span
                     className={cn(
                       "shrink-0 font-display text-sm leading-5 font-bold",
-                      current ? "text-brand-blue" : "text-brand-deep",
+                      current ? "text-indigo" : "text-brand-deep",
                     )}
                   >
                     {pad(i + 1)}

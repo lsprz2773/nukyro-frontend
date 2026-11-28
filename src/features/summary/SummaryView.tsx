@@ -227,7 +227,7 @@ export function SummaryMobile({ content, survey, actionRef }: ViewProps) {
           <MobileScore {...content.pretest} />
           <MobileScore {...content.posttest} />
         </div>
-        <p className="w-full rounded-lg bg-brand-pale p-2 font-display text-sm leading-5 font-bold text-brand-blue">
+        <p className="w-full rounded-lg bg-brand-pale p-2 font-display text-sm leading-5 font-bold text-indigo">
           {content.change.mobile}
         </p>
       </MobileCard>

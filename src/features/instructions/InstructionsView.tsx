@@ -160,7 +160,7 @@ export function InstructionsMobile({ onOpenNotice }: LayoutProps) {
         <ol className="flex w-full flex-col gap-3">
           {JOURNEY.map((step, index) => (
             <li key={step.title} className="flex w-full items-center gap-3">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-pale font-display text-base leading-[22px] font-bold text-brand-blue">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-pale font-display text-base leading-[22px] font-bold text-indigo">
                 {index + 1}
               </span>
               <span className="flex min-w-px flex-1 flex-col gap-1 text-brand-deep">
@@ -220,7 +220,7 @@ export function InstructionsMobile({ onOpenNotice }: LayoutProps) {
           type="button"
           onClick={onOpenNotice}
           aria-haspopup="dialog"
-          className="flex w-full items-center justify-between rounded-lg bg-brand-pale p-2.5 text-left font-display text-sm leading-5 font-bold text-brand-blue outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+          className="flex w-full items-center justify-between rounded-lg bg-brand-pale p-2.5 text-left font-display text-sm leading-5 font-bold text-indigo outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
         >
           Consultar información completa
           <Icon name="chevron-down" size={20} className="shrink-0 text-brand-deep" />

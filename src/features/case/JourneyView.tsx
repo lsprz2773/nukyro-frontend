@@ -110,7 +110,7 @@ export function JourneyMobile({ reflection, onChange }: ReflectionProps) {
             <li key={step.title} className="relative flex w-full items-center gap-3">
               <span
                 aria-hidden="true"
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-pale font-display text-sm leading-[19px] font-bold text-brand-blue"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-pale font-display text-sm leading-[19px] font-bold text-indigo"
               >
                 {step.mark}
               </span>

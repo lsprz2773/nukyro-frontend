@@ -92,6 +92,7 @@ Tokens en `src/app/globals.css` (Tailwind v4, `@theme`). Se pueden ver en `/desi
 | Colores de éxito | Terminado | Fondo `#E8F6EE`, texto `#174D33`, ícono y etiqueta `#1F7A4D` | Evaluación inicial enviada y revisión; estado "Respondida" de las situaciones de transferencia y ventana "¿Finalizar la evaluación?" |
 | Etiquetas de prototipo | Terminado | Fondo `#FFF4DC`, texto `#8A5A00` | "Contenido ilustrativo" y "PROTOTIPO" en Instrucciones |
 | Colores de advertencia | Terminado | Fondo `#FFF4DC`, texto `#4D3300`, ícono y etiqueta `#8A5A00` | Ventana "Tienes situaciones pendientes" de la transferencia y avisos de evaluaciones pendientes del resumen |
+| Texto sobre lila | Terminado | Azul de texto `indigo` #3529BF (6.3:1) y gris → `brand-deep` sobre `brand-pale` | El azul #4737FF (4.26:1) y el gris #5E5E6A (4.23:1) no alcanzan 4.5:1 sobre #D1CDFF (WCAG 1.4.3); los íconos siguen en azul (3:1 basta) |
 | Iconografía de las vistas | Terminado | `assets/icons/*.svg` → `src/components/icons/icon-data.ts` (`node scripts/generate-icons.mjs`) | Íconos exportados de Figma con trazo `currentColor`; incluye `star` de la encuesta de utilidad |
 | Barra de progreso | Terminado | Pista `#E6E3FA` (escritorio) o `brand-pale` (móvil), relleno `brand-blue` o degradado | Postest móvil: pista `brand-pale` de 12 px con relleno degradado según la pregunta |
 | Puntajes del resumen | Terminado | Escritorio: caja `page` con etiqueta 13 px `brand-stone` y valor Space Grotesk 22 px; móvil: caja `brand-pale` con valor de 24 px | "Sin resultado" usa el mismo estilo que el puntaje |
