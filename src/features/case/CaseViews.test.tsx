@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -53,5 +53,16 @@ describe("case views", () => {
     expect(desktop.getByRole("radio", { name: /Revisar permisos/ })).toBeChecked();
     expect(desktop.getByRole("button", { name: "Confirmar decisión" })).toBeEnabled();
     expect(layout("mobile").getByText("Seleccionada")).toBeInTheDocument();
+  });
+
+  it("opens the case context from the rail and the banner (Contexto del caso abierto)", async () => {
+    render(<SimulatorView />);
+    await userEvent.click(layout("desktop").getByRole("button", { name: "Contexto" }));
+    expect(screen.getByRole("dialog", { name: "Contexto del caso" })).toBeInTheDocument();
+    expect(screen.getByText("Coordinador")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Volver a la decisión" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.click(layout("desktop").getByRole("button", { name: "Ver contexto completo" }));
+    expect(screen.getByRole("dialog", { name: "Contexto del caso" })).toBeInTheDocument();
   });
 });
