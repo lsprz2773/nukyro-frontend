@@ -12,8 +12,9 @@ export interface ModalProps {
   /**
    * `desktop`: dark veil rgba(20, 20, 40, 0.45) over the whole screen ("Ventana" frames).
    * `mobile`: #202038 at 38 % ("Fondo atenuado").
+   * `drawer`: full-height panel on the right over rgba(20, 20, 40, 0.35) ("Panel lateral").
    */
-  variant: "desktop" | "mobile";
+  variant: "desktop" | "mobile" | "drawer";
   className?: string;
   children: ReactNode;
 }
@@ -72,15 +73,23 @@ export function Modal({ open, onClose, labelledBy, variant, className, children 
 
   if (!open) return null;
 
+  const drawer = variant === "drawer";
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      className={cn(
+        "fixed inset-0 z-50 flex",
+        drawer ? "justify-end" : "items-center justify-center p-4",
+      )}
+    >
       <div
         aria-hidden="true"
         data-testid="modal-veil"
         onClick={onClose}
         className={cn(
           "absolute inset-0",
-          variant === "desktop" ? "bg-[rgba(20,20,40,0.45)]" : "bg-brand-deep/38",
+          variant === "desktop" && "bg-[rgba(20,20,40,0.45)]",
+          variant === "mobile" && "bg-brand-deep/38",
+          drawer && "bg-[rgba(20,20,40,0.35)]",
         )}
       />
       <div
@@ -89,7 +98,11 @@ export function Modal({ open, onClose, labelledBy, variant, className, children 
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={cn("relative max-h-full overflow-y-auto outline-none", className)}
+        className={cn(
+          "relative overflow-y-auto outline-none",
+          drawer ? "h-full" : "max-h-full",
+          className,
+        )}
       >
         {children}
       </div>

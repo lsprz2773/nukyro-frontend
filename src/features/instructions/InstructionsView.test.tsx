@@ -1,4 +1,5 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { layout } from "@/test/layout";
@@ -26,5 +27,24 @@ describe("InstructionsView", () => {
     const mobile = layout("mobile");
     expect(mobile.getByText("Etapa 02 de 12")).toBeInTheDocument();
     expect(mobile.getByRole("heading", { level: 1 })).toHaveTextContent("Antes de comenzar");
+  });
+
+  it("opens and closes the full notice (Detalle del aviso)", async () => {
+    render(<InstructionsView />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.click(
+      layout("desktop").getByRole("button", { name: "Consultar información completa" }),
+    );
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Datos que se registran");
+    await userEvent.click(screen.getByRole("button", { name: "Volver a instrucciones" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("starts with the notice open in the notice state", async () => {
+    render(<InstructionsView initialState="notice" />);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

@@ -97,5 +97,5 @@ export const NOTICE_DETAIL = [
 ] as const;
 
 /** States of the view: the instructions, or the full notice open on top. */
-export const INSTRUCTIONS_STATES = ["overview"] as const;
+export const INSTRUCTIONS_STATES = ["overview", "notice"] as const;
 export type InstructionsState = (typeof INSTRUCTIONS_STATES)[number];

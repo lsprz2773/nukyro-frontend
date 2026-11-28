@@ -40,7 +40,7 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 30 | 09 · Resultados / Consecuencias | Consequences Panel | — | 19:80 | Aprobado | Pendiente |  |  |
 | 31 | 10 · Resultados / Explicaciones y fundamentos | Result Summary | — | 25:59 | Aprobado | Pendiente |  |  |
 | 32 | 10 · Resultados / Explicaciones y fundamentos | Explanation Accordion | — | 25:62 | Aprobado | Pendiente |  |  |
-| 33 | 10 · Resultados / Explicaciones y fundamentos | Reference Item | — | 25:65 | Aprobado | Pendiente |  |  |
+| 33 | 10 · Resultados / Explicaciones y fundamentos | Reference Item | — | 25:65 | Aprobado | En proceso | `src/features/instructions/NoticeDetail.tsx` | Apartados del aviso completo |
 | 34 | 11 · Identidad / Nodi Message | Nodi Message | Awaiting official asset | 19:88 | Pendiente de activo oficial | En proceso | `src/components/nukyo/NukyoAvatar.tsx`, `src/components/nukyo/NukyoTip.tsx` | Se usa el personaje Nukyo (`src/lib/nukyo`). Estados fijos por vista; TODO(backend) para la lógica de estados |
 | 35 | 12 · Notificaciones / Toast y Alert | Toast | — | 19:96 | Aprobado | Pendiente |  |  |
 | 36 | 12 · Notificaciones / Toast y Alert | Alert | — | 19:99 | Aprobado | Pendiente |  |  |
@@ -88,6 +88,8 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 26 | Progreso de etapa (encabezado) | Ambas | Terminado | `src/components/ui/StageProgress.tsx` | Accesible como `progressbar` |
 | 27 | Tarjeta · paso numerado / dato | Escritorio | Terminado | `src/features/instructions/InstructionsView.tsx` | "El recorrido, en breve" e "Información sobre tus datos" |
 | 28 | Etiqueta · Contenido ilustrativo | Ambas | Terminado | `src/features/instructions/InstructionsView.tsx` | Escritorio: fondo #FFF4DC, texto #8A5A00; móvil: píldora lila |
+| 29 | Panel lateral (velo + panel derecho) | Escritorio | Terminado | `src/components/ui/Modal.tsx` (`variant="drawer"`) | Velo rgba(20,20,40,0.35), panel de 520 px |
+| 30 | Apartado del aviso (Reference Item) | Ambas | Terminado | `src/features/instructions/NoticeDetail.tsx` | Escritorio: tarjeta gris; móvil: título y texto |
 
 ## Componentes pendientes de validar
 

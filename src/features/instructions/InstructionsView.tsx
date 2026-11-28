@@ -15,6 +15,7 @@ import { MobileStageProgress, StageProgress } from "@/components/ui/StageProgres
 import { StageBanner } from "@/components/ui/StageBanner";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ROUTES } from "@/lib/routes";
+import { useIsDesktop } from "@/lib/useIsDesktop";
 
 import {
   DATA_SUMMARY,
@@ -26,6 +27,7 @@ import {
   TIP,
   type InstructionsState,
 } from "./content";
+import { NoticeDetail } from "./NoticeDetail";
 
 interface LayoutProps {
   onOpenNotice: () => void;
@@ -245,13 +247,20 @@ export function InstructionsView({
 }: {
   initialState?: InstructionsState;
 }) {
-  // TODO: "Consultar información completa" opens the full notice (next view).
-  const [, setNoticeOpen] = useState(initialState !== "overview");
+  const [noticeOpen, setNoticeOpen] = useState(initialState === "notice");
+  const isDesktop = useIsDesktop();
   const openNotice = () => setNoticeOpen(true);
   return (
-    <ResponsiveView
-      desktop={<InstructionsDesktop onOpenNotice={openNotice} />}
-      mobile={<InstructionsMobile onOpenNotice={openNotice} />}
-    />
+    <>
+      <ResponsiveView
+        desktop={<InstructionsDesktop onOpenNotice={openNotice} />}
+        mobile={<InstructionsMobile onOpenNotice={openNotice} />}
+      />
+      <NoticeDetail
+        open={noticeOpen}
+        onClose={() => setNoticeOpen(false)}
+        variant={isDesktop ? "desktop" : "mobile"}
+      />
+    </>
   );
 }
