@@ -75,4 +75,12 @@ describe("case views", () => {
     await userEvent.click(screen.getByRole("button", { name: "Volver al simulador" }));
     expect(layout("desktop").getByRole("radio", { name: /Revisar permisos/ })).toBeChecked();
   });
+
+  it("confirms the decision and shows the outcome (Confirmación de decisión)", async () => {
+    render(<SimulatorView initialState="confirm" />);
+    const dialog = screen.getByRole("dialog", { name: "Confirma tu decisión" });
+    expect(dialog).toHaveTextContent("antes de compartir los datos");
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar y continuar" }));
+    expect(routerMock.push).toHaveBeenCalledWith("/case/outcome");
+  });
 });

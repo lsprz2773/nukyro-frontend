@@ -22,4 +22,11 @@ test.describe("case", () => {
     await dialog.getByRole("button", { name: "Volver al simulador" }).click();
     await expect(dialog).toBeHidden();
   });
+
+  test("previews the confirmation window", async ({ page }) => {
+    await page.goto("/case/simulator?state=confirm");
+    await expect(page.getByRole("dialog", { name: "Confirma tu decisión" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+  });
 });
