@@ -30,3 +30,24 @@ export function validateLogin({ email, password }: LoginValues): LoginErrors {
 export function hasErrors(errors: object): boolean {
   return Object.values(errors).some(Boolean);
 }
+
+export interface RegisterValues {
+  email: string;
+  password: string;
+  /** "He leído el Aviso de privacidad (opcional)". Never required. */
+  noticeRead: boolean;
+}
+
+export type RegisterErrors = Partial<Record<"email" | "password", string>>;
+
+export const MIN_PASSWORD_LENGTH = 8;
+
+export function validateRegister({ email, password }: RegisterValues): RegisterErrors {
+  const errors: RegisterErrors = {};
+  const emailError = validateEmail(email);
+  if (emailError) errors.email = emailError;
+  if (!password) errors.password = "Crea una contraseña.";
+  else if (password.length < MIN_PASSWORD_LENGTH)
+    errors.password = `Usa al menos ${MIN_PASSWORD_LENGTH} caracteres.`;
+  return errors;
+}

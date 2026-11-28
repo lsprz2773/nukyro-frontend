@@ -28,7 +28,7 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 18 | 03 · Escenarios / Tarjeta | Scenario Card | — | 19:72 | Aprobado | Pendiente |  |  |
 | 19 | 04 · Evaluaciones / Preguntas y respuestas | Evaluation / Question | — | 25:28 | Aprobado | Pendiente |  |  |
 | 20 | 04 · Evaluaciones / Preguntas y respuestas | Control / Radio | — | 25:32 | Aprobado | Pendiente |  |  |
-| 21 | 04 · Evaluaciones / Preguntas y respuestas | Control / Checkbox | — | 25:35 | Aprobado | Pendiente |  |  |
+| 21 | 04 · Evaluaciones / Preguntas y respuestas | Control / Checkbox | — | 25:35 | Aprobado | En proceso | `src/components/ui/Checkbox.tsx` | Variantes desktop (caja de 24 px) y mobile (glifos) de las vistas de registro, con input nativo |
 | 22 | 05 · Evaluaciones / Navegación | Navegación de preguntas | Default | 25:41 | Aprobado | Pendiente |  |  |
 | 23 | 06 · Formularios / Inputs | Text Field | Default | 19:105 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
 | 24 | 06 · Formularios / Inputs | Text Field | Focus | 19:109 | Aprobado | En proceso | `src/components/ui/TextField.tsx` | Variantes desktop y mobile de las vistas de acceso; foco con borde azul de 2 px y error con borde naranja y mensaje, como en esta biblioteca |
@@ -79,6 +79,8 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 17 | Imagen de la etapa · marcador | Escritorio | Terminado | `src/components/ui/StageBanner.tsx` | Fondo lila con ícono cuando la etapa no tiene imagen |
 | 18 | Botón secundario · borde azul | Escritorio | Terminado | `src/components/ui/Button.tsx` (`variant="outline"`) |  |
 | 19 | Botón secundario · lila | Móvil | Terminado | `src/components/ui/Button.tsx` (`variant="soft"`) |  |
+| 20 | Casilla · aviso de privacidad | Ambas | Terminado | `src/components/ui/Checkbox.tsx` | Sin marcar y marcada |
+| 21 | Tarjeta de acceso (login y registro) | Ambas | Terminado | `src/features/access/AccessLayout.tsx` | Estructura compartida por las vistas de acceso |
 
 ## Componentes pendientes de validar
 

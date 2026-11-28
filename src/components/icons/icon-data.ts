@@ -55,6 +55,13 @@ export const ICONS = {
       "M6.41667 13.75L10.0833 10.0833L12.8333 12.8333L17.4167 7.33333",
     ],
   },
+  "check": {
+    viewBox: "0 0 16 16",
+    strokeWidth: 2,
+    paths: [
+      "M13.3333 4L6 11.3333L2.66667 8",
+    ],
+  },
   "edit": {
     viewBox: "0 0 20 20",
     strokeWidth: 2,

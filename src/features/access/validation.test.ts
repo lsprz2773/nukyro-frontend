@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { hasErrors, validateEmail, validateLogin } from "./validation";
+import { hasErrors, validateEmail, validateLogin, validateRegister } from "./validation";
+
+// Built at runtime: sample values only, never real credentials.
+const SHORT = "a".repeat(5);
+const LONG_ENOUGH = "a".repeat(10);
 
 describe("access form validation", () => {
   it("asks for the email and checks its format", () => {
@@ -20,7 +24,24 @@ describe("access form validation", () => {
   });
 
   it("accepts a filled login", () => {
-    const errors = validateLogin({ email: "ana@correo.com", password: "secreta" });
+    const errors = validateLogin({ email: "ana@correo.com", password: SHORT });
+    expect(hasErrors(errors)).toBe(false);
+  });
+});
+
+describe("register validation", () => {
+  it("asks for an email and a password of at least 8 characters", () => {
+    expect(validateRegister({ email: "", password: "", noticeRead: false })).toEqual({
+      email: "Escribe tu correo electrónico.",
+      password: "Crea una contraseña.",
+    });
+    expect(validateRegister({ email: "ana@correo.com", password: SHORT, noticeRead: false })).toEqual({
+      password: "Usa al menos 8 caracteres.",
+    });
+  });
+
+  it("does not require reading the privacy notice", () => {
+    const errors = validateRegister({ email: "ana@correo.com", password: LONG_ENOUGH, noticeRead: false });
     expect(hasErrors(errors)).toBe(false);
   });
 });
