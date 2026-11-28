@@ -16,7 +16,7 @@ export interface WelcomeSession {
 /** Interactive state of the welcome view, shared by its desktop and mobile layouts. */
 export function useWelcomeSession(initial: WelcomeState): WelcomeSession {
   const [block, setBlock] = useState<SessionBlock>(sessionBlockOf(initial));
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(initial === "confirm-new");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);

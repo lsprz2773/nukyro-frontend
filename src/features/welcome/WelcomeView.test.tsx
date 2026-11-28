@@ -1,4 +1,5 @@
-import { act, render } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { layout } from "@/test/layout";
@@ -69,5 +70,26 @@ describe("WelcomeView", () => {
     expect(desktop.getByRole("button", { name: "Comprobando…" })).toBeDisabled();
     act(() => vi.advanceTimersByTime(SIMULATED_CHECK_MS));
     expect(desktop.getByText("Comienza una nueva experiencia.")).toBeInTheDocument();
+  });
+
+  it("asks before starting a new session (Confirmar nueva sesión)", async () => {
+    render(<WelcomeView initialState="in-progress" />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.click(layout("desktop").getByRole("button", { name: "Comenzar nueva sesión" }));
+    const dialog = screen.getByRole("dialog", { name: "¿Comenzar una nueva sesión?" });
+    expect(dialog).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Conservar mi sesión" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens with the dialog in the confirm state and leads to the instructions", async () => {
+    render(<WelcomeView initialState="confirm-new" />);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Continuar" })).toHaveAttribute(
+      "href",
+      "/instructions",
+    );
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

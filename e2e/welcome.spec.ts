@@ -10,11 +10,6 @@ test.describe("welcome · session states", () => {
     );
   });
 
-  test("the preview ignores unknown states", async ({ page, view }) => {
-    await page.goto("/?state=nope");
-    await expect(view.getByText("Comienza una nueva experiencia.")).toBeVisible();
-  });
-
   test("a session in progress can be resumed", async ({ page, view }) => {
     await page.goto("/?state=in-progress");
     await expect(view.getByText("Encontramos una sesión en curso.")).toBeVisible();
@@ -37,6 +32,23 @@ test.describe("welcome · session states", () => {
   test("a failed check can be retried", async ({ page, view }) => {
     await page.goto("/?state=error");
     await view.getByRole("button", { name: "Reintentar" }).click();
+    await expect(view.getByText("Comienza una nueva experiencia.")).toBeVisible();
+  });
+
+  test("starting a new session asks for confirmation", async ({ page, view }) => {
+    await page.goto("/?state=in-progress");
+    await view.getByRole("button", { name: "Comenzar nueva sesión" }).click();
+    const dialog = page.getByRole("dialog", { name: "¿Comenzar una nueva sesión?" });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await page.goto("/?state=confirm-new");
+    await page.getByRole("dialog").getByRole("link", { name: "Continuar" }).click();
+    await expect(page).toHaveURL(/\/instructions$/);
+  });
+
+  test("the preview ignores unknown states", async ({ page, view }) => {
+    await page.goto("/?state=nope");
     await expect(view.getByText("Comienza una nueva experiencia.")).toBeVisible();
   });
 });

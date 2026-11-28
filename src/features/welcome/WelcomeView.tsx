@@ -15,7 +15,9 @@ import { StageBanner } from "@/components/ui/StageBanner";
 import { TextLink } from "@/components/ui/TextLink";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ROUTES } from "@/lib/routes";
+import { useIsDesktop } from "@/lib/useIsDesktop";
 
+import { NewSessionDialog } from "./NewSessionDialog";
 import type { SessionBlock, WelcomeState } from "./session";
 import { useWelcomeSession, type WelcomeSession } from "./useWelcomeSession";
 
@@ -301,10 +303,18 @@ export function WelcomeMobile({ session }: { session: WelcomeSession }) {
 
 export function WelcomeView({ initialState = "none" }: { initialState?: WelcomeState }) {
   const session = useWelcomeSession(initialState);
+  const isDesktop = useIsDesktop();
   return (
-    <ResponsiveView
-      desktop={<WelcomeDesktop session={session} />}
-      mobile={<WelcomeMobile session={session} />}
-    />
+    <>
+      <ResponsiveView
+        desktop={<WelcomeDesktop session={session} />}
+        mobile={<WelcomeMobile session={session} />}
+      />
+      <NewSessionDialog
+        open={session.dialogOpen}
+        onClose={session.closeDialog}
+        variant={isDesktop ? "desktop" : "mobile"}
+      />
+    </>
   );
 }

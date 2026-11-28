@@ -44,7 +44,7 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 34 | 11 · Identidad / Nodi Message | Nodi Message | Awaiting official asset | 19:88 | Pendiente de activo oficial | En proceso | `src/components/nukyo/NukyoAvatar.tsx`, `src/components/nukyo/NukyoTip.tsx` | Se usa el personaje Nukyo (`src/lib/nukyo`). Estados fijos por vista; TODO(backend) para la lógica de estados |
 | 35 | 12 · Notificaciones / Toast y Alert | Toast | — | 19:96 | Aprobado | Pendiente |  |  |
 | 36 | 12 · Notificaciones / Toast y Alert | Alert | — | 19:99 | Aprobado | Pendiente |  |  |
-| 37 | 13 · Estados de sistema / Diálogos y carga | Confirmation Dialog | — | 25:71 | Aprobado | Pendiente |  |  |
+| 37 | 13 · Estados de sistema / Diálogos y carga | Confirmation Dialog | — | 25:71 | Aprobado | En proceso | `src/components/ui/Modal.tsx`, `src/features/welcome/NewSessionDialog.tsx` | Ventana de las vistas (escritorio y móvil) con foco atrapado, Esc y velo para cerrar |
 | 38 | 13 · Estados de sistema / Diálogos y carga | Empty State | — | 25:74 | Aprobado | Pendiente |  |  |
 | 39 | 13 · Estados de sistema / Diálogos y carga | Loading State | — | 25:77 | Aprobado | Pendiente |  |  |
 | 40 | 13 · Estados de sistema / Diálogos y carga | Tooltip | — | 25:80 | Aprobado | Pendiente |  |  |
@@ -84,6 +84,7 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 22 | Tarjeta · actividad (Analizar, Decidir, Revisar) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Escritorio: tarjeta gris con ícono; móvil: fila con ícono en caja lila |
 | 23 | Acciones de sesión (bloque por estado) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Sin sesión, en curso, terminada, comprobando y error |
 | 24 | Aviso de error (rojo) | Escritorio | Terminado | `src/features/welcome/WelcomeView.tsx` | Fondo #FDECEE, texto #6B1420, ícono #B42335 |
+| 25 | Ventana emergente (velo + ventana) | Ambas | Terminado | `src/components/ui/Modal.tsx` | Escritorio: velo rgba(20,20,40,0.45), ventana 560 px; móvil: velo #202038 al 38 %, ventana con cerrar |
 
 ## Componentes pendientes de validar
 
