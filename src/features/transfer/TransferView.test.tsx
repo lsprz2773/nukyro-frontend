@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -40,5 +40,25 @@ describe("TransferView", () => {
     expect(layout("mobile").getByText("2 de 5")).toBeInTheDocument();
     await userEvent.click(desktop.getByRole("button", { name: /Situación 01/ }));
     expect(desktop.getByLabelText("Tu respuesta")).toHaveValue("Definir acuerdos de uso");
+  });
+
+  it("asks to review the pending situations before finishing (Revisión de situaciones pendientes)", async () => {
+    render(<TransferView initialState="pending" />);
+    const dialog = screen.getByRole("dialog", { name: "Tienes situaciones pendientes" });
+    expect(within(dialog).getByText("3 de 5 situaciones respondidas")).toBeInTheDocument();
+    expect(within(dialog).getByText("Situación 03 · Pendiente")).toBeInTheDocument();
+    expect(within(dialog).getByText("Situación 05 · Pendiente")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Revisar pendientes" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(layout("desktop").getByText("SITUACIÓN 3 DE 5")).toBeInTheDocument();
+  });
+
+  it("keeps reviewing when the window is dismissed", async () => {
+    render(<TransferView initialState="pending" />);
+    await userEvent.click(screen.getByRole("button", { name: "Seguir revisando" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(layout("desktop").getByText("SITUACIÓN 5 DE 5")).toBeInTheDocument();
+    await userEvent.click(layout("desktop").getByRole("button", { name: "Finalizar evaluación" }));
+    expect(screen.getByRole("dialog", { name: "Tienes situaciones pendientes" })).toBeInTheDocument();
   });
 });

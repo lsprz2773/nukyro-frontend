@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId } from "react";
 
 import { Icon, type IconName } from "@/components/icons/Icon";
@@ -13,8 +12,10 @@ import { TipBubble } from "@/components/ui/TipBubble";
 import { ClosingDesktopFrame, ClosingMobileFrame, CLOSING_STAGES } from "@/features/closing/ClosingLayout";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
+import { useIsDesktop } from "@/lib/useIsDesktop";
 
-import { SITUATIONS, TIP, pad, type SituationStatus } from "./content";
+import { SITUATIONS, TIP, pad, type SituationStatus, type TransferState } from "./content";
+import { ReviewDialog } from "./TransferDialogs";
 import { useTransfer, type Transfer } from "./useTransfer";
 
 const STATUS: Record<
@@ -28,12 +29,10 @@ const STATUS: Record<
 
 interface ViewProps {
   transfer: Transfer;
-  /** "Finalizar evaluación" on the last situation. */
-  onFinish: () => void;
 }
 
 /** Figma 280:508 · "Vista 11 — Transferencia del aprendizaje" (desktop). */
-export function TransferDesktop({ transfer, onFinish }: ViewProps) {
+export function TransferDesktop({ transfer }: ViewProps) {
   const fieldId = useId();
   const situation = SITUATIONS[transfer.index];
   return (
@@ -109,7 +108,7 @@ export function TransferDesktop({ transfer, onFinish }: ViewProps) {
             </Button>
           )}
           {transfer.isLast ? (
-            <Button icon="flag" onClick={onFinish}>
+            <Button icon="flag" onClick={transfer.finish}>
               Finalizar evaluación
             </Button>
           ) : (
@@ -122,7 +121,7 @@ export function TransferDesktop({ transfer, onFinish }: ViewProps) {
 }
 
 /** Figma 180:4180 · "Móvil · Vista 11 — Transferencia del aprendizaje". */
-export function TransferMobile({ transfer, onFinish }: ViewProps) {
+export function TransferMobile({ transfer }: ViewProps) {
   const titleId = useId();
   const situation = SITUATIONS[transfer.index];
   return (
@@ -225,7 +224,7 @@ export function TransferMobile({ transfer, onFinish }: ViewProps) {
           Anterior
         </Button>
         {transfer.isLast ? (
-          <Button variant="gradient" onClick={onFinish}>
+          <Button variant="gradient" onClick={transfer.finish}>
             Finalizar evaluación
           </Button>
         ) : (
@@ -241,15 +240,17 @@ export function TransferMobile({ transfer, onFinish }: ViewProps) {
   );
 }
 
-export function TransferView() {
-  const router = useRouter();
-  const transfer = useTransfer();
-  // TODO(backend): save the answers before showing the summary.
-  const finish = () => router.push(ROUTES.summary);
+export function TransferView({ initialState = "situation" }: { initialState?: TransferState }) {
+  const transfer = useTransfer(initialState);
+  const isDesktop = useIsDesktop();
   return (
-    <ResponsiveView
-      desktop={<TransferDesktop transfer={transfer} onFinish={finish} />}
-      mobile={<TransferMobile transfer={transfer} onFinish={finish} />}
-    />
+    <>
+      <ResponsiveView
+        desktop={<TransferDesktop transfer={transfer} />}
+        mobile={<TransferMobile transfer={transfer} />}
+      />
+      {/* The review window renders once, for the layout on screen. */}
+      <ReviewDialog transfer={transfer} variant={isDesktop ? "desktop" : "mobile"} />
+    </>
   );
 }

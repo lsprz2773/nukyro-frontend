@@ -9,4 +9,14 @@ test.describe("transfer", () => {
     await expect(view.getByText("SITUACIÓN 2 DE 5")).toBeVisible();
     await expect(view.getByRole("button", { name: /Situación 01.*Respondida/ })).toBeVisible();
   });
+
+  test("previews the pending situations window and opens the first one", async ({ page, view }) => {
+    await page.goto("/transfer?state=pending");
+    const dialog = page.getByRole("dialog", { name: "Tienes situaciones pendientes" });
+    await expect(dialog).toBeFocused();
+    await expect(dialog).toContainText("3 de 5 situaciones respondidas");
+    await dialog.getByRole("button", { name: "Revisar pendientes" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(view.getByText("SITUACIÓN 3 DE 5")).toBeVisible();
+  });
 });

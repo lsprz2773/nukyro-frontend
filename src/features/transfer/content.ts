@@ -35,3 +35,11 @@ export type SituationStatus = "current" | "answered" | "pending";
 export const pad = (n: number) => String(n).padStart(2, "0");
 
 export const isAnswered = (answer: string | undefined) => Boolean(answer?.trim());
+
+/** Answer used by the preview frames that show answered situations ("Ejemplo ilustrativo"). */
+export const SAMPLE_ANSWER =
+  "Acordar con el proveedor qué datos necesita, para qué los usará y quién podrá consultarlos.";
+
+/** `?state=` values of the transfer preview (one per Figma frame). */
+export const TRANSFER_STATES = ["situation", "pending"] as const;
+export type TransferState = (typeof TRANSFER_STATES)[number];
