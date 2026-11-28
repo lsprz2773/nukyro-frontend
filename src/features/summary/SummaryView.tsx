@@ -255,14 +255,14 @@ export function SummaryMobile({ content, survey, actionRef }: ViewProps) {
             <button
               type="button"
               onClick={survey.answer}
-              className="w-full rounded text-left font-display font-bold text-brand-blue outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className="w-full rounded text-left font-display font-bold text-brand-blue outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Responder encuesta →
             </button>
             <button
               type="button"
               onClick={survey.skip}
-              className="w-full rounded text-left text-brand-stone outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className="w-full rounded text-left text-brand-stone outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Omitir · No impide continuar
             </button>

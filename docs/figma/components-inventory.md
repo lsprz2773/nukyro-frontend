@@ -90,7 +90,7 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 28 | Etiqueta · Contenido ilustrativo | Ambas | Terminado | `src/features/instructions/InstructionsView.tsx` | Escritorio: fondo #FFF4DC, texto #8A5A00; móvil: píldora lila |
 | 29 | Panel lateral (velo + panel derecho) | Escritorio | Terminado | `src/components/ui/Modal.tsx` (`variant="drawer"`) | Velo rgba(20,20,40,0.35), panel de 520 px |
 | 30 | Apartado del aviso (Reference Item) | Ambas | Terminado | `src/features/instructions/NoticeDetail.tsx` | Escritorio: tarjeta gris; móvil: título y texto |
-| 31 | Opción de respuesta (letra + radio) | Ambas | Terminado | `src/features/pretest/PretestDesktop.tsx`, `PretestMobile.tsx` | Radio nativo; escritorio con letra y check, móvil con ◯ / ◉ |
+| 31 | Opción de respuesta (letra + radio) | Ambas | Terminado | `src/features/pretest/PretestDesktop.tsx`, `PretestMobile.tsx` | Radio nativo; escritorio con letra y check, móvil con ◯ / ◉. Hover con fondo `page` también en móvil (opciones, filas de situaciones y números de avance) |
 | 32 | Avance de preguntas (puntos) | Escritorio | Terminado | `src/features/pretest/PretestDesktop.tsx` | Actual: píldora azul ancha; respondida: punto lleno; pendiente: aro (#8680C0). Forma además de color (WCAG 1.4.1) |
 | 33 | Aviso con ícono (info, éxito, advertencia, error) | Escritorio | Terminado | `src/components/ui/Notice.tsx` | Éxito: #E8F6EE / #174D33 / ícono #1F7A4D; advertencia: #FFF4DC / #4D3300 / ícono #8A5A00. El título es opcional |
 | 34 | Tarjeta · ícono, título y texto (fila de 3) | Escritorio | Terminado | `src/components/ui/FeatureCard.tsx` | Introducción, desenlace y recorrido |

@@ -76,8 +76,8 @@ export function DecisionOptionsMobile({ options, selected, onSelect, label, name
           <label
             key={option.letter}
             className={cn(
-              "flex w-full cursor-pointer items-center gap-3 rounded-xl p-4 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-blue",
-              isSelected ? "border-3 border-brand-blue bg-[#f0efff]" : "border border-[#c9c7dd] bg-white",
+              "flex w-full cursor-pointer items-center gap-3 rounded-xl p-4 transition-colors has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-blue",
+              isSelected ? "border-3 border-brand-blue bg-[#f0efff]" : "border border-[#c9c7dd] bg-white hover:bg-page",
             )}
           >
             <input

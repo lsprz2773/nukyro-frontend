@@ -54,7 +54,7 @@ function ProgressNumbers({
                     : "bg-page text-brand-stone hover:bg-tint"
                   : current
                     ? "bg-brand-gradient text-white"
-                    : "bg-soft text-brand-deep",
+                    : "bg-soft text-brand-deep hover:bg-brand-pale/60",
               )}
             >
               {pad(i + 1)}
@@ -237,8 +237,8 @@ export function PosttestMobile({ posttest }: { posttest: Posttest }) {
               <label
                 key={letter}
                 className={cn(
-                  "flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-4 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-blue",
-                  selected ? "border-2 border-brand-blue" : "border border-brand-pale",
+                  "flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-4 transition-colors has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-blue",
+                  selected ? "border-2 border-brand-blue" : "border border-brand-pale hover:bg-page",
                 )}
               >
                 <input

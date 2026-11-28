@@ -164,7 +164,7 @@ export function TransferMobile({ transfer }: ViewProps) {
                   aria-current={current ? "step" : undefined}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-lg p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-blue",
-                    current ? "border-2 border-brand-pale bg-brand-pale" : "border border-brand-pale bg-white",
+                    current ? "border-2 border-brand-pale bg-brand-pale" : "border border-brand-pale bg-white hover:bg-page",
                   )}
                 >
                   <span
