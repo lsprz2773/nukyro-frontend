@@ -1,14 +1,17 @@
-import { render } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { layout } from "@/test/layout";
 import { navigationMock } from "@/test/next-navigation";
 
+import { SIMULATED_CHECK_MS } from "./session";
 import { WelcomeView } from "./WelcomeView";
 
 vi.mock("next/navigation", () => navigationMock);
 
 describe("WelcomeView", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("without a session invites to start (Sin sesión)", () => {
     render(<WelcomeView />);
     const desktop = layout("desktop");
@@ -55,5 +58,16 @@ describe("WelcomeView", () => {
     render(<WelcomeView initialState="checking" />);
     expect(layout("desktop").getByRole("button", { name: "Comprobando…" })).toBeDisabled();
     expect(layout("mobile").getByRole("button", { name: "Comprobando…" })).toBeDisabled();
+  });
+
+  it("shows the error and retries the check (Error de comprobación)", () => {
+    vi.useFakeTimers();
+    render(<WelcomeView initialState="error" />);
+    const desktop = layout("desktop");
+    expect(desktop.getByRole("alert")).toHaveTextContent("No pudimos comprobar tu sesión.");
+    act(() => desktop.getByRole("button", { name: "Reintentar" }).click());
+    expect(desktop.getByRole("button", { name: "Comprobando…" })).toBeDisabled();
+    act(() => vi.advanceTimersByTime(SIMULATED_CHECK_MS));
+    expect(desktop.getByText("Comienza una nueva experiencia.")).toBeInTheDocument();
   });
 });

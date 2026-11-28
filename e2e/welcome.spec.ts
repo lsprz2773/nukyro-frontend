@@ -33,4 +33,10 @@ test.describe("welcome · session states", () => {
     await page.goto("/?state=checking");
     await expect(view.getByRole("button", { name: "Comprobando…" })).toBeDisabled();
   });
+
+  test("a failed check can be retried", async ({ page, view }) => {
+    await page.goto("/?state=error");
+    await view.getByRole("button", { name: "Reintentar" }).click();
+    await expect(view.getByText("Comienza una nueva experiencia.")).toBeVisible();
+  });
 });
