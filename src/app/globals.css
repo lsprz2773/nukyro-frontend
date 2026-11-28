@@ -40,6 +40,30 @@
   --ease-soft: cubic-bezier(0.2, 0, 0, 1);
 
   /*
+   * Enter and leave of windows, panels and steps. Movement comes from variables that only the
+   * `motion-ok:` variant sets (--enter-scale, --enter-x, --enter-y), so with "Reducidas" the same
+   * animation is a plain fade.
+   */
+  --animate-enter: enter 200ms var(--ease-soft) both;
+  --animate-leave: leave 150ms ease-in both;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      scale: var(--enter-scale, 1);
+      translate: var(--enter-x, 0) var(--enter-y, 0);
+    }
+  }
+
+  @keyframes leave {
+    to {
+      opacity: 0;
+      scale: var(--enter-scale, 1);
+      translate: var(--enter-x, 0) var(--enter-y, 0);
+    }
+  }
+
+  /*
    * Figma writes most texts with line height "normal" (the font's own, about 1.21 for Inter)
    * unless it gives an explicit value. Tailwind's text sizes default to 1.5 or more, which made
    * the views taller than the design; texts with an explicit leading-* keep their value.
