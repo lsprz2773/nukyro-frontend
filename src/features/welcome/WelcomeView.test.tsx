@@ -39,4 +39,15 @@ describe("WelcomeView", () => {
       layout("mobile").getByText("Continúa desde tu último avance confirmado."),
     ).toBeInTheDocument();
   });
+
+  it("offers the summary of a finished experience (Experiencia terminada)", () => {
+    render(<WelcomeView initialState="finished" />);
+    const desktop = layout("desktop");
+    expect(desktop.getByText("Hay una experiencia terminada disponible.")).toBeInTheDocument();
+    expect(desktop.getByRole("link", { name: "Consultar mi resumen" })).toHaveAttribute(
+      "href",
+      "/summary",
+    );
+    expect(desktop.getByRole("button", { name: "Comenzar nueva sesión" })).toBeInTheDocument();
+  });
 });

@@ -20,4 +20,12 @@ test.describe("welcome · session states", () => {
     await expect(view.getByText("Encontramos una sesión en curso.")).toBeVisible();
     await expect(view.getByRole("link", { name: "Reanudar" })).toBeVisible();
   });
+
+  test("a finished experience leads to the summary", async ({ page, view }) => {
+    await page.goto("/?state=finished");
+    await expect(view.getByRole("link", { name: "Consultar mi resumen" })).toHaveAttribute(
+      "href",
+      "/summary",
+    );
+  });
 });
