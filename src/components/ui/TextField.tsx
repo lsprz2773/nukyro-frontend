@@ -63,7 +63,7 @@ export function TextField({
             ? "border-brand-orange"
             : desktop
               ? "border-field has-[input:focus-visible]:border-brand-blue"
-              : "border-brand-pale has-[input:focus-visible]:border-brand-blue",
+              : "border-field-mobile has-[input:focus-visible]:border-brand-blue",
         )}
       >
         {icon && (

@@ -28,6 +28,7 @@
   --color-placeholder: #ece9ff; /* stage picture placeholder */
   --color-placeholder-icon: #b7b0f5;
   --color-field: #7a7794; /* desktop input border */
+  --color-field-mobile: #8680c0; /* mobile input border: Figma's #d1cdff is 1.5:1, WCAG 1.4.11 asks 3:1 */
   --color-icon-muted: #77758c; /* mobile input icons */
   --color-disabled: #e6e6eb;
 

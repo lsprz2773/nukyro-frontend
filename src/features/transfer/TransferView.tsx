@@ -208,7 +208,7 @@ export function TransferMobile({ transfer }: ViewProps) {
           value={transfer.answers[transfer.index]}
           onChange={(event) => transfer.setAnswer(event.target.value)}
           placeholder="Registra tu respuesta…"
-          className="h-[140px] w-full resize-none rounded-lg border border-brand-pale bg-white p-4 text-[15px] leading-[21px] text-brand-deep outline-none placeholder:text-brand-stone focus-visible:border-brand-blue"
+          className="h-[140px] w-full resize-none rounded-lg border border-field-mobile bg-white p-4 text-[15px] leading-[21px] text-brand-deep outline-none placeholder:text-brand-stone focus-visible:border-brand-blue"
         />
         <p className="w-full text-sm leading-5 text-brand-stone">
           Puedes revisar tu respuesta antes de finalizar la evaluación.
