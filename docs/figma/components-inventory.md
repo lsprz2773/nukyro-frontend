@@ -97,6 +97,7 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 35 | Marco del caso (riel con Contexto, foto móvil estirada) | Ambas | Terminado | `src/features/case/CaseLayout.tsx` | Migas "Simulador / Caso de becas" en móvil |
 | 36 | Marco de cierre (riel con Progreso activo) | Ambas | Terminado | `src/features/closing/ClosingLayout.tsx` | Postest, transferencia y resumen; "Contexto" abre la introducción del caso |
 | 37 | Tu avance · preguntas numeradas | Ambas | Terminado | `src/features/posttest/PosttestView.tsx` (`ProgressNumbers`) | Tres números alrededor de la pregunta actual y "…"; escritorio en píldoras, móvil en botones de 54 × 48 px |
+| 38 | Situaciones · pestañas y lista con estado | Ambas | Terminado | `src/features/transfer/TransferView.tsx` | Escritorio: pestañas con ícono (ojo, reloj, check #1F7A4D); móvil: filas con ● / ✓ / ○ y leyenda |
 
 ## Componentes pendientes de validar
 
