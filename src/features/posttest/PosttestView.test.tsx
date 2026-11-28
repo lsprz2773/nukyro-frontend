@@ -55,4 +55,12 @@ describe("PosttestView", () => {
     expect(visibleQuestions(2, 4)).toEqual({ numbers: [1, 2, 3], more: false });
     expect(visibleQuestions(0, 2)).toEqual({ numbers: [0, 1], more: false });
   });
+
+  it("moves the focus to the new question title", async () => {
+    render(<PosttestView />);
+    const desktop = layout("desktop");
+    await userEvent.click(desktop.getByRole("radio", { name: /La autorización/ }));
+    await userEvent.click(desktop.getByRole("button", { name: "Siguiente pregunta" }));
+    expect(desktop.getByRole("heading", { name: QUESTIONS[1].title })).toHaveFocus();
+  });
 });

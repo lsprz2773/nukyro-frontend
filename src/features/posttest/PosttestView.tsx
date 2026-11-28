@@ -12,6 +12,7 @@ import { TipBubble } from "@/components/ui/TipBubble";
 import { ClosingDesktopFrame, ClosingMobileFrame, CLOSING_STAGES } from "@/features/closing/ClosingLayout";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
+import { STEP_TITLE, useFocusStepTitle } from "@/lib/useFocusStepTitle";
 
 import { HINT, OPTION_LETTERS, QUESTIONS, TIP, pad, visibleQuestions } from "./content";
 import { usePosttest, type Posttest } from "./usePosttest";
@@ -94,7 +95,7 @@ export function PosttestDesktop({ posttest }: { posttest: Posttest }) {
           <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
             POSTEST · CASO DE BECAS · PREGUNTA {pad(posttest.index + 1)}
           </p>
-          <h2 className="w-full font-display text-[30px] leading-[38px] font-bold text-brand-deep">
+          <h2 {...STEP_TITLE} className="outline-none w-full font-display text-[30px] leading-[38px] font-bold text-brand-deep">
             {question.title}
           </h2>
           <p className="w-full text-[17px] leading-[26px] text-body">
@@ -225,7 +226,7 @@ export function PosttestMobile({ posttest }: { posttest: Posttest }) {
       <MobileCard>
         <div className="flex w-full flex-col gap-2">
           <p className="text-xs leading-[17px] font-bold text-brand-blue">PREGUNTA {number}</p>
-          <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">{question.title}</h2>
+          <h2 {...STEP_TITLE} className="outline-none font-display text-xl leading-7 font-bold text-brand-deep">{question.title}</h2>
           <p className="text-base leading-[23px] text-brand-stone">Selecciona una alternativa.</p>
         </div>
         <div role="radiogroup" aria-label={question.title} className="flex w-full flex-col gap-3">
@@ -295,6 +296,7 @@ export function PosttestMobile({ posttest }: { posttest: Posttest }) {
 
 export function PosttestView() {
   const posttest = usePosttest();
+  useFocusStepTitle(posttest.index);
   return (
     <ResponsiveView
       desktop={<PosttestDesktop posttest={posttest} />}

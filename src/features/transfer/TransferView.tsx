@@ -13,6 +13,7 @@ import { ClosingDesktopFrame, ClosingMobileFrame, CLOSING_STAGES } from "@/featu
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
 import { useIsDesktop } from "@/lib/useIsDesktop";
+import { STEP_TITLE, useFocusStepTitle } from "@/lib/useFocusStepTitle";
 
 import { SITUATIONS, TIP, pad, type SituationStatus, type TransferState } from "./content";
 import { ReviewDialog } from "./TransferDialogs";
@@ -76,7 +77,7 @@ export function TransferDesktop({ transfer }: ViewProps) {
           <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
             SITUACIÓN {transfer.index + 1} DE {SITUATIONS.length}
           </p>
-          <h2 className="w-full font-display text-[30px] leading-[38px] font-bold text-brand-deep">
+          <h2 {...STEP_TITLE} className="outline-none w-full font-display text-[30px] leading-[38px] font-bold text-brand-deep">
             {situation.title}
           </h2>
           <p className="w-full text-[17px] leading-[26px] text-body">{situation.text}</p>
@@ -193,7 +194,7 @@ export function TransferMobile({ transfer }: ViewProps) {
         <p className="text-xs leading-[17px] font-bold text-brand-blue">
           SITUACIÓN {transfer.index + 1} DE {SITUATIONS.length}
         </p>
-        <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">{situation.title}</h2>
+        <h2 {...STEP_TITLE} className="outline-none font-display text-xl leading-7 font-bold text-brand-deep">{situation.title}</h2>
         <p className="text-base leading-[23px] text-brand-stone">{situation.text}</p>
       </section>
       <MobileCard>
@@ -242,6 +243,7 @@ export function TransferMobile({ transfer }: ViewProps) {
 
 export function TransferView({ initialState = "situation" }: { initialState?: TransferState }) {
   const transfer = useTransfer(initialState);
+  useFocusStepTitle(transfer.index);
   const isDesktop = useIsDesktop();
   return (
     <>

@@ -103,6 +103,7 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 41 | Encuesta de utilidad (voluntaria) | Ambas | Terminado | `src/features/summary/SummaryView.tsx` | Escritorio: franja `tint` con estrella, "Omitir" y botón pequeño; móvil: tarjeta con píldora "Voluntaria" |
 | 42 | Acceso de consulta (Reference Item con chevron) | Móvil | Terminado | `src/features/summary/SummaryView.tsx` (`AccessLink`) | Enlace a desenlace y recorrido |
 | 43 | Saltar al contenido | Ambas | Terminado | `src/components/layout/SkipLink.tsx` | Primer control de cada vista, visible al recibir foco (WCAG 2.4.1); lleva a `#contenido` o `#contenido-movil` |
+| 44 | Título de paso con foco | Ambas | Terminado | `src/lib/useFocusStepTitle.ts` | Al cambiar de pregunta, situación o pantalla del pretest, el foco va al título visible (WCAG 2.4.3) |
 
 ## Componentes pendientes de validar
 

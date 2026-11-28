@@ -10,6 +10,7 @@ import { StageProgress } from "@/components/ui/StageProgress";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
+import { STEP_TITLE } from "@/lib/useFocusStepTitle";
 
 import { OPTION_LETTERS, QUESTIONS, STAGE, answeredCount, optionIndex } from "./content";
 import { TIPS, NO_HINTS } from "./copy";
@@ -21,7 +22,7 @@ function Heading({ eyebrow, title, subtitle }: { eyebrow: string; title: string;
   return (
     <div className="flex w-full flex-col items-center gap-2 text-center">
       <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">{eyebrow}</p>
-      <h2 className="w-full font-display text-[30px] leading-[38px] font-bold text-brand-deep">
+      <h2 {...STEP_TITLE} className="outline-none w-full font-display text-[30px] leading-[38px] font-bold text-brand-deep">
         {title}
       </h2>
       <p className="w-full text-[17px] leading-[26px] text-body">{subtitle}</p>

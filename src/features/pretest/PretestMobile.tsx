@@ -8,6 +8,7 @@ import { Highlight } from "@/components/ui/Highlight";
 import { MobileStageProgress } from "@/components/ui/StageProgress";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
+import { STEP_TITLE } from "@/lib/useFocusStepTitle";
 
 import { OPTION_LETTERS, QUESTIONS, STAGE, answeredCount, optionIndex } from "./content";
 import { MOBILE_NOTE, MOBILE_STATUS, TIPS } from "./copy";
@@ -28,7 +29,7 @@ function QuestionCard({ pretest }: { pretest: Pretest }) {
         </p>
       </div>
       <div className="flex w-full flex-col gap-2">
-        <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">{question.title}</h2>
+        <h2 {...STEP_TITLE} className="outline-none font-display text-xl leading-7 font-bold text-brand-deep">{question.title}</h2>
         <p className="text-sm leading-5 text-brand-stone">Selecciona una opción.</p>
       </div>
       <div role="radiogroup" aria-label={question.title} className="flex w-full flex-col gap-3">
@@ -81,7 +82,7 @@ function QuestionCard({ pretest }: { pretest: Pretest }) {
 function ReviewCard({ pretest }: { pretest: Pretest }) {
   return (
     <MobileCard>
-      <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
+      <h2 {...STEP_TITLE} className="outline-none w-full font-display text-xl leading-7 font-bold text-brand-deep">
         Revisa tus respuestas
       </h2>
       <p className="w-full text-sm leading-5 text-brand-stone">
@@ -130,7 +131,7 @@ function StatusCard({ screen }: { screen: "sending" | "error" | "sent" }) {
       >
         {status.eyebrow}
       </p>
-      <h2 className="w-full font-display text-2xl leading-[30px] font-bold text-brand-deep">
+      <h2 {...STEP_TITLE} className="outline-none w-full font-display text-2xl leading-[30px] font-bold text-brand-deep">
         {status.title}
       </h2>
       <p className="w-full text-lg leading-[26px] text-brand-deep">{status.subtitle}</p>
