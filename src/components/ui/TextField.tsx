@@ -93,7 +93,7 @@ export function TextField({
         )}
       </div>
       {error && (
-        <p id={errorId} className="flex items-center gap-1.5 text-xs text-brand-deep">
+        <p id={errorId} className="flex items-center gap-1.5 text-xs text-brand-deep motion-fade:animate-enter">
           <span aria-hidden="true" className="font-bold text-brand-orange">
             !
           </span>

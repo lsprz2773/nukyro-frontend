@@ -57,7 +57,7 @@ export function DecisionOptionsDesktop({ options, selected, onSelect, label, nam
                 isSelected ? "bg-brand-blue text-white" : "border-2 border-field bg-white",
               )}
             >
-              {isSelected && <Icon name="check" size={14} />}
+              {isSelected && <Icon name="check" size={14} className="motion-ok:animate-pop" />}
             </span>
           </label>
         );

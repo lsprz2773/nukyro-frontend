@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useId, useState } from "react";
 
+import { cn } from "@/lib/cn";
 import { Icon } from "@/components/icons/Icon";
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
 import { ViewCard } from "@/components/layout/ViewCard";
@@ -61,14 +62,21 @@ function EffectItem({ effect }: { effect: (typeof OUTCOME.effects)[number] }) {
         </span>
         <span className="flex min-w-px flex-1 flex-col gap-1.5 pr-6 text-brand-deep">
           <span className="font-display text-xl leading-7 font-bold">{effect.title}</span>
-          <span id={textId} hidden={!open} className="text-base leading-[23px]">
+          <span
+            id={textId}
+            hidden={!open}
+            className="text-base leading-[23px] motion-fade:animate-enter motion-ok:[--enter-y:-4px]"
+          >
             {effect.text}
           </span>
         </span>
         <Icon
-          name={open ? "chevron-down" : "chevron-right"}
+          name="chevron-right"
           size={20}
-          className="absolute top-[19px] right-[15px] text-brand-deep"
+          className={cn(
+            "absolute top-[19px] right-[15px] text-brand-deep motion-ok:transition-transform motion-ok:duration-200",
+            open && "rotate-90",
+          )}
         />
       </button>
     </li>

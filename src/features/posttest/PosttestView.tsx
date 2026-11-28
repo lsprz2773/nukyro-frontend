@@ -148,7 +148,7 @@ export function PosttestDesktop({ posttest }: { posttest: Posttest }) {
                       selected ? "bg-brand-blue text-white" : "border-2 border-field bg-white",
                     )}
                   >
-                    {selected && <Icon name="check" size={14} />}
+                    {selected && <Icon name="check" size={14} className="motion-ok:animate-pop" />}
                   </span>
                 </label>
               );
@@ -222,7 +222,7 @@ export function PosttestMobile({ posttest }: { posttest: Posttest }) {
           className="relative h-3 w-full overflow-hidden rounded-full bg-brand-pale"
         >
           <div
-            className="absolute inset-y-0 left-0 rounded-full bg-brand-gradient"
+            className="absolute inset-y-0 left-0 rounded-full bg-brand-gradient motion-ok:transition-[width] motion-ok:duration-400 motion-ok:ease-soft"
             style={{ width: `${((posttest.index + 1) / QUESTIONS.length) * 100}%` }}
           />
         </div>

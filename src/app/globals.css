@@ -46,6 +46,21 @@
    */
   --animate-enter: enter 200ms var(--ease-soft) both;
   --animate-leave: leave 150ms ease-in both;
+  --animate-grow: grow 400ms var(--ease-soft) both;
+  --animate-pop: pop 150ms var(--ease-soft) both;
+
+  @keyframes grow {
+    from {
+      width: 0;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
 
   @keyframes enter {
     from {

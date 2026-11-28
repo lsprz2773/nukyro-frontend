@@ -25,7 +25,7 @@ export function StageProgress({ stage, total }: StageProgressProps) {
         className="relative h-1.5 w-[200px] overflow-hidden rounded-[3px] bg-[#e6e3fa]"
       >
         <div
-          className="absolute inset-y-0 left-0 rounded-[3px] bg-brand-blue"
+          className="absolute inset-y-0 left-0 rounded-[3px] bg-brand-blue motion-ok:animate-grow motion-ok:transition-[width] motion-ok:duration-400 motion-ok:ease-soft"
           style={{ width: `${stagePercent(stage, total)}%` }}
         />
       </div>
@@ -53,7 +53,7 @@ export function MobileStageProgress({ stage, total }: StageProgressProps) {
         className="relative h-[13px] min-w-px flex-1 overflow-hidden rounded-full bg-brand-pale"
       >
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-brand-gradient"
+          className="absolute inset-y-0 left-0 rounded-full bg-brand-gradient motion-ok:animate-grow motion-ok:transition-[width] motion-ok:duration-400 motion-ok:ease-soft"
           style={{ width: `${stagePercent(stage, total)}%` }}
         />
       </div>

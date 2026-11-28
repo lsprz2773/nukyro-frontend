@@ -29,7 +29,10 @@ export function Notice({ tone, icon, title, children, spin, role }: NoticeProps)
   return (
     <div
       role={role}
-      className={cn("flex w-full items-start gap-3 rounded-xl py-3.5 pr-[18px] pl-4", colors.box)}
+      className={cn(
+        "flex w-full items-start gap-3 rounded-xl py-3.5 pr-[18px] pl-4 motion-fade:animate-enter",
+        colors.box,
+      )}
     >
       <Icon
         name={icon}

@@ -110,7 +110,7 @@ function QuestionScreen({ pretest }: { pretest: Pretest }) {
                   selected ? "bg-brand-blue text-white" : "border-2 border-field bg-white",
                 )}
               >
-                {selected && <Icon name="check" size={14} />}
+                {selected && <Icon name="check" size={14} className="motion-ok:animate-pop" />}
               </span>
             </label>
           );
