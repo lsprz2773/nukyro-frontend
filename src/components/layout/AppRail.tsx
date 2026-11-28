@@ -4,6 +4,8 @@ import { Icon, type IconName } from "@/components/icons/Icon";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
 
+import { UserMenu } from "./UserMenu";
+
 export type RailItemId = "home" | "case" | "context" | "progress" | "help";
 
 interface RailItem {
@@ -90,13 +92,7 @@ export function AppRail({ items = DEFAULT_RAIL, active, onAction }: AppRailProps
         })}
       </ul>
       <div className="min-h-px w-2.5 flex-1" />
-      <button
-        type="button"
-        aria-label="Menú de usuario"
-        className="flex size-11 shrink-0 items-center justify-center rounded-[22px] bg-rail-active text-white outline-none focus-visible:ring-2 focus-visible:ring-rail-accent"
-      >
-        <Icon name="user" size={20} />
-      </button>
+      <UserMenu />
     </nav>
   );
 }

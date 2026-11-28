@@ -104,6 +104,8 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 42 | Acceso de consulta (Reference Item con chevron) | Móvil | Terminado | `src/features/summary/SummaryView.tsx` (`AccessLink`) | Enlace a desenlace y recorrido |
 | 43 | Saltar al contenido | Ambas | Terminado | `src/components/layout/SkipLink.tsx` | Primer control de cada vista, visible al recibir foco (WCAG 2.4.1); lleva a `#contenido` o `#contenido-movil` |
 | 44 | Título de paso con foco | Ambas | Terminado | `src/lib/useFocusStepTitle.ts` | Al cambiar de pregunta, situación o pantalla del pretest, el foco va al título visible (WCAG 2.4.3) |
+| 45 | Menú de usuario (riel) | Escritorio | Terminado | `src/components/layout/UserMenu.tsx` | Botón con `aria-expanded` que abre "Tu cuenta": iniciar sesión, crear cuenta y Animaciones. Esc o clic fuera lo cierran. TODO(backend): cuenta activa y cerrar sesión |
+| 46 | Ajuste de animaciones | Ambas | Terminado | `src/components/settings/MotionSetting.tsx` | Grupo de radios: Según el sistema, Reducidas, Sin animaciones |
 
 ## Componentes pendientes de validar
 
