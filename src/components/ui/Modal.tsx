@@ -27,6 +27,27 @@ const FOCUSABLE =
  * Modal window of the views ("Ventanas emergentes" in the inventory). Escape and the veil
  * close it, focus stays inside while it is open and goes back to the trigger when it closes.
  */
+/**
+ * Makes everything outside the window inert (WCAG 1.3.1 / 2.4.3): screen readers do not read the
+ * page behind it and nothing there can be focused or clicked. Walks from the window up to <body>
+ * and marks the siblings at every level; returns them so they can be released.
+ */
+function makeBackgroundInert(root: HTMLElement | null): HTMLElement[] {
+  const marked: HTMLElement[] = [];
+  let node: HTMLElement | null = root;
+  while (node && node !== document.body) {
+    const parent: HTMLElement | null = node.parentElement;
+    if (!parent) break;
+    for (const sibling of parent.children) {
+      if (sibling === node || !(sibling instanceof HTMLElement) || sibling.hasAttribute("inert")) continue;
+      sibling.setAttribute("inert", "");
+      marked.push(sibling);
+    }
+    node = parent;
+  }
+  return marked;
+}
+
 export function Modal({ open, onClose, labelledBy, variant, className, children }: ModalProps) {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -65,9 +86,12 @@ export function Modal({ open, onClose, labelledBy, variant, className, children 
     document.addEventListener("keydown", onKeyDown);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const background = makeBackgroundInert(node?.parentElement ?? null);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = overflow;
+      // The trigger can only take the focus back once the page is no longer inert.
+      background.forEach((element) => element.removeAttribute("inert"));
       trigger?.focus?.();
     };
   }, [open]);

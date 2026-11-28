@@ -41,4 +41,14 @@ describe("Modal", () => {
     await userEvent.click(screen.getByTestId("modal-veil"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("makes the page behind it inert while it is open", async () => {
+    render(<Harness />);
+    const trigger = screen.getByRole("button", { name: "Abrir" });
+    await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute("inert");
+    await userEvent.keyboard("{Escape}");
+    expect(trigger).not.toHaveAttribute("inert");
+    expect(trigger).toHaveFocus();
+  });
 });

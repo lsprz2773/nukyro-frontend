@@ -84,7 +84,7 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 22 | Tarjeta · actividad (Analizar, Decidir, Revisar) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Escritorio: tarjeta gris con ícono; móvil: fila con ícono en caja lila |
 | 23 | Acciones de sesión (bloque por estado) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Sin sesión, en curso, terminada, comprobando y error |
 | 24 | Aviso de error (rojo) | Escritorio | Terminado | `src/features/welcome/WelcomeView.tsx` | Fondo #FDECEE, texto #6B1420, ícono #B42335 |
-| 25 | Ventana emergente (velo + ventana) | Ambas | Terminado | `src/components/ui/Modal.tsx` | Escritorio: velo rgba(20,20,40,0.45), ventana 560 px; móvil: velo #202038 al 38 %, ventana con cerrar |
+| 25 | Ventana emergente (velo + ventana) | Ambas | Terminado | `src/components/ui/Modal.tsx` | Escritorio: velo rgba(20,20,40,0.45), ventana 560 px; móvil: velo #202038 al 38 %, ventana con cerrar. Mientras está abierta, la página de fondo queda `inert` |
 | 26 | Progreso de etapa (encabezado) | Ambas | Terminado | `src/components/ui/StageProgress.tsx` | Accesible como `progressbar` |
 | 27 | Tarjeta · paso numerado / dato | Escritorio | Terminado | `src/features/instructions/InstructionsView.tsx` | "El recorrido, en breve" e "Información sobre tus datos" |
 | 28 | Etiqueta · Contenido ilustrativo | Ambas | Terminado | `src/features/instructions/InstructionsView.tsx` | Escritorio: fondo #FFF4DC, texto #8A5A00; móvil: píldora lila |
