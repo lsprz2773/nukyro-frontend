@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { NukyoState } from "@/lib/nukyo";
 
@@ -53,9 +53,16 @@ export function usePretest(initial: PretestState = "question"): Pretest {
   const [screen, setScreen] = useState<PretestScreen>(start.screen);
   const [index, setIndex] = useState(start.index);
   const [answers, setAnswers] = useState<Answers>(start.answers);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Each "Enviar evaluación" / "Reintentar envío" starts one simulated send. The timer lives in an
+  // effect so it survives React re-running effects (a ref timer was cleared and the send hung).
+  const [sends, setSends] = useState(0);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (sends === 0) return;
+    // TODO(backend): send the answers; a failed request shows the "error" screen.
+    const timer = setTimeout(() => setScreen("sent"), SIMULATED_SEND_MS);
+    return () => clearTimeout(timer);
+  }, [sends]);
 
   const isLast = index === QUESTIONS.length - 1;
 
@@ -87,9 +94,7 @@ export function usePretest(initial: PretestState = "question"): Pretest {
     backToReview: () => setScreen("review"),
     submit() {
       setScreen("sending");
-      clearTimeout(timer.current);
-      // TODO(backend): send the answers; a failed request shows the "error" screen.
-      timer.current = setTimeout(() => setScreen("sent"), SIMULATED_SEND_MS);
+      setSends((count) => count + 1);
     },
   };
 }
