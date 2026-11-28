@@ -13,7 +13,7 @@ import {
   type TransferState,
 } from "./content";
 
-export type TransferDialog = "pending";
+export type TransferDialog = "pending" | "confirm";
 
 export interface Transfer {
   /** Situation on screen (0-based). */
@@ -28,11 +28,13 @@ export interface Transfer {
   open: (index: number) => void;
   next: () => void;
   previous: () => void;
-  /** "Finalizar evaluación": asks to review the pending situations, if any. */
+  /** "Finalizar evaluación": asks to review the pending situations or to confirm the send. */
   finish: () => void;
   closeDialog: () => void;
   /** "Revisar pendientes": goes to the first situation without an answer. */
   reviewPending: () => void;
+  /** "Confirmar envío". */
+  confirm: () => void;
 }
 
 function initialOf(state: TransferState): { answers: string[]; dialog: TransferDialog | null } {
@@ -44,6 +46,9 @@ function initialOf(state: TransferState): { answers: string[]; dialog: TransferD
         answers: SITUATIONS.map((_, i) => (i === 2 || i === last ? "" : SAMPLE_ANSWER)),
         dialog: "pending",
       };
+    // Figma 280:779: the five situations answered.
+    case "confirm":
+      return { answers: SITUATIONS.map(() => SAMPLE_ANSWER), dialog: "confirm" };
     default:
       return { answers: SITUATIONS.map(() => ""), dialog: null };
   }
@@ -75,18 +80,16 @@ export function useTransfer(initial: TransferState = "situation"): Transfer {
     open: setIndex,
     next: () => setIndex((i) => Math.min(SITUATIONS.length - 1, i + 1)),
     previous: () => setIndex((i) => Math.max(0, i - 1)),
-    finish() {
-      if (pending.length > 0) {
-        setDialog("pending");
-        return;
-      }
-      // TODO(backend): send the answers before showing the summary.
-      router.push(ROUTES.summary);
-    },
+    finish: () => setDialog(pending.length > 0 ? "pending" : "confirm"),
     closeDialog: () => setDialog(null),
     reviewPending() {
       if (pending.length > 0) setIndex(pending[0]);
       setDialog(null);
+    },
+    confirm() {
+      // TODO(backend): send the answers; they cannot be changed afterwards.
+      setDialog(null);
+      router.push(ROUTES.summary);
     },
   };
 }

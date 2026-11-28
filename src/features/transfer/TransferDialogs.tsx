@@ -17,11 +17,16 @@ const COPY = {
     text: "Revisa las situaciones señaladas antes de continuar con el cierre.",
     action: "Revisar pendientes",
   },
+  confirm: {
+    title: "¿Finalizar la evaluación?",
+    text: "Las cinco situaciones tienen respuesta. Puedes revisarlas antes de confirmar el envío.",
+    action: "Confirmar envío",
+  },
 } as const;
 
 /**
  * Final review of the transfer evaluation: "Tienes situaciones pendientes" (desktop 280:755,
- * mobile 180:4333).
+ * mobile 180:4333) and "¿Finalizar la evaluación?" (desktop 280:901, mobile 180:4377).
  */
 export function ReviewDialog({
   transfer,
@@ -38,7 +43,7 @@ export function ReviewDialog({
   const answered = SITUATIONS.length - transfer.pending.length;
   const count = `${answered} de ${SITUATIONS.length} situaciones respondidas`;
   const pendingLines = transfer.pending.map((i) => `Situación ${pad(i + 1)} · Pendiente`);
-  const onAction = transfer.reviewPending;
+  const onAction = kind === "pending" ? transfer.reviewPending : transfer.confirm;
 
   if (variant === "desktop") {
     return (
@@ -48,21 +53,34 @@ export function ReviewDialog({
             {copy.title}
           </h2>
           <p className="w-full text-base leading-6 text-body">{copy.text}</p>
-          <StatusBadge tone="warning" icon="clock">
-            {count}
-          </StatusBadge>
-          <Notice tone="warning" icon="alert" title="Pendientes">
-            <ul>
-              {pendingLines.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </Notice>
+          {kind === "pending" ? (
+            <>
+              <StatusBadge tone="warning" icon="clock">
+                {count}
+              </StatusBadge>
+              <Notice tone="warning" icon="alert" title="Pendientes">
+                <ul>
+                  {pendingLines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </Notice>
+            </>
+          ) : (
+            <>
+              <StatusBadge tone="success" icon="check">
+                {count}
+              </StatusBadge>
+              <Notice tone="success" icon="check">
+                Todas las situaciones tienen respuesta.
+              </Notice>
+            </>
+          )}
           <div className="flex w-full items-start justify-end gap-3 pt-2">
             <Button variant="outline" icon={null} onClick={transfer.closeDialog}>
               Seguir revisando
             </Button>
-            <Button onClick={onAction}>
+            <Button icon={kind === "pending" ? "arrow-right" : "send"} onClick={onAction}>
               {copy.action}
             </Button>
           </div>
@@ -100,9 +118,11 @@ export function ReviewDialog({
         <div className="flex w-full flex-col gap-3 rounded-xl bg-brand-pale p-4">
           <p className="font-display text-lg leading-[26px] font-bold text-brand-deep">{count}</p>
           <ul className="text-[15px] leading-[21px] text-brand-stone">
-            {pendingLines.map((line) => (
-              <li key={line}>○ {line}</li>
-            ))}
+            {kind === "pending" ? (
+              pendingLines.map((line) => <li key={line}>○ {line}</li>)
+            ) : (
+              <li>✓ Todas las situaciones tienen respuesta.</li>
+            )}
           </ul>
         </div>
         <div className="flex w-full flex-col gap-3">

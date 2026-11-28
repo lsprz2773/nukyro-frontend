@@ -41,5 +41,5 @@ export const SAMPLE_ANSWER =
   "Acordar con el proveedor qué datos necesita, para qué los usará y quién podrá consultarlos.";
 
 /** `?state=` values of the transfer preview (one per Figma frame). */
-export const TRANSFER_STATES = ["situation", "pending"] as const;
+export const TRANSFER_STATES = ["situation", "pending", "confirm"] as const;
 export type TransferState = (typeof TRANSFER_STATES)[number];

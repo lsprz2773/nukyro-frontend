@@ -61,4 +61,13 @@ describe("TransferView", () => {
     await userEvent.click(layout("desktop").getByRole("button", { name: "Finalizar evaluación" }));
     expect(screen.getByRole("dialog", { name: "Tienes situaciones pendientes" })).toBeInTheDocument();
   });
+
+  it("confirms the send when every situation has an answer (Confirmación de envío)", async () => {
+    render(<TransferView initialState="confirm" />);
+    const dialog = screen.getByRole("dialog", { name: "¿Finalizar la evaluación?" });
+    expect(within(dialog).getByText("5 de 5 situaciones respondidas")).toBeInTheDocument();
+    expect(within(dialog).getByText("Todas las situaciones tienen respuesta.")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Confirmar envío" }));
+    expect(routerMock.push).toHaveBeenCalledWith("/summary");
+  });
 });
