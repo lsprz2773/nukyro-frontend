@@ -3,15 +3,14 @@ import type { StatusBadgeTone } from "@/components/ui/StatusBadge";
 import { ROUTES, type Route } from "@/lib/routes";
 
 /**
- * Results summary ("Vista 12 — Resumen", Figma 280:922 / 176:551). The scores are the
- * illustrative values of Figma.
+ * Results summary ("Vista 12 — Resumen", Figma 280:922, 280:1082 / 176:551, 180:4485). The scores are the illustrative values of Figma.
  * TODO(backend): build the summary from the real results of the session.
  */
 
 export const TIP = "Usa estos resultados para reconocer qué puedes seguir aprendiendo.";
 
 /** `?state=` values of the summary preview (one per Figma frame). */
-export const SUMMARY_STATES = ["available"] as const;
+export const SUMMARY_STATES = ["available", "pending"] as const;
 export type SummaryState = (typeof SUMMARY_STATES)[number];
 
 interface Badge {
@@ -64,6 +63,36 @@ const AVAILABLE: SummaryContent = {
   action: { label: "Volver al inicio", href: ROUTES.welcome, icon: "home" },
 };
 
+const PENDING: SummaryContent = {
+  notice: {
+    tone: "warning",
+    icon: "clock",
+    text: "Tienes una evaluación pendiente. Consulta los resultados disponibles y continúa cuando quieras.",
+    mobile:
+      "○ Tienes una evaluación pendiente. Consulta los resultados disponibles y continúa cuando quieras.",
+  },
+  evaluations: {
+    badge: { tone: "warning", icon: "clock", text: "Hay una evaluación pendiente" },
+    mobile: "○ Hay una evaluación pendiente",
+  },
+  pretest: AVAILABLE.pretest,
+  posttest: AVAILABLE.posttest,
+  change: AVAILABLE.change,
+  transfer: {
+    text: "Tus respuestas a las cinco situaciones están registradas. El resultado aún no está disponible.",
+    badge: { tone: "info", icon: "send", text: "Enviada" },
+    mobile: "↥ Enviada",
+  },
+  causal: {
+    text: "Responde las preguntas sobre la relación entre tus decisiones y sus consecuencias.",
+    badge: { tone: "warning", icon: "clock", text: "Pendiente" },
+    mobile: "○ Pendiente",
+  },
+  // TODO(backend): open the evaluation that is still pending.
+  action: { label: "Continuar evaluación", href: ROUTES.journey, icon: "arrow-right" },
+};
+
 export const SUMMARY: Record<SummaryState, SummaryContent> = {
   available: AVAILABLE,
+  pending: PENDING,
 };

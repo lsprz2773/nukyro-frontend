@@ -30,4 +30,16 @@ describe("SummaryView", () => {
     expect(layout("desktop").queryByText("Encuesta de utilidad · Voluntaria")).not.toBeInTheDocument();
     expect(layout("mobile").queryByText("Encuesta de utilidad")).not.toBeInTheDocument();
   });
+
+  it("marks the pending evaluation and continues it (Evaluaciones pendientes)", () => {
+    render(<SummaryView initialState="pending" />);
+    const desktop = layout("desktop");
+    expect(desktop.getByText(/Tienes una evaluación pendiente/)).toBeInTheDocument();
+    expect(desktop.getByText("Hay una evaluación pendiente")).toBeInTheDocument();
+    expect(desktop.getByText("Enviada")).toBeInTheDocument();
+    expect(desktop.getByRole("link", { name: "Continuar evaluación" })).toHaveAttribute("href", "/case/journey");
+    const mobile = layout("mobile");
+    expect(mobile.getByText("↥ Enviada")).toBeInTheDocument();
+    expect(mobile.getByText("○ Pendiente")).toBeInTheDocument();
+  });
 });

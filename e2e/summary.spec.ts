@@ -14,4 +14,13 @@ test.describe("summary", () => {
     await expect(view.getByRole("button", { name: /Responder encuesta/ })).toBeHidden();
     await expect(view.getByRole("link", { name: "Volver al inicio" })).toBeFocused();
   });
+
+  test("previews the pending evaluations state", async ({ page, view }) => {
+    await page.goto("/summary?state=pending");
+    await expect(view.getByText(/Tienes una evaluación pendiente/)).toBeVisible();
+    await expect(view.getByRole("link", { name: "Continuar evaluación" })).toHaveAttribute(
+      "href",
+      "/case/journey",
+    );
+  });
 });
