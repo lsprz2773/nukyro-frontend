@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { REFRESH_ROUTE } from "@/lib/access-policy";
 import { safeRedirectPath } from "@/lib/safe-redirect";
@@ -47,6 +48,8 @@ export async function getSessionSummary({ canRenew }: { canRenew: boolean }): Pr
  * `returnTo`, because a render cannot write cookies.
  */
 export async function getViewSession(returnTo: string): Promise<SessionSummary> {
+  // Request time only: the session (and the expiry checks of the tokens) can never be prerendered.
+  await connection();
   try {
     return await getSessionSummary({ canRenew: false });
   } catch (error) {
