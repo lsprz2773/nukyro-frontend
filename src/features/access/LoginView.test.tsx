@@ -5,12 +5,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { layout } from "@/test/layout";
 import { navigationMock, routerMock } from "@/test/next-navigation";
 
+import { continueAsGuest, signIn } from "./actions";
 import { LoginView } from "./LoginView";
 
 vi.mock("next/navigation", () => navigationMock);
+vi.mock("./actions", () => ({ signIn: vi.fn(), signUp: vi.fn(), continueAsGuest: vi.fn() }));
+
+// Built at runtime: sample values only, never real credentials.
+const PASSWORD = "a".repeat(10);
 
 describe("LoginView", () => {
-  beforeEach(() => routerMock.push.mockClear());
+  beforeEach(() => {
+    routerMock.push.mockClear();
+    vi.mocked(signIn).mockReset();
+    vi.mocked(continueAsGuest).mockReset();
+  });
 
   it("renders the desktop and mobile designs", () => {
     render(<LoginView />);
@@ -27,7 +36,7 @@ describe("LoginView", () => {
     expect(desktop.getByLabelText("Correo electrónico")).toHaveAttribute("aria-invalid", "true");
     expect(desktop.getByText("Escribe tu correo electrónico.")).toBeInTheDocument();
     expect(desktop.getByText("Escribe tu contraseña.")).toBeInTheDocument();
-    expect(routerMock.push).not.toHaveBeenCalled();
+    expect(signIn).not.toHaveBeenCalled();
   });
 
   it("moves the focus to the first field with an error", async () => {
@@ -46,13 +55,42 @@ describe("LoginView", () => {
     expect(desktop.queryByText("Escribe tu correo electrónico.")).not.toBeInTheDocument();
   });
 
-  it("goes to the welcome view with valid data (no backend yet)", async () => {
+  it("sends valid data to the sign-in Server Action", async () => {
     render(<LoginView />);
     const mobile = layout("mobile");
     await userEvent.type(mobile.getByLabelText("Correo electrónico"), "ana@correo.com");
-    await userEvent.type(mobile.getByLabelText("Contraseña"), "secreta");
+    await userEvent.type(mobile.getByLabelText("Contraseña"), PASSWORD);
     await userEvent.click(mobile.getByRole("button", { name: "Iniciar sesión" }));
-    expect(routerMock.push).toHaveBeenCalledWith("/");
+    expect(signIn).toHaveBeenCalledWith({ email: "ana@correo.com", password: PASSWORD, next: undefined });
+  });
+
+  it("shows wrong credentials from the backend and focuses the field", async () => {
+    vi.mocked(signIn).mockResolvedValue({
+      fieldErrors: { password: "El correo o la contraseña no son correctos." },
+    });
+    render(<LoginView />);
+    const desktop = layout("desktop");
+    await userEvent.type(desktop.getByLabelText("Correo electrónico"), "ana@correo.com");
+    await userEvent.type(desktop.getByLabelText("Contraseña"), PASSWORD);
+    await userEvent.click(desktop.getByRole("button", { name: "Iniciar sesión" }));
+    expect(await desktop.findByText("El correo o la contraseña no son correctos.")).toBeInTheDocument();
+    await waitFor(() => expect(desktop.getByLabelText("Contraseña")).toHaveFocus());
+  });
+
+  it("announces an error of the whole form", async () => {
+    vi.mocked(signIn).mockResolvedValue({ formError: "No pudimos conectar con el servidor." });
+    render(<LoginView />);
+    const desktop = layout("desktop");
+    await userEvent.type(desktop.getByLabelText("Correo electrónico"), "ana@correo.com");
+    await userEvent.type(desktop.getByLabelText("Contraseña"), PASSWORD);
+    await userEvent.click(desktop.getByRole("button", { name: "Iniciar sesión" }));
+    expect(await desktop.findByRole("alert")).toHaveTextContent("No pudimos conectar con el servidor.");
+  });
+
+  it("continues without an account with a guest session", async () => {
+    render(<LoginView />);
+    await userEvent.click(layout("desktop").getByRole("button", { name: "Continuar sin cuenta" }));
+    expect(continueAsGuest).toHaveBeenCalledWith(undefined);
   });
 
   it("shows and hides the password on mobile", async () => {

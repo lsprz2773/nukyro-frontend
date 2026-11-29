@@ -2,20 +2,23 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { FormEvent, ReactNode } from "react";
+import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 
 import { Icon } from "@/components/icons/Icon";
 import { DesktopFrame } from "@/components/layout/DesktopFrame";
 import { MobileFrame } from "@/components/layout/MobileFrame";
 import { MobileCard, MobileHeading, ViewCard } from "@/components/layout/ViewCard";
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/Highlight";
 import { StageBanner } from "@/components/ui/StageBanner";
 import { TEXT_LINK, TextLink } from "@/components/ui/TextLink";
 import { PrivacyNoticeButton } from "@/features/instructions/PrivacyNoticeButton";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ROUTES } from "@/lib/routes";
+
+import { continueAsGuest } from "./actions";
+import { nextDestination } from "./nextDestination";
 
 const MOBILE_LINK =
   "outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue";
@@ -42,10 +45,65 @@ export interface AccessLayoutProps {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   /** Fields of the form (they differ per layout and per view). */
   fields: ReactNode;
+  /** The Server Action is running: the submit button is disabled. */
+  pending?: boolean;
+  /** Backend error that belongs to no field, announced above the submit button. */
+  formError?: string;
+}
+
+/** Error of the whole form (`role="alert"`, so screen readers announce it). */
+function FormError({ message, className }: { message?: string; className?: string }) {
+  if (!message) return null;
+  return (
+    <p
+      role="alert"
+      className={`flex w-full items-center gap-1.5 text-sm text-brand-deep motion-fade:animate-enter ${className ?? ""}`}
+    >
+      <span aria-hidden="true" className="font-bold text-brand-orange">
+        !
+      </span>
+      {message}
+    </p>
+  );
+}
+
+/**
+ * "Continuar sin cuenta": starts a guest session (Server Action) and goes back to the page the
+ * user came from.
+ */
+function ContinueWithoutAccount({
+  variant,
+  className,
+}: {
+  variant: "outline" | "soft";
+  className?: string;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string>();
+  return (
+    <>
+      <Button
+        type="button"
+        variant={variant}
+        className={className}
+        disabled={pending}
+        onClick={() =>
+          startTransition(async () => {
+            setError(undefined);
+            const result = await continueAsGuest(nextDestination());
+            if (result?.formError) setError(result.formError);
+          })
+        }
+      >
+        Continuar sin cuenta
+      </Button>
+      <FormError message={error} className="justify-center" />
+    </>
+  );
 }
 
 /** Desktop access card (login and register share it). Figma 276:395, 276:501, 276:611. */
-export function AccessDesktop({ copy, onSubmit, fields }: AccessLayoutProps) {
+export function AccessDesktop({ copy, onSubmit, fields, pending, formError }: AccessLayoutProps) {
   return (
     <DesktopFrame
       rail={{ active: "home" }}
@@ -70,7 +128,8 @@ export function AccessDesktop({ copy, onSubmit, fields }: AccessLayoutProps) {
         </div>
         <form noValidate onSubmit={onSubmit} className="flex w-full flex-col gap-4">
           {fields}
-          <Button type="submit" className="w-full">
+          <FormError message={formError} />
+          <Button type="submit" className="w-full" disabled={pending}>
             {copy.submitLabel}
           </Button>
         </form>
@@ -83,9 +142,7 @@ export function AccessDesktop({ copy, onSubmit, fields }: AccessLayoutProps) {
           <p className="w-full text-center text-[15px] text-body">
             También puedes participar sin crear una cuenta.
           </p>
-          <ButtonLink href={ROUTES.welcome} variant="outline" className="w-full">
-            Continuar sin cuenta
-          </ButtonLink>
+          <ContinueWithoutAccount variant="outline" className="w-full" />
         </div>
         <div className="flex w-full items-center justify-between">
           <TextLink href={ROUTES.welcome} icon="arrow-left">
@@ -98,7 +155,7 @@ export function AccessDesktop({ copy, onSubmit, fields }: AccessLayoutProps) {
 }
 
 /** Mobile access screen (login and register share it). Figma 176:395, 180:522, 180:607. */
-export function AccessMobile({ copy, onSubmit, fields }: AccessLayoutProps) {
+export function AccessMobile({ copy, onSubmit, fields, pending, formError }: AccessLayoutProps) {
   return (
     <MobileFrame navigation="Acceso a tu cuenta">
       <MobileHeading
@@ -114,7 +171,8 @@ export function AccessMobile({ copy, onSubmit, fields }: AccessLayoutProps) {
         <p className="w-full text-base leading-[23px] text-brand-stone">{copy.mobileIntro}</p>
         <form noValidate onSubmit={onSubmit} className="flex w-full flex-col gap-3">
           {fields}
-          <Button type="submit" variant="gradient">
+          <FormError message={formError} />
+          <Button type="submit" variant="gradient" disabled={pending}>
             {copy.submitLabel}
           </Button>
         </form>
@@ -125,9 +183,7 @@ export function AccessMobile({ copy, onSubmit, fields }: AccessLayoutProps) {
           </Link>
         </p>
         <hr className="h-px w-full border-0 bg-brand-pale" />
-        <ButtonLink href={ROUTES.welcome} variant="soft">
-          Continuar sin cuenta
-        </ButtonLink>
+        <ContinueWithoutAccount variant="soft" />
       </MobileCard>
       <nav
         aria-label="Navegación de acceso"

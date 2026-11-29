@@ -1,6 +1,7 @@
 /**
- * Client-side checks of the access forms. They only make the forms feel real: nothing is sent.
- * TODO(backend): the server must validate again and answer wrong credentials or taken emails.
+ * Checks of the access forms. The forms run them before calling the Server Action and the action
+ * (./actions.ts) runs them again on the server; the backend answers wrong credentials and taken
+ * emails.
  */
 
 export interface LoginValues {
