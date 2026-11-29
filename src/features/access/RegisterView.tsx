@@ -32,6 +32,8 @@ export function RegisterDesktop({ form }: { form: RegisterForm }) {
     <AccessDesktop
       copy={COPY}
       onSubmit={form.submit}
+      pending={form.pending}
+      formError={form.formError}
       fields={
         <>
           <TextField
@@ -84,6 +86,8 @@ export function RegisterMobile({ form }: { form: RegisterForm }) {
     <AccessMobile
       copy={COPY}
       onSubmit={form.submit}
+      pending={form.pending}
+      formError={form.formError}
       fields={
         <>
           <TextField

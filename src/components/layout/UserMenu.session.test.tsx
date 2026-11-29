@@ -1,0 +1,48 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { SessionSummary } from "@/lib/session-summary";
+
+import { MobileMenu } from "./MobileMenu";
+import { UserMenu } from "./UserMenu";
+
+vi.mock("@/features/access/actions", () => ({ signOut: vi.fn() }));
+
+function answerSession(summary: SessionSummary) {
+  const fetchMock = vi.fn().mockResolvedValue(Response.json(summary));
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+describe("account in the menus", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("asks /api/session when the rail menu opens and offers to sign out", async () => {
+    const fetchMock = answerSession({ status: "user", email: "ana@correo.com", journey: "not-started" });
+    render(<UserMenu />);
+    expect(fetchMock).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Menú de usuario" }));
+    expect(fetchMock).toHaveBeenCalledWith("/api/session", expect.objectContaining({ cache: "no-store" }));
+    expect(await screen.findByText("Sesión iniciada como ana@correo.com.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Iniciar sesión" })).not.toBeInTheDocument();
+  });
+
+  it("offers to sign in to a guest", async () => {
+    answerSession({ status: "guest", journey: "not-started" });
+    render(<UserMenu />);
+    await userEvent.click(screen.getByRole("button", { name: "Menú de usuario" }));
+    expect(await screen.findByText("Participas sin cuenta desde este navegador.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/login");
+    expect(screen.queryByRole("button", { name: "Cerrar sesión" })).not.toBeInTheDocument();
+  });
+
+  it("shows the account in the mobile menu", async () => {
+    answerSession({ status: "user", email: "ana@correo.com", journey: "not-started" });
+    render(<MobileMenu />);
+    await userEvent.click(screen.getByRole("button", { name: "Abrir menú" }));
+    expect(await screen.findByText("Sesión iniciada como ana@correo.com.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeInTheDocument();
+  });
+});

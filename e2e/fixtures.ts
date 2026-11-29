@@ -1,5 +1,7 @@
 import { test as base, type Locator } from "@playwright/test";
 
+import { addGuestSession } from "./support/session";
+
 export { expect } from "@playwright/test";
 
 interface Fixtures {
@@ -10,12 +12,22 @@ interface Fixtures {
   view: Locator;
 }
 
+interface Options {
+  /**
+   * Session the browser starts with. The journey pages need one (src/proxy.ts), so by default the
+   * tests start as a guest; the access and session tests use `test.use({ session: "none" })`.
+   */
+  session: "guest" | "none";
+}
+
 /**
  * `page.goto` waits until the page is hydrated (`html[data-hydrated=true]`), so no click lands
  * before React wires the controls.
  */
-export const test = base.extend<Fixtures>({
-  page: async ({ page }, runTest) => {
+export const test = base.extend<Fixtures & Options>({
+  session: ["guest", { option: true }],
+  page: async ({ page, session }, runTest) => {
+    if (session === "guest") await addGuestSession(page.context());
     const goto = page.goto.bind(page);
     page.goto = async (url, options) => {
       const response = await goto(url, options);

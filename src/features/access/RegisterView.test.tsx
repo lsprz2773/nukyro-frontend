@@ -1,16 +1,24 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { layout } from "@/test/layout";
 import { navigationMock, routerMock } from "@/test/next-navigation";
 
+import { signUp } from "./actions";
 import { RegisterView } from "./RegisterView";
 
 vi.mock("next/navigation", () => navigationMock);
+vi.mock("./actions", () => ({ signIn: vi.fn(), signUp: vi.fn(), continueAsGuest: vi.fn() }));
+
+// Built at runtime: sample values only, never real credentials.
+const PASSWORD = "a".repeat(10);
 
 describe("RegisterView", () => {
-  beforeEach(() => routerMock.push.mockClear());
+  beforeEach(() => {
+    routerMock.push.mockClear();
+    vi.mocked(signUp).mockReset();
+  });
 
   it("renders the register card with the notice unchecked", () => {
     render(<RegisterView />);
@@ -28,16 +36,34 @@ describe("RegisterView", () => {
     await userEvent.type(desktop.getByLabelText("Contraseña"), "corta");
     await userEvent.click(desktop.getByRole("button", { name: "Crear cuenta" }));
     expect(desktop.getByText("Usa al menos 8 caracteres.")).toBeInTheDocument();
-    expect(routerMock.push).not.toHaveBeenCalled();
+    expect(signUp).not.toHaveBeenCalled();
   });
 
   it("creates the account without reading the notice (it is optional)", async () => {
     render(<RegisterView />);
     const mobile = layout("mobile");
     await userEvent.type(mobile.getByLabelText("Correo electrónico"), "ana@correo.com");
-    await userEvent.type(mobile.getByLabelText("Contraseña"), "suficiente");
+    await userEvent.type(mobile.getByLabelText("Contraseña"), PASSWORD);
     await userEvent.click(mobile.getByRole("button", { name: "Crear cuenta" }));
-    expect(routerMock.push).toHaveBeenCalledWith("/");
+    expect(signUp).toHaveBeenCalledWith({
+      email: "ana@correo.com",
+      password: PASSWORD,
+      noticeRead: false,
+      next: undefined,
+    });
+  });
+
+  it("shows that the email is already registered", async () => {
+    vi.mocked(signUp).mockResolvedValue({
+      fieldErrors: { email: "Ya existe una cuenta con este correo. Inicia sesión." },
+    });
+    render(<RegisterView />);
+    const desktop = layout("desktop");
+    await userEvent.type(desktop.getByLabelText("Correo electrónico"), "ana@correo.com");
+    await userEvent.type(desktop.getByLabelText("Contraseña"), PASSWORD);
+    await userEvent.click(desktop.getByRole("button", { name: "Crear cuenta" }));
+    expect(await desktop.findByText("Ya existe una cuenta con este correo. Inicia sesión.")).toBeInTheDocument();
+    await waitFor(() => expect(desktop.getByLabelText("Correo electrónico")).toHaveFocus());
   });
 
   it("links to the login and opens the privacy notice in place", async () => {

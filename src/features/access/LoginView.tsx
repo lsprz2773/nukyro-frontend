@@ -26,6 +26,8 @@ export function LoginDesktop({ form }: { form: LoginForm }) {
     <AccessDesktop
       copy={COPY}
       onSubmit={form.submit}
+      pending={form.pending}
+      formError={form.formError}
       fields={
         <>
           <TextField
@@ -68,6 +70,8 @@ export function LoginMobile({ form }: { form: LoginForm }) {
     <AccessMobile
       copy={COPY}
       onSubmit={form.submit}
+      pending={form.pending}
+      formError={form.formError}
       fields={
         <>
           <TextField

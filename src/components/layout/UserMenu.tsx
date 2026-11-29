@@ -4,14 +4,17 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Icon } from "@/components/icons/Icon";
 import { MotionSetting } from "@/components/settings/MotionSetting";
-import { TextLink } from "@/components/ui/TextLink";
+import { TEXT_LINK, TextLink } from "@/components/ui/TextLink";
 import { ROUTES } from "@/lib/routes";
+
+import { SignOutButton } from "./SignOutButton";
+import { accountDescription, useSessionSummary } from "./useSessionSummary";
 
 /**
  * "Usuario · menú" of the rail: a disclosure button that opens a panel next to the rail with the
  * account links and the animation preference. Esc or a click outside closes it and the focus
- * goes back to the button.
- * TODO(backend): show the signed-in account and "Cerrar sesión".
+ * goes back to the button. The account comes from `/api/session` each time the panel opens; a
+ * signed-in account gets "Cerrar sesión".
  */
 export function UserMenu() {
   const [open, setOpen] = useState(false);
@@ -19,6 +22,8 @@ export function UserMenu() {
   const titleId = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const session = useSessionSummary(open);
+  const signedIn = session?.status === "user";
 
   useEffect(() => {
     if (!open) return;
@@ -64,14 +69,20 @@ export function UserMenu() {
         <h2 id={titleId} className="font-display text-lg font-bold text-brand-deep">
           Tu cuenta
         </h2>
-        <p className="mt-1 text-[13px] text-brand-stone">Estás usando Nukyro sin iniciar sesión.</p>
+        <p aria-live="polite" className="mt-1 text-[13px] break-words text-brand-stone">
+          {accountDescription(session)}
+        </p>
         <div className="-mx-2 mt-2 flex flex-wrap">
-          <TextLink href={ROUTES.login} icon="user">
-            Iniciar sesión
-          </TextLink>
-          <TextLink href={ROUTES.register}>
-            Crear cuenta
-          </TextLink>
+          {signedIn ? (
+            <SignOutButton className={TEXT_LINK}>Cerrar sesión</SignOutButton>
+          ) : (
+            <>
+              <TextLink href={ROUTES.login} icon="user">
+                Iniciar sesión
+              </TextLink>
+              <TextLink href={ROUTES.register}>Crear cuenta</TextLink>
+            </>
+          )}
         </div>
         <hr className="my-3 border-line" />
         <MotionSetting />
