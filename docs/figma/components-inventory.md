@@ -79,7 +79,7 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 17 | Imagen de la etapa · marcador | Escritorio | Terminado | `src/components/ui/StageBanner.tsx` | Fondo lila con ícono cuando la etapa no tiene imagen. El círculo de Nukyo mide 128 px (Figma 100) a pedido de Luis, centrado en el borde inferior de la imagen |
 | 18 | Botón secundario · borde azul | Escritorio | Terminado | `src/components/ui/Button.tsx` (`variant="outline"`) |  |
 | 19 | Botón secundario · lila | Móvil | Terminado | `src/components/ui/Button.tsx` (`variant="soft"`) |  |
-| 20 | Casilla · aviso de privacidad | Ambas | Terminado | `src/components/ui/Checkbox.tsx` | Sin marcar y marcada |
+| 20 | Casilla · aviso de privacidad | Ambas | Terminado | `src/components/ui/Checkbox.tsx` | Sin marcar y marcada. Ya no está en el registro: el backend pide tres aceptaciones (18 años, Aviso y Términos) y se mueven a Instrucciones (fase 2) |
 | 21 | Tarjeta de acceso (login y registro) | Ambas | Terminado | `src/features/access/AccessLayout.tsx` | Estructura compartida por las vistas de acceso |
 | 22 | Tarjeta · actividad (Analizar, Decidir, Revisar) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Escritorio: tarjeta gris con ícono; móvil: fila con ícono en caja lila |
 | 23 | Acciones de sesión (bloque por estado) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Sin sesión, en curso, terminada, comprobando y error |
