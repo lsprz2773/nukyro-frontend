@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 
 import { issueMockTokens } from "../../src/lib/server/mock-tokens";
 
@@ -41,12 +41,20 @@ export function uniqueEmail(): string {
 
 /**
  * Opens the account menu of the visible layout (rail on desktop, "Menú" on mobile). It uses the
- * keyboard because the dev-server indicator of Next sits over the bottom of the rail.
+ * keyboard because the dev-server indicator of Next sits over the bottom of the rail, and retries
+ * because pages with a preview state stream in after hydration and can replace the button.
  */
 export async function openAccountMenu(page: Page): Promise<void> {
   const desktop = page.getByRole("button", { name: "Menú de usuario" }).filter({ visible: true });
-  const button = (await desktop.count())
+  const isDesktop = (await desktop.count()) > 0;
+  const button = isDesktop
     ? desktop
     : page.getByRole("button", { name: "Abrir menú" }).filter({ visible: true });
-  await button.press("Enter");
+  const panel = isDesktop
+    ? page.getByRole("region", { name: "Tu cuenta" })
+    : page.getByRole("dialog", { name: "Menú" });
+  await expect(async () => {
+    if (!(await panel.isVisible())) await button.press("Enter");
+    await expect(panel).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
 }
