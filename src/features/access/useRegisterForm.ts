@@ -12,7 +12,7 @@ import {
   type RegisterValues,
 } from "./validation";
 
-const FIELD_ORDER = ["email", "password"] as const;
+const FIELD_ORDER = ["nickname", "email", "password"] as const;
 
 export interface RegisterForm {
   values: RegisterValues;
@@ -22,19 +22,14 @@ export interface RegisterForm {
   /** The Server Action is running. */
   pending: boolean;
   showPassword: boolean;
-  setValue: (field: "email" | "password", value: string) => void;
-  setNoticeRead: (read: boolean) => void;
+  setValue: (field: keyof RegisterValues, value: string) => void;
   toggleShowPassword: () => void;
   submit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
 /** State shared by the desktop and mobile register layouts. */
 export function useRegisterForm(): RegisterForm {
-  const [values, setValues] = useState<RegisterValues>({
-    email: "",
-    password: "",
-    noticeRead: false,
-  });
+  const [values, setValues] = useState<RegisterValues>({ nickname: "", email: "", password: "" });
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [formError, setFormError] = useState<string>();
   const [showPassword, setShowPassword] = useState(false);
@@ -51,7 +46,6 @@ export function useRegisterForm(): RegisterForm {
       setErrors((current) => ({ ...current, [field]: undefined }));
       setFormError(undefined);
     },
-    setNoticeRead: (noticeRead) => setValues((current) => ({ ...current, noticeRead })),
     toggleShowPassword: () => setShowPassword((visible) => !visible),
     submit(event) {
       event.preventDefault();

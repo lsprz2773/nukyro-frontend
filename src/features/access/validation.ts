@@ -1,7 +1,7 @@
 /**
  * Checks of the access forms. The forms run them before calling the Server Action and the action
- * (./actions.ts) runs them again on the server; the backend answers wrong credentials and taken
- * emails.
+ * (./actions.ts) runs them again on the server; the identity provider answers wrong credentials and
+ * taken emails.
  */
 
 export interface LoginValues {
@@ -33,18 +33,29 @@ export function hasErrors(errors: object): boolean {
 }
 
 export interface RegisterValues {
+  /** Name shown in the app ("Apodo"). The identity provider keeps it in the token. */
+  nickname: string;
   email: string;
   password: string;
-  /** "He leído el Aviso de privacidad (opcional)". Never required. */
-  noticeRead: boolean;
 }
 
-export type RegisterErrors = Partial<Record<"email" | "password", string>>;
+export type RegisterErrors = Partial<Record<keyof RegisterValues, string>>;
 
 export const MIN_PASSWORD_LENGTH = 8;
+/** The backend accepts nicknames of 1 to 40 characters. */
+export const MAX_NICKNAME_LENGTH = 40;
 
-export function validateRegister({ email, password }: RegisterValues): RegisterErrors {
+export function validateNickname(nickname: string): string | undefined {
+  const value = nickname.trim();
+  if (!value) return "Escribe cómo quieres que te llamemos.";
+  if (value.length > MAX_NICKNAME_LENGTH) return `Usa como máximo ${MAX_NICKNAME_LENGTH} caracteres.`;
+  return undefined;
+}
+
+export function validateRegister({ nickname, email, password }: RegisterValues): RegisterErrors {
   const errors: RegisterErrors = {};
+  const nicknameError = validateNickname(nickname);
+  if (nicknameError) errors.nickname = nicknameError;
   const emailError = validateEmail(email);
   if (emailError) errors.email = emailError;
   if (!password) errors.password = "Crea una contraseña.";

@@ -1,9 +1,7 @@
 "use client";
 
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
-import { Checkbox } from "@/components/ui/Checkbox";
 import { PasswordToggle, TextField } from "@/components/ui/TextField";
-import { PrivacyNoticeButton } from "@/features/instructions/PrivacyNoticeButton";
 import { ROUTES } from "@/lib/routes";
 
 import { AccessDesktop, AccessMobile, type AccessCopy } from "./AccessLayout";
@@ -11,9 +9,9 @@ import { useRegisterForm, type RegisterForm } from "./useRegisterForm";
 
 const COPY: AccessCopy = {
   eyebrow: "REGISTRO EN NUKYRO",
-  tip: "Revisa tus datos y consulta el aviso de privacidad.",
+  tip: "Elige cómo quieres que te llamemos y revisa tus datos.",
   title: { lead: "Crea tu", highlight: "cuenta" },
-  subtitle: "Regístrate con tu correo y una contraseña.",
+  subtitle: "Regístrate con un apodo, tu correo y una contraseña.",
   submitLabel: "Crear cuenta",
   switchPrompt: "¿Ya tienes cuenta?",
   switchLink: { label: "Inicia sesión", href: ROUTES.login },
@@ -24,9 +22,11 @@ const COPY: AccessCopy = {
   },
 };
 
-const NOTICE_LINK = "outline-none focus-visible:ring-2 focus-visible:ring-brand-blue";
-
-/** Figma 276:501 (aviso sin marcar) and 276:611 (aviso marcado), desktop. */
+/**
+ * Figma 276:501 and 276:611, desktop. The "He leído el Aviso" box of the design moved to the
+ * instructions, where the three documents the backend asks for are accepted (with or without an
+ * account); the nickname is new because the backend shows it in the app.
+ */
 export function RegisterDesktop({ form }: { form: RegisterForm }) {
   return (
     <AccessDesktop
@@ -36,6 +36,18 @@ export function RegisterDesktop({ form }: { form: RegisterForm }) {
       formError={form.formError}
       fields={
         <>
+          <TextField
+            variant="desktop"
+            label="Apodo"
+            icon="user"
+            name="nickname"
+            autoComplete="nickname"
+            maxLength={40}
+            placeholder="¿Cómo quieres que te llamemos?"
+            value={form.values.nickname}
+            onChange={(event) => form.setValue("nickname", event.target.value)}
+            error={form.errors.nickname}
+          />
           <TextField
             variant="desktop"
             label="Correo electrónico"
@@ -60,27 +72,13 @@ export function RegisterDesktop({ form }: { form: RegisterForm }) {
             onChange={(event) => form.setValue("password", event.target.value)}
             error={form.errors.password}
           />
-          <Checkbox
-            variant="desktop"
-            name="noticeRead"
-            checked={form.values.noticeRead}
-            onChange={(event) => form.setNoticeRead(event.target.checked)}
-          >
-            <span className="flex flex-wrap gap-1 text-[15px]">
-              <span className="text-brand-deep">He leído el</span>
-              <PrivacyNoticeButton className={`font-semibold text-brand-blue hover:underline ${NOTICE_LINK} text-left`}>
-                Aviso de privacidad
-              </PrivacyNoticeButton>
-              <span className="text-brand-stone">(opcional)</span>
-            </span>
-          </Checkbox>
         </>
       }
     />
   );
 }
 
-/** Figma 180:522 (aviso sin marcar) and 180:607 (aviso marcado), mobile. */
+/** Figma 180:522 and 180:607, mobile (same changes as the desktop layout). */
 export function RegisterMobile({ form }: { form: RegisterForm }) {
   return (
     <AccessMobile
@@ -90,6 +88,18 @@ export function RegisterMobile({ form }: { form: RegisterForm }) {
       formError={form.formError}
       fields={
         <>
+          <TextField
+            variant="mobile"
+            label="Apodo"
+            icon="user"
+            name="nickname"
+            autoComplete="nickname"
+            maxLength={40}
+            placeholder="¿Cómo quieres que te llamemos?"
+            value={form.values.nickname}
+            onChange={(event) => form.setValue("nickname", event.target.value)}
+            error={form.errors.nickname}
+          />
           <TextField
             variant="mobile"
             label="Correo electrónico"
@@ -117,22 +127,6 @@ export function RegisterMobile({ form }: { form: RegisterForm }) {
               <PasswordToggle visible={form.showPassword} onToggle={form.toggleShowPassword} />
             }
           />
-          <Checkbox
-            variant="mobile"
-            name="noticeRead"
-            checked={form.values.noticeRead}
-            onChange={(event) => form.setNoticeRead(event.target.checked)}
-          >
-            <span className="flex items-center gap-2">
-              <span className="min-w-px flex-1 text-sm leading-5 text-brand-deep">He leído el</span>
-              <PrivacyNoticeButton className={`min-w-px flex-1 text-sm leading-5 text-brand-blue underline ${NOTICE_LINK} text-left`}>
-                Aviso de privacidad
-              </PrivacyNoticeButton>
-              <span className="min-w-px flex-1 text-xs leading-[17px] text-brand-stone">
-                (opcional)
-              </span>
-            </span>
-          </Checkbox>
         </>
       }
     />
