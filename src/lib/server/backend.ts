@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { ErrorResponse } from "./contracts";
+import { mockBackend } from "./mock-backend";
 import { readSessionTokens } from "./session";
 
 /**
@@ -56,6 +57,8 @@ export function backendConfig() {
   return {
     url: (process.env.BACKEND_URL ?? "").replace(/\/+$/, ""),
     timeoutMs: Number(process.env.BACKEND_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS,
+    /** `MOCK_BACKEND=true`: answer with ./mock-backend.ts instead of calling `BACKEND_URL`. */
+    mock: process.env.MOCK_BACKEND === "true",
   };
 }
 
@@ -78,6 +81,7 @@ async function send(path: string, options: BackendRequestOptions): Promise<Respo
     signal: AbortSignal.timeout(config.timeoutMs),
   };
 
+  if (config.mock) return mockBackend(path, init);
   if (!config.url) {
     throw new BackendError("config", 0, "backend_url_missing", "BACKEND_URL is not set.");
   }
