@@ -156,7 +156,13 @@ function sessionActions(session: WelcomeSession, mobile: boolean): ReactNode {
 }
 
 /** Figma 276:724, 276:820, 276:918, 276:1016, 276:1118 and 276:1220 (desktop). */
-export function WelcomeDesktop({ session }: { session: WelcomeSession }) {
+export function WelcomeDesktop({
+  session,
+  account,
+}: {
+  session: WelcomeSession;
+  account?: WelcomeAccount;
+}) {
   const copy = SESSION_COPY[session.block];
   return (
     <DesktopFrame
@@ -164,9 +170,17 @@ export function WelcomeDesktop({ session }: { session: WelcomeSession }) {
       eyebrow="BIENVENIDO A NUKYRO"
       title="Simulación educativa"
       aside={
-        <TextLink href={ROUTES.login} icon="user">
-          Iniciar sesión
-        </TextLink>
+        account ? (
+          <p className="flex items-center gap-2 p-2 text-[15px] font-semibold text-brand-deep">
+            <Icon name="user" size={18} className="shrink-0 text-brand-blue" />
+            <span className="sr-only">Sesión iniciada como </span>
+            {account.email}
+          </p>
+        ) : (
+          <TextLink href={ROUTES.login} icon="user">
+            Iniciar sesión
+          </TextLink>
+        )
       }
     >
       <ViewCard width={920}>
@@ -312,13 +326,25 @@ export function WelcomeMobile({ session }: { session: WelcomeSession }) {
   );
 }
 
-export function WelcomeView({ initialState = "none" }: { initialState?: WelcomeState }) {
-  const session = useWelcomeSession(initialState);
+/** Signed-in account shown in the header (desktop). Guests and visitors see "Iniciar sesión". */
+export interface WelcomeAccount {
+  email: string;
+}
+
+export interface WelcomeViewProps {
+  initialState?: WelcomeState;
+  account?: WelcomeAccount;
+  /** The state comes from the real session (not from the preview). */
+  live?: boolean;
+}
+
+export function WelcomeView({ initialState = "none", account, live = false }: WelcomeViewProps) {
+  const session = useWelcomeSession(initialState, live);
   const isDesktop = useIsDesktop();
   return (
     <>
       <ResponsiveView
-        desktop={<WelcomeDesktop session={session} />}
+        desktop={<WelcomeDesktop session={session} account={account} />}
         mobile={<WelcomeMobile session={session} />}
       />
       <NewSessionDialog

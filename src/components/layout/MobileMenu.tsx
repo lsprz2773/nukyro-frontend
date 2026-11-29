@@ -8,6 +8,9 @@ import { MotionSetting } from "@/components/settings/MotionSetting";
 import { Modal } from "@/components/ui/Modal";
 import { ROUTES, type Route } from "@/lib/routes";
 
+import { SignOutButton } from "./SignOutButton";
+import { accountDescription, useSessionSummary } from "./useSessionSummary";
+
 const LINKS: ReadonlyArray<{ href: Route; label: string; icon: IconName }> = [
   { href: ROUTES.welcome, label: "Inicio", icon: "home" },
   { href: ROUTES.caseIntro, label: "Caso", icon: "case" },
@@ -20,13 +23,14 @@ const ROW =
 
 /**
  * Mobile menu: the rail of the desktop views (Inicio, Caso, Progreso, Ayuda), the account links
- * and the animation preference, in a window opened from the navigation tag.
- * TODO(backend): show the signed-in account and "Cerrar sesión".
+ * and the animation preference, in a window opened from the navigation tag. The account comes
+ * from `/api/session` each time the window opens; a signed-in account gets "Cerrar sesión".
  */
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const close = () => setOpen(false);
+  const session = useSessionSummary(open);
   return (
     <>
       <button
@@ -66,11 +70,20 @@ export function MobileMenu() {
           <hr className="border-line" />
           <div className="flex flex-col gap-1">
             <p className="text-sm font-semibold text-brand-deep">Tu cuenta</p>
-            <p className="text-[13px] text-brand-stone">Estás usando Nukyro sin iniciar sesión.</p>
-            <Link href={ROUTES.login} onClick={close} className={ROW}>
-              <Icon name="user" size={22} className="shrink-0 text-brand-blue" />
-              Iniciar sesión
-            </Link>
+            <p aria-live="polite" className="text-[13px] break-words text-brand-stone">
+              {accountDescription(session)}
+            </p>
+            {session?.status === "user" ? (
+              <SignOutButton className={ROW}>
+                <Icon name="user" size={22} className="shrink-0 text-brand-blue" />
+                Cerrar sesión
+              </SignOutButton>
+            ) : (
+              <Link href={ROUTES.login} onClick={close} className={ROW}>
+                <Icon name="user" size={22} className="shrink-0 text-brand-blue" />
+                Iniciar sesión
+              </Link>
+            )}
           </div>
           <hr className="border-line" />
           <MotionSetting />

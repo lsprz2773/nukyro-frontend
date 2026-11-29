@@ -8,9 +8,11 @@
  * - `error`: the check failed ("Error de comprobación").
  * - `confirm-new`: "Sesión en curso" with the "¿Comenzar una nueva sesión?" window open.
  *
- * TODO(backend): the real state comes from the session API; until then it is `none`, or the one
- * asked for with `?state=` when the preview is on.
+ * The state comes from "mi sesión" of the backend (`welcomeStateOf`), or from `?state=` when the
+ * preview is on.
  */
+import type { SessionSummary } from "@/lib/session-summary";
+
 export const WELCOME_STATES = [
   "none",
   "in-progress",
@@ -29,5 +31,19 @@ export function sessionBlockOf(state: WelcomeState): SessionBlock {
   return state === "confirm-new" ? "in-progress" : state;
 }
 
-/** How long the simulated check lasts after "Reintentar" (no backend yet). */
+/** Welcome state of a session: where its journey is, or `error` when it could not be checked. */
+export function welcomeStateOf(session: SessionSummary): WelcomeState {
+  switch (session.status) {
+    case "anonymous":
+      return "none";
+    case "error":
+      return "error";
+    default:
+      if (session.journey === "in-progress") return "in-progress";
+      if (session.journey === "finished") return "finished";
+      return "none";
+  }
+}
+
+/** How long the simulated check of the preview lasts after "Reintentar". */
 export const SIMULATED_CHECK_MS = 1200;

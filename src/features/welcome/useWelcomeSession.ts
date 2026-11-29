@@ -13,8 +13,12 @@ export interface WelcomeSession {
   retry: () => void;
 }
 
-/** Interactive state of the welcome view, shared by its desktop and mobile layouts. */
-export function useWelcomeSession(initial: WelcomeState): WelcomeSession {
+/**
+ * Interactive state of the welcome view, shared by its desktop and mobile layouts. With a real
+ * session (`live`) "Reintentar" reloads the page so the server checks the session again; in the
+ * preview it follows the Figma prototype.
+ */
+export function useWelcomeSession(initial: WelcomeState, live = false): WelcomeSession {
   const [block, setBlock] = useState<SessionBlock>(sessionBlockOf(initial));
   const [dialogOpen, setDialogOpen] = useState(initial === "confirm-new");
   // Only a retried check finishes on its own; the "Comprobando sesión" preview stays as it is.
@@ -22,8 +26,7 @@ export function useWelcomeSession(initial: WelcomeState): WelcomeSession {
 
   useEffect(() => {
     if (!retrying) return;
-    // TODO(backend): check the session for real. Until then it follows the Figma prototype
-    // ("Error de comprobación" → "Comprobando sesión" → "Sesión en curso").
+    // Preview only: "Error de comprobación" → "Comprobando sesión" → "Sesión en curso".
     const timer = setTimeout(() => {
       setRetrying(false);
       setBlock("in-progress");
@@ -38,7 +41,8 @@ export function useWelcomeSession(initial: WelcomeState): WelcomeSession {
     closeDialog: () => setDialogOpen(false),
     retry() {
       setBlock("checking");
-      setRetrying(true);
+      if (live) window.location.reload();
+      else setRetrying(true);
     },
   };
 }
