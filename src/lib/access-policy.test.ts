@@ -5,18 +5,20 @@ import { decideProxy, isProtectedPath } from "./access-policy";
 const request = (overrides: Partial<Parameters<typeof decideProxy>[0]> = {}) => ({
   pathname: "/pretest",
   pathWithSearch: "/pretest",
-  method: "GET",
-  hasAccessCookie: false,
-  hasRefreshCookie: false,
+  hasIdentityCookie: false,
+  hasParticipantCookie: false,
   ...overrides,
 });
 
 describe("access policy", () => {
-  it("protects every page of the journey but not the welcome and access views", () => {
-    for (const path of ["/instructions", "/pretest", "/case", "/case/simulator", "/posttest", "/transfer", "/summary"]) {
+  it("protects every page of the journey after the instructions", () => {
+    for (const path of ["/pretest", "/case", "/case/simulator", "/posttest", "/transfer", "/summary"]) {
       expect(isProtectedPath(path)).toBe(true);
     }
-    for (const path of ["/", "/login", "/register", "/design-system", "/playground", "/cases"]) {
+  });
+
+  it("keeps the welcome, access and instructions views public", () => {
+    for (const path of ["/", "/login", "/register", "/instructions", "/design-system", "/playground", "/cases"]) {
       expect(isProtectedPath(path)).toBe(false);
     }
   });
@@ -28,22 +30,17 @@ describe("access policy", () => {
     });
   });
 
-  it("lets a session in", () => {
-    expect(decideProxy(request({ hasAccessCookie: true, hasRefreshCookie: true }))).toEqual({ action: "next" });
+  it("lets an account in", () => {
+    expect(decideProxy(request({ hasIdentityCookie: true }))).toEqual({ action: "next" });
   });
 
-  it("renews an expired access cookie through /api/auth/refresh", () => {
-    expect(decideProxy(request({ pathname: "/", pathWithSearch: "/", hasRefreshCookie: true }))).toEqual({
-      action: "redirect",
-      to: "/api/auth/refresh?next=%2F",
-    });
-  });
-
-  it("leaves Server Action posts alone (they renew by themselves)", () => {
-    expect(decideProxy(request({ method: "POST", hasRefreshCookie: true }))).toEqual({ action: "next" });
+  it("lets a participant without an account in", () => {
+    expect(decideProxy(request({ hasParticipantCookie: true }))).toEqual({ action: "next" });
   });
 
   it("never redirects a public page without a session", () => {
-    expect(decideProxy(request({ pathname: "/login", pathWithSearch: "/login" }))).toEqual({ action: "next" });
+    expect(decideProxy(request({ pathname: "/instructions", pathWithSearch: "/instructions" }))).toEqual({
+      action: "next",
+    });
   });
 });

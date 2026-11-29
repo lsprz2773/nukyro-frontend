@@ -1,34 +1,79 @@
 import "server-only";
 
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import {
+  BACKEND_PARTICIPANT_COOKIE,
   ENDPOINTS,
-  type AuthTokens,
+  type AcceptanceRequest,
+  type AccountResponse,
+  type EntryResponse,
   type ErrorResponse,
   type LoginRequest,
-  type RegisterRequest,
+  type LoginResponse,
   type SessionResponse,
+  type SessionsResponse,
 } from "./contracts";
-import { decodeMockToken, issueMockTokens } from "./mock-tokens";
+import { decodeMockIdToken, isMockParticipantSecret, newMockParticipantSecret } from "./mock-identity";
 
 /**
- * Simulated backend (`MOCK_BACKEND=true`). It answers the endpoints of ./contracts.ts with sample
- * data, so login, register, refresh, logout and "mi sesión" work without the backend repo.
+ * Simulated backend (`MOCK_BACKEND=true`). It answers the paths of ./contracts.ts the way
+ * nukyro-backend 1.0.0 does (same statuses, error codes, participant cookie and CSRF check), with
+ * sample data, so the app works without the backend repo.
  *
- * Accounts live in memory and are lost when the server restarts; sessions survive because the
- * tokens carry their own data (see ./mock-tokens.ts).
+ * Everything lives in memory and is lost when the server restarts. A participant secret made by
+ * `newMockParticipantSecret` is accepted even if this server never saw it (the e2e tests start
+ * with one), as if its three acceptances were already stored.
  */
 
+export const MOCK_DOCUMENT_VERSION = "MOCK-1";
+
+export const MOCK_ENTRY: EntryResponse = {
+  demo: true,
+  privacy_notice: {
+    marker: "Ejemplo, sin validez legal",
+    version: MOCK_DOCUMENT_VERSION,
+    controller: "Equipo Nukyro (ejemplo)",
+    categories: ["Identificador aleatorio del navegador", "Decisiones tomadas en el caso"],
+    purposes: ["Operar el simulador", "Elaborar estadísticas agregadas y anónimas"],
+    retention: "Plazo de ejemplo de 90 días",
+    contact: "privacidad@example.test",
+  },
+  documents: [
+    {
+      type: "privacy_notice",
+      version: MOCK_DOCUMENT_VERSION,
+      title: "Aviso de privacidad (ejemplo)",
+      text: "Texto de ejemplo del aviso de privacidad. El definitivo llega del backend.",
+    },
+    {
+      type: "terms",
+      version: MOCK_DOCUMENT_VERSION,
+      title: "Términos y condiciones (ejemplo)",
+      text: "Texto de ejemplo de los términos y condiciones. Los definitivos llegan del backend.",
+    },
+  ],
+  scenarios: [{ key: "DEMO-BECAS", title: "Sistema de asignación de becas" }],
+};
+
 interface MockAccount {
-  id: string;
+  sub: string;
   email: string;
-  passwordHash: string;
+  nickname: string;
+  newsletter_opt_in: boolean;
+  surveys_opt_in: boolean;
+  participantId?: string;
 }
 
 interface MockState {
+  /** Participant id by secret (participants without an account). */
+  secrets: Map<string, string>;
+  /** Accounts by subject of the identity token. */
   accounts: Map<string, MockAccount>;
-  revokedRefreshTokens: Set<string>;
+  /** Sessions by participant id. */
+  sessions: Map<string, SessionResponse[]>;
+  /** Secrets whose progress moved to an account: the backend no longer knows them. */
+  retired: Set<string>;
 }
 
 // On globalThis so the state survives hot reloads in development.
@@ -36,123 +81,231 @@ const STATE_KEY = Symbol.for("nukyro.mockBackend");
 const globalState = globalThis as typeof globalThis & { [STATE_KEY]?: MockState };
 
 function state(): MockState {
-  globalState[STATE_KEY] ??= { accounts: new Map(), revokedRefreshTokens: new Set() };
+  globalState[STATE_KEY] ??= { secrets: new Map(), accounts: new Map(), sessions: new Map(), retired: new Set() };
   return globalState[STATE_KEY];
 }
 
-/** Forgets every account and revoked token (tests). */
+/** Forgets every participant, account and session (tests). */
 export function resetMockBackend(): void {
   globalState[STATE_KEY] = undefined;
 }
 
-const MIN_PASSWORD_LENGTH = 8;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// --- Answers ---
 
-function hash(password: string): string {
-  return createHash("sha256").update(password).digest("hex");
+const PARTICIPANT_COOKIE_ATTRIBUTES = "Path=/; Secure; HttpOnly; SameSite=lax";
+
+function json(status: number, body?: unknown, setCookie?: string): Response {
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  if (setCookie) headers.append("Set-Cookie", setCookie);
+  if (body === undefined) return new Response(null, { status, headers });
+  headers.set("Content-Type", "application/json");
+  return new Response(JSON.stringify(body), { status, headers });
 }
 
-function json(status: number, body?: unknown): Response {
-  if (body === undefined) return new Response(null, { status });
-  return Response.json(body, { status });
+function failure(status: number, code: string): Response {
+  return json(status, { error: { code, message: "Solicitud no válida" } } satisfies ErrorResponse);
 }
 
-function failure(status: number, code: string, message: string): Response {
-  return json(status, { error: { code, message } } satisfies ErrorResponse);
+const unauthorized = () => failure(401, "unauthorized");
+const invalid = () => failure(422, "validation_error");
+
+function setParticipant(secret: string): string {
+  return `${BACKEND_PARTICIPANT_COOKIE}=${secret}; Max-Age=${30 * 24 * 60 * 60}; ${PARTICIPANT_COOKIE_ATTRIBUTES}`;
 }
 
-function readBody<T>(init: RequestInit): Partial<T> {
-  if (typeof init.body !== "string") return {};
+function removeParticipant(): string {
+  return `${BACKEND_PARTICIPANT_COOKIE}=""; Max-Age=0; ${PARTICIPANT_COOKIE_ATTRIBUTES}`;
+}
+
+function readBody(init: RequestInit): unknown {
+  if (typeof init.body !== "string") return undefined;
   try {
-    return JSON.parse(init.body) as Partial<T>;
+    return JSON.parse(init.body);
   } catch {
-    return {};
+    return undefined;
   }
 }
 
-function bearer(init: RequestInit): string | undefined {
-  const value = new Headers(init.headers).get("Authorization") ?? "";
-  return value.startsWith("Bearer ") ? value.slice("Bearer ".length) : undefined;
-}
+// --- Who is calling ---
 
-function tokensFor(account: { sub: string; kind: "user" | "guest"; email?: string }): AuthTokens {
-  return issueMockTokens(account);
-}
+type Caller =
+  | { kind: "none" }
+  /** The `Authorization` header came but its token is not valid: never falls back to the cookie. */
+  | { kind: "invalid-token" }
+  | { kind: "account"; sub: string; email: string; nickname: string }
+  | { kind: "participant"; secret: string };
 
-function login(init: RequestInit): Response {
-  const { email = "", password = "" } = readBody<LoginRequest>(init);
-  const account = state().accounts.get(String(email).trim().toLowerCase());
-  if (!account || account.passwordHash !== hash(String(password))) {
-    return failure(401, "invalid_credentials", "The email or the password is wrong.");
+function callerOf(init: RequestInit): Caller {
+  const headers = new Headers(init.headers);
+  const authorization = headers.get("Authorization");
+  if (authorization !== null) {
+    const claims = decodeMockIdToken(authorization.replace(/^Bearer /, ""));
+    return claims ? { kind: "account", ...claims } : { kind: "invalid-token" };
   }
-  return json(200, tokensFor({ sub: account.id, kind: "user", email: account.email }));
+  const cookie = headers.get("Cookie") ?? "";
+  const secret = cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${BACKEND_PARTICIPANT_COOKIE}=`))
+    ?.slice(BACKEND_PARTICIPANT_COOKIE.length + 1);
+  return secret ? { kind: "participant", secret } : { kind: "none" };
 }
 
-function register(init: RequestInit): Response {
-  const body = readBody<RegisterRequest>(init);
-  const email = String(body.email ?? "").trim().toLowerCase();
-  const password = String(body.password ?? "");
-  if (!EMAIL.test(email) || password.length < MIN_PASSWORD_LENGTH) {
-    return failure(422, "validation_failed", "Check the email and the password.");
+/** Participant id of a cookie, or `undefined` when the backend would not know it. */
+function participantOfSecret(secret: string): string | undefined {
+  const known = state().secrets.get(secret);
+  if (known) return known;
+  if (!isMockParticipantSecret(secret) || state().retired.has(secret)) return undefined;
+  const id = randomUUID();
+  state().secrets.set(secret, id);
+  return id;
+}
+
+/** Participant id of the caller; `null` means "answer 401". */
+function participantOf(caller: Caller): string | null {
+  if (caller.kind === "account") return state().accounts.get(caller.sub)?.participantId ?? null;
+  if (caller.kind === "participant") return participantOfSecret(caller.secret) ?? null;
+  return null;
+}
+
+// --- Routes ---
+
+function entry(): Response {
+  return json(200, MOCK_ENTRY);
+}
+
+function isAcceptance(body: unknown): body is AcceptanceRequest {
+  const value = body as Partial<AcceptanceRequest> | undefined;
+  return (
+    typeof value?.age_confirmed === "boolean" &&
+    typeof value.privacy_notice_version === "string" &&
+    typeof value.terms_version === "string" &&
+    Object.keys(value).length === 3
+  );
+}
+
+function createParticipant(init: RequestInit): Response {
+  const body = readBody(init);
+  if (!isAcceptance(body)) return invalid();
+  if (
+    !body.age_confirmed ||
+    body.privacy_notice_version !== MOCK_DOCUMENT_VERSION ||
+    body.terms_version !== MOCK_DOCUMENT_VERSION
+  ) {
+    return failure(422, "http_error");
   }
-  if (state().accounts.has(email)) {
-    return failure(409, "email_taken", "There is already an account with this email.");
+  const caller = callerOf(init);
+  if (caller.kind === "invalid-token") return unauthorized();
+  if (caller.kind === "account") {
+    const account = state().accounts.get(caller.sub);
+    if (!account) return unauthorized(); // POST /account/login first
+    if (account.participantId) return json(200, { status: "existing" });
+    account.participantId = randomUUID();
+    return json(201, { status: "created" });
   }
-  const account: MockAccount = { id: `u_${randomUUID()}`, email, passwordHash: hash(password) };
-  state().accounts.set(email, account);
-  return json(201, tokensFor({ sub: account.id, kind: "user", email }));
-}
-
-function guest(): Response {
-  return json(201, tokensFor({ sub: `g_${randomUUID()}`, kind: "guest" }));
-}
-
-function refresh(init: RequestInit): Response {
-  const { refreshToken } = readBody<{ refreshToken: string }>(init);
-  const payload = decodeMockToken("refresh", refreshToken);
-  if (!payload || state().revokedRefreshTokens.has(payload.jti)) {
-    return failure(401, "invalid_refresh_token", "The refresh token is not valid.");
+  if (caller.kind === "participant" && participantOfSecret(caller.secret)) {
+    return json(200, { status: "existing" }, setParticipant(caller.secret));
   }
-  // Rotation: the old refresh token cannot be used again.
-  state().revokedRefreshTokens.add(payload.jti);
-  return json(200, tokensFor({ sub: payload.sub, kind: payload.kind, email: payload.email }));
+  const secret = newMockParticipantSecret();
+  state().secrets.set(secret, randomUUID());
+  return json(201, { status: "created" }, setParticipant(secret));
 }
 
-function logout(init: RequestInit): Response {
-  const { refreshToken } = readBody<{ refreshToken: string }>(init);
-  const payload = decodeMockToken("refresh", refreshToken);
-  if (payload) state().revokedRefreshTokens.add(payload.jti);
-  return json(204);
+function accountLogin(init: RequestInit): Response {
+  const caller = callerOf(init);
+  if (caller.kind !== "account") return unauthorized();
+  const body = (readBody(init) ?? {}) as Partial<LoginRequest>;
+  let account = state().accounts.get(caller.sub);
+  if (!account) {
+    account = {
+      sub: caller.sub,
+      email: caller.email,
+      nickname: caller.nickname,
+      newsletter_opt_in: body.newsletter_opt_in === true,
+      surveys_opt_in: body.surveys_opt_in === true,
+    };
+    state().accounts.set(caller.sub, account);
+  } else {
+    account.email = caller.email;
+    account.nickname = caller.nickname;
+  }
+  // The progress of this browser moves to the account, and its cookie is removed.
+  const cookie = callerOfCookie(init);
+  const browserParticipant = cookie ? state().secrets.get(cookie) : undefined;
+  let linked = false;
+  if (cookie && browserParticipant && !account.participantId) {
+    account.participantId = browserParticipant;
+    state().secrets.delete(cookie);
+    state().retired.add(cookie);
+    linked = true;
+  }
+  const answer: LoginResponse = {
+    nickname: account.nickname,
+    has_participant: Boolean(account.participantId),
+    linked,
+  };
+  return json(200, answer, removeParticipant());
 }
 
-function me(init: RequestInit): Response {
-  const payload = decodeMockToken("access", bearer(init));
-  if (!payload) return failure(401, "invalid_token", "The access token is not valid.");
-  const account: SessionResponse["account"] =
-    payload.kind === "user"
-      ? { kind: "user", id: payload.sub, email: payload.email ?? "" }
-      : { kind: "guest", id: payload.sub };
-  return json(200, { account, journey: { status: "not-started" } } satisfies SessionResponse);
+/** The participant cookie even when a token came too (`/account/login` links it). */
+function callerOfCookie(init: RequestInit): string | undefined {
+  const headers = new Headers(init.headers);
+  headers.delete("Authorization");
+  const caller = callerOf({ headers });
+  return caller.kind === "participant" ? caller.secret : undefined;
+}
+
+function getAccount(init: RequestInit): Response {
+  const caller = callerOf(init);
+  if (caller.kind !== "account") return unauthorized();
+  const account = state().accounts.get(caller.sub);
+  if (!account) return unauthorized();
+  const { email, nickname, newsletter_opt_in, surveys_opt_in } = account;
+  return json(200, { email, nickname, newsletter_opt_in, surveys_opt_in } satisfies AccountResponse);
+}
+
+function listSessions(init: RequestInit): Response {
+  const caller = callerOf(init);
+  const participant = participantOf(caller);
+  if (!participant) return unauthorized();
+  const sessions = state().sessions.get(participant) ?? [];
+  const renew = caller.kind === "participant" ? setParticipant(caller.secret) : undefined;
+  return json(200, { sessions } satisfies SessionsResponse, renew);
 }
 
 /** Answers one request the way the real backend would. */
 export async function mockBackend(path: string, init: RequestInit): Promise<Response> {
   const method = init.method ?? "GET";
-  const route = `${method} ${path}`;
-  switch (route) {
-    case `POST ${ENDPOINTS.login}`:
-      return login(init);
-    case `POST ${ENDPOINTS.register}`:
-      return register(init);
-    case `POST ${ENDPOINTS.guest}`:
-      return guest();
-    case `POST ${ENDPOINTS.refresh}`:
-      return refresh(init);
-    case `POST ${ENDPOINTS.logout}`:
-      return logout(init);
-    case `GET ${ENDPOINTS.me}`:
-      return me(init);
+  const headers = new Headers(init.headers);
+  if (method !== "GET" && headers.get("X-Nukyro-Request") !== "1") return failure(403, "forbidden");
+
+  switch (`${method} ${path}`) {
+    case `GET ${ENDPOINTS.health}`:
+      return json(200, { status: "ok" });
+    case `GET ${ENDPOINTS.entry}`:
+      return entry();
+    case `POST ${ENDPOINTS.participants}`:
+      return createParticipant(init);
+    case `POST ${ENDPOINTS.accountLogin}`:
+      return accountLogin(init);
+    case `GET ${ENDPOINTS.account}`:
+      return getAccount(init);
+    case `GET ${ENDPOINTS.sessions}`:
+      return listSessions(init);
     default:
-      return failure(404, "not_found", `The simulated backend has no ${route}.`);
+      return failure(404, "not_found");
   }
+}
+
+/** Test helper: stores a session for a participant secret or an account subject. */
+export function addMockSession(owner: { secret?: string; sub?: string }, session: SessionResponse): void {
+  const participant = owner.secret
+    ? participantOfSecret(owner.secret)
+    : owner.sub
+      ? state().accounts.get(owner.sub)?.participantId
+      : undefined;
+  if (!participant) throw new Error("Unknown participant.");
+  const list = state().sessions.get(participant) ?? [];
+  list.unshift(session);
+  state().sessions.set(participant, list);
 }

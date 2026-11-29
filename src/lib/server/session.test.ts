@@ -4,24 +4,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createCookieStore } from "@/test/cookies";
 
-import type { AuthTokens } from "./contracts";
+import { issueMockIdToken } from "./mock-identity";
 import {
+  PARTICIPANT_MAX_AGE_SECONDS,
+  applyParticipantCookie,
   clearSessionCookies,
   hasSessionCookies,
-  readSessionTokens,
+  identityMaxAge,
+  readCredentials,
   sessionCookieOptions,
-  setSessionCookies,
+  setIdentityCookie,
+  setParticipantCookie,
 } from "./session";
 
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 
-const TOKENS: AuthTokens = {
-  tokenType: "Bearer",
-  accessToken: "access-1",
-  expiresIn: 900,
-  refreshToken: "refresh-1",
-  refreshExpiresIn: 604800,
-};
+const NOW = Date.UTC(2026, 10, 29, 12, 0, 0);
+const identity = { sub: "s-1", email: "ana@correo.com", nickname: "Ana" };
 
 describe("session cookies", () => {
   let store: ReturnType<typeof createCookieStore>;
@@ -32,17 +31,33 @@ describe("session cookies", () => {
     vi.mocked(cookies).mockResolvedValue(store as never);
   });
 
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
 
-  it("stores both tokens in httpOnly, SameSite=Lax cookies that expire with them", async () => {
-    await setSessionCookies(TOKENS);
+  it("keeps the identity token in an httpOnly cookie that goes a minute before the token", async () => {
+    vi.useFakeTimers({ now: NOW });
+    const token = issueMockIdToken(identity, NOW);
+    await setIdentityCookie(token);
     expect(store.jar.get("test_session")).toEqual({
-      value: "access-1",
-      options: { httpOnly: true, secure: false, sameSite: "lax", path: "/", maxAge: 900 },
+      value: token,
+      options: { httpOnly: true, secure: false, sameSite: "lax", path: "/", maxAge: 3540 },
     });
-    expect(store.jar.get("test_session_refresh")).toEqual({
-      value: "refresh-1",
-      options: { httpOnly: true, secure: false, sameSite: "lax", path: "/", maxAge: 604800 },
+  });
+
+  it("never lets the identity cookie live past one hour after the token was issued", () => {
+    const issuedLongAgo = issueMockIdToken(identity, NOW - 50 * 60 * 1000);
+    expect(identityMaxAge(issuedLongAgo, NOW)).toBe(10 * 60 - 60);
+    expect(identityMaxAge(issueMockIdToken(identity, NOW - 2 * 60 * 60 * 1000), NOW)).toBe(0);
+    expect(identityMaxAge("not-a-jwt", NOW)).toBe(3540);
+  });
+
+  it("keeps the participant secret 30 days, like the backend's cookie", async () => {
+    await setParticipantCookie("secret-1");
+    expect(store.jar.get("test_session_participant")).toEqual({
+      value: "secret-1",
+      options: { httpOnly: true, secure: false, sameSite: "lax", path: "/", maxAge: PARTICIPANT_MAX_AGE_SECONDS },
     });
   });
 
@@ -51,18 +66,29 @@ describe("session cookies", () => {
     expect(sessionCookieOptions(60).secure).toBe(true);
   });
 
-  it("reads the tokens back", async () => {
+  it("reads both credentials back", async () => {
     expect(await hasSessionCookies()).toBe(false);
-    await setSessionCookies(TOKENS);
-    expect(await readSessionTokens()).toEqual({ accessToken: "access-1", refreshToken: "refresh-1" });
+    await setIdentityCookie("token-1");
+    await setParticipantCookie("secret-1");
+    expect(await readCredentials()).toEqual({ token: "token-1", participant: "secret-1" });
     expect(await hasSessionCookies()).toBe(true);
   });
 
+  it("follows what the backend did with its participant cookie", async () => {
+    await applyParticipantCookie(undefined);
+    expect(store.jar.size).toBe(0);
+    await applyParticipantCookie("secret-2");
+    expect((await readCredentials()).participant).toBe("secret-2");
+    await applyParticipantCookie(null);
+    expect((await readCredentials()).participant).toBeUndefined();
+  });
+
   it("removes both cookies with the same attributes and maxAge 0", async () => {
-    await setSessionCookies(TOKENS);
+    await setIdentityCookie("token-1");
+    await setParticipantCookie("secret-1");
     await clearSessionCookies();
     expect(store.jar.get("test_session")?.options).toMatchObject({ httpOnly: true, path: "/", maxAge: 0 });
-    expect(store.jar.get("test_session_refresh")?.options).toMatchObject({ maxAge: 0 });
-    expect(await readSessionTokens()).toEqual({ accessToken: undefined, refreshToken: undefined });
+    expect(store.jar.get("test_session_participant")?.options).toMatchObject({ maxAge: 0 });
+    expect(await readCredentials()).toEqual({ token: undefined, participant: undefined });
   });
 });

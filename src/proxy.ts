@@ -14,9 +14,8 @@ export function proxy(request: NextRequest) {
   const decision = decideProxy({
     pathname,
     pathWithSearch: `${pathname}${search}`,
-    method: request.method,
-    hasAccessCookie: Boolean(request.cookies.get(names.access)?.value),
-    hasRefreshCookie: Boolean(request.cookies.get(names.refresh)?.value),
+    hasIdentityCookie: Boolean(request.cookies.get(names.identity)?.value),
+    hasParticipantCookie: Boolean(request.cookies.get(names.participant)?.value),
   });
   if (decision.action === "redirect") {
     return NextResponse.redirect(new URL(decision.to, request.url));

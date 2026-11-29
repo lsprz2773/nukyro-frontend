@@ -1,76 +1,114 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { ENDPOINTS, type AuthTokens, type SessionResponse } from "./contracts";
-import { mockBackend, resetMockBackend } from "./mock-backend";
-import { decodeMockToken } from "./mock-tokens";
+import { participantCookieOf } from "./backend";
+import { BACKEND_PARTICIPANT_COOKIE, ENDPOINTS } from "./contracts";
+import { MOCK_DOCUMENT_VERSION, mockBackend, resetMockBackend } from "./mock-backend";
+import { issueMockIdToken, newMockParticipantSecret } from "./mock-identity";
 
-// Built at runtime: sample values only, never real credentials.
-const PASSWORD = "a".repeat(10);
-const EMAIL = "ana@correo.com";
+const ACCEPTANCE = {
+  age_confirmed: true,
+  privacy_notice_version: MOCK_DOCUMENT_VERSION,
+  terms_version: MOCK_DOCUMENT_VERSION,
+};
 
-function post(path: string, body: unknown, token?: string) {
+/** A request as ./backend.ts builds it (writes carry the CSRF header). */
+function request(path: string, init: { method?: string; body?: unknown; token?: string; participant?: string } = {}) {
+  const method = init.method ?? "GET";
+  const headers = new Headers();
+  if (method !== "GET") headers.set("X-Nukyro-Request", "1");
+  if (init.token) headers.set("Authorization", `Bearer ${init.token}`);
+  if (init.participant) headers.set("Cookie", `${BACKEND_PARTICIPANT_COOKIE}=${init.participant}`);
   return mockBackend(path, {
-    method: "POST",
-    body: JSON.stringify(body),
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    method,
+    headers,
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
 }
 
-function me(token: string) {
-  return mockBackend(ENDPOINTS.me, { method: "GET", headers: { Authorization: `Bearer ${token}` } });
-}
+const token = () => issueMockIdToken({ sub: "sub-ana", email: "ana@correo.com", nickname: "Ana" });
 
 describe("simulated backend", () => {
   beforeEach(() => resetMockBackend());
 
-  it("registers an account and opens its session", async () => {
-    const response = await post(ENDPOINTS.register, { email: EMAIL, password: PASSWORD, privacyNoticeRead: false });
+  it("refuses a write without the CSRF header", async () => {
+    const response = await mockBackend(ENDPOINTS.participants, { method: "POST", body: "{}" });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: { code: "forbidden", message: "Solicitud no válida" } });
+  });
+
+  it("publishes the documents and scenarios of the entry", async () => {
+    const entry = await (await request(ENDPOINTS.entry)).json();
+    expect(entry.documents.map((document: { type: string }) => document.type)).toEqual(["privacy_notice", "terms"]);
+    expect(entry.scenarios[0].key).toBe("DEMO-BECAS");
+  });
+
+  it("creates a participant with the three acceptances and gives it the cookie", async () => {
+    const response = await request(ENDPOINTS.participants, { method: "POST", body: ACCEPTANCE });
     expect(response.status).toBe(201);
-    const tokens = (await response.json()) as AuthTokens;
-    expect(tokens).toMatchObject({ tokenType: "Bearer", expiresIn: 900, refreshExpiresIn: 604800 });
-    const session = (await (await me(tokens.accessToken)).json()) as SessionResponse;
-    expect(session).toMatchObject({ account: { kind: "user", email: EMAIL }, journey: { status: "not-started" } });
+    const secret = participantCookieOf(response);
+    expect(secret).toEqual(expect.any(String));
+
+    const again = await request(ENDPOINTS.participants, { method: "POST", body: ACCEPTANCE, participant: secret! });
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual({ status: "existing" });
+
+    const sessions = await request(ENDPOINTS.sessions, { participant: secret! });
+    expect(await sessions.json()).toEqual({ sessions: [] });
   });
 
-  it("refuses an email that is already registered", async () => {
-    await post(ENDPOINTS.register, { email: EMAIL, password: PASSWORD });
-    const response = await post(ENDPOINTS.register, { email: EMAIL.toUpperCase(), password: PASSWORD });
-    expect(response.status).toBe(409);
-    expect(await response.json()).toMatchObject({ error: { code: "email_taken" } });
+  it("refuses acceptances without the age box or with another version", async () => {
+    for (const body of [
+      { ...ACCEPTANCE, age_confirmed: false },
+      { ...ACCEPTANCE, terms_version: "OLD" },
+    ]) {
+      expect((await request(ENDPOINTS.participants, { method: "POST", body })).status).toBe(422);
+    }
+    const extra = await request(ENDPOINTS.participants, { method: "POST", body: { ...ACCEPTANCE, more: 1 } });
+    expect(await extra.json()).toMatchObject({ error: { code: "validation_error" } });
   });
 
-  it("checks the password on login", async () => {
-    await post(ENDPOINTS.register, { email: EMAIL, password: PASSWORD });
-    expect((await post(ENDPOINTS.login, { email: EMAIL, password: PASSWORD })).status).toBe(200);
-    const wrong = await post(ENDPOINTS.login, { email: EMAIL, password: "b".repeat(10) });
-    expect(wrong.status).toBe(401);
-    expect(await wrong.json()).toMatchObject({ error: { code: "invalid_credentials" } });
+  it("answers 401 to the sessions of a browser without a participant", async () => {
+    expect((await request(ENDPOINTS.sessions)).status).toBe(401);
+    expect((await request(ENDPOINTS.sessions, { participant: "unknown" })).status).toBe(401);
   });
 
-  it("opens a guest session without an email", async () => {
-    const tokens = (await (await post(ENDPOINTS.guest, {})).json()) as AuthTokens;
-    const session = (await (await me(tokens.accessToken)).json()) as SessionResponse;
-    expect(session.account.kind).toBe("guest");
+  it("accepts the participant secrets the e2e tests make", async () => {
+    expect((await request(ENDPOINTS.sessions, { participant: newMockParticipantSecret() })).status).toBe(200);
   });
 
-  it("rotates the refresh token and refuses the old one", async () => {
-    const first = (await (await post(ENDPOINTS.guest, {})).json()) as AuthTokens;
-    const renewed = await post(ENDPOINTS.refresh, { refreshToken: first.refreshToken });
-    expect(renewed.status).toBe(200);
-    const second = (await renewed.json()) as AuthTokens;
-    expect(decodeMockToken("access", second.accessToken)?.sub).toBe(decodeMockToken("access", first.accessToken)?.sub);
-    expect((await post(ENDPOINTS.refresh, { refreshToken: first.refreshToken })).status).toBe(401);
+  it("opens an account, links the browser's progress and removes its cookie", async () => {
+    const created = await request(ENDPOINTS.participants, { method: "POST", body: ACCEPTANCE });
+    const secret = participantCookieOf(created)!;
+    const login = await request(ENDPOINTS.accountLogin, { method: "POST", body: {}, token: token(), participant: secret });
+    expect(await login.json()).toEqual({ nickname: "Ana", has_participant: true, linked: true });
+    expect(participantCookieOf(login)).toBeNull();
+
+    const account = await request(ENDPOINTS.account, { token: token() });
+    expect(await account.json()).toEqual({
+      email: "ana@correo.com",
+      nickname: "Ana",
+      newsletter_opt_in: false,
+      surveys_opt_in: false,
+    });
+    expect((await request(ENDPOINTS.sessions, { participant: secret })).status).toBe(401);
+    expect((await request(ENDPOINTS.sessions, { token: token() })).status).toBe(200);
   });
 
-  it("revokes the refresh token on logout", async () => {
-    const tokens = (await (await post(ENDPOINTS.guest, {})).json()) as AuthTokens;
-    expect((await post(ENDPOINTS.logout, { refreshToken: tokens.refreshToken }, tokens.accessToken)).status).toBe(204);
-    expect((await post(ENDPOINTS.refresh, { refreshToken: tokens.refreshToken })).status).toBe(401);
+  it("asks a new account for the three acceptances before its sessions", async () => {
+    const login = await request(ENDPOINTS.accountLogin, { method: "POST", body: {}, token: token() });
+    expect(await login.json()).toEqual({ nickname: "Ana", has_participant: false, linked: false });
+    expect((await request(ENDPOINTS.sessions, { token: token() })).status).toBe(401);
+    const accepted = await request(ENDPOINTS.participants, { method: "POST", body: ACCEPTANCE, token: token() });
+    expect(accepted.status).toBe(201);
+    expect(participantCookieOf(accepted)).toBeUndefined();
+    expect((await request(ENDPOINTS.sessions, { token: token() })).status).toBe(200);
   });
 
-  it("refuses an invalid or expired access token", async () => {
-    expect((await me("mock.access.nope")).status).toBe(401);
-    expect(decodeMockToken("access", "mock.access.e30", Date.now())).toBeNull();
+  it("never falls back to the cookie when the token is not valid", async () => {
+    const secret = newMockParticipantSecret();
+    const response = await request(ENDPOINTS.sessions, { token: "not-valid", participant: secret });
+    expect(response.status).toBe(401);
+    expect((await request(ENDPOINTS.account, { token: "not-valid" })).status).toBe(401);
   });
 });

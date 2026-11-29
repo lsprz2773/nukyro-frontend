@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { WELCOME_STATES, welcomeStateOf, type WelcomeState } from "@/features/welcome/session";
 import { WelcomeView } from "@/features/welcome/WelcomeView";
 import { isPreviewEnabled } from "@/lib/preview";
-import { ROUTES } from "@/lib/routes";
 import { getViewSession } from "@/lib/server/auth";
 
 export const metadata: Metadata = {
@@ -28,7 +27,7 @@ async function SessionWelcome({ searchParams }: { searchParams: PageProps<"/">["
   const preview = await previewState(searchParams);
   if (preview) return <WelcomeView key={preview} initialState={preview} />;
 
-  const session = await getViewSession(ROUTES.welcome);
+  const session = await getViewSession();
   const initial = welcomeStateOf(session);
   return (
     <WelcomeView
