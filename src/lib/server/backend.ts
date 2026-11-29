@@ -1,8 +1,8 @@
 import "server-only";
 
-import type { ErrorResponse } from "./contracts";
+import { ENDPOINTS, type AuthTokens, type ErrorResponse, type RefreshRequest } from "./contracts";
 import { mockBackend } from "./mock-backend";
-import { readSessionTokens } from "./session";
+import { clearSessionCookies, readSessionTokens, setSessionCookies } from "./session";
 
 /**
  * Server-only client of the backend. Every call goes to `BACKEND_URL`, has a time limit and turns
@@ -127,12 +127,99 @@ export async function backendRequest<T>(path: string, options: BackendRequestOpt
   return parse<T>(await send(path, options));
 }
 
-/** One call to the backend with the access token of the session cookie. */
+/** BFF error codes of the session (they never come from the backend). */
+export const SESSION_ERRORS = {
+  /** There are no session cookies. */
+  none: "no_session",
+  /** The refresh failed: the cookies were removed and the user must sign in again. */
+  expired: "session_expired",
+  /** A render needs new tokens but cannot write cookies: go through `/api/auth/refresh`. */
+  refreshRequired: "refresh_required",
+} as const;
+
+function sessionError(code: string, message: string): BackendError {
+  return new BackendError("http", 401, code, message);
+}
+
+export function isUnauthorized(error: unknown): error is BackendError {
+  return isBackendError(error) && error.status === 401;
+}
+
+/**
+ * Asks the backend for new tokens with the refresh token and stores them. If the backend refuses
+ * it, the cookies are removed and a `session_expired` error is thrown.
+ */
+export async function renewSession(refreshToken: string): Promise<AuthTokens> {
+  let tokens: AuthTokens;
+  try {
+    tokens = await backendRequest<AuthTokens>(ENDPOINTS.refresh, {
+      method: "POST",
+      body: { refreshToken } satisfies RefreshRequest,
+    });
+  } catch (error) {
+    if (isBackendError(error) && error.kind === "http" && error.status < 500) {
+      await clearSessionCookies();
+      throw sessionError(SESSION_ERRORS.expired, "The session could not be renewed.");
+    }
+    throw error;
+  }
+  await setSessionCookies(tokens);
+  return tokens;
+}
+
+export interface AuthorizedRequestOptions {
+  /**
+   * `true` in Server Actions and Route Handlers, which can write cookies: a 401 renews the tokens
+   * once and repeats the call. `false` during a render, which cannot: a 401 throws
+   * `refresh_required` so the caller redirects to `/api/auth/refresh`.
+   */
+  canRenew: boolean;
+}
+
+/**
+ * One call to the backend with the access token of the session cookie. When the backend answers
+ * 401 (or the access cookie already expired), the tokens are renewed a single time; if that fails
+ * the cookies are removed and `session_expired` is thrown.
+ */
 export async function authorizedRequest<T>(
   path: string,
-  options: Omit<BackendRequestOptions, "token"> = {},
+  options: Omit<BackendRequestOptions, "token">,
+  { canRenew }: AuthorizedRequestOptions,
 ): Promise<T> {
-  const { accessToken } = await readSessionTokens();
-  if (!accessToken) throw new BackendError("http", 401, "no_session", "There is no session.");
-  return backendRequest<T>(path, { ...options, token: accessToken });
+  const { accessToken, refreshToken } = await readSessionTokens();
+  if (!accessToken && !refreshToken) {
+    throw sessionError(SESSION_ERRORS.none, "There is no session.");
+  }
+
+  const renewOnce = async (): Promise<string> => {
+    if (!refreshToken) {
+      if (canRenew) await clearSessionCookies();
+      throw sessionError(SESSION_ERRORS.expired, "The session expired and cannot be renewed.");
+    }
+    if (!canRenew) {
+      throw sessionError(SESSION_ERRORS.refreshRequired, "The session must be renewed first.");
+    }
+    return (await renewSession(refreshToken)).accessToken;
+  };
+
+  // The access cookie expires with its token, so a missing one means "renew before calling".
+  if (accessToken) {
+    try {
+      return await backendRequest<T>(path, { ...options, token: accessToken });
+    } catch (error) {
+      if (!isUnauthorized(error)) throw error;
+    }
+  }
+
+  const renewed = await renewOnce();
+  try {
+    return await backendRequest<T>(path, { ...options, token: renewed });
+  } catch (error) {
+    // Renewed tokens refused too: end the session instead of trying again.
+    if (isUnauthorized(error)) {
+      await clearSessionCookies();
+      throw sessionError(SESSION_ERRORS.expired, "The backend refused the renewed session.");
+    }
+    throw error;
+  }
 }
