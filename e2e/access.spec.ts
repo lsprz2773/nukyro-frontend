@@ -26,13 +26,12 @@ test.describe("access · login", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test("continues without an account with a guest session", async ({ page, view }) => {
+  test("continues without an account to the instructions, still without a session", async ({ page, view }) => {
     await page.goto("/login");
     await view.getByRole("button", { name: "Continuar sin cuenta" }).click();
-    await expect(page).toHaveURL(/\/$/);
-    expect(await sessionCookies(page.context())).toHaveLength(2);
-    await page.goto("/instructions");
     await expect(page).toHaveURL(/\/instructions$/);
+    // The participant is born when the three documents are accepted there.
+    expect(await sessionCookies(page.context())).toHaveLength(0);
   });
 });
 
@@ -46,45 +45,42 @@ test.describe("access · register", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test("creates an account with the notice unchecked", async ({ page, view }) => {
+  test("creates an account with a nickname", async ({ page, view }) => {
     await page.goto("/register");
-    await expect(view.getByRole("checkbox", { name: /He leído el/ })).not.toBeChecked();
+    await view.getByLabel("Apodo").fill("Ana");
     await view.getByLabel("Correo electrónico").fill(uniqueEmail());
     await view.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
     await view.getByRole("button", { name: "Crear cuenta" }).click();
     await expect(page).toHaveURL(/\/$/);
-    expect(await sessionCookies(page.context())).toHaveLength(2);
+    expect(await sessionCookies(page.context())).toHaveLength(1);
   });
 
   test("reports an email that is already registered", async ({ page, view }) => {
     const email = uniqueEmail();
+    const fill = async () => {
+      await view.getByLabel("Apodo").fill("Ana");
+      await view.getByLabel("Correo electrónico").fill(email);
+      await view.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+      await view.getByRole("button", { name: "Crear cuenta" }).click();
+    };
     await page.goto("/register");
-    await view.getByLabel("Correo electrónico").fill(email);
-    await view.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
-    await view.getByRole("button", { name: "Crear cuenta" }).click();
+    await fill();
     await expect(page).toHaveURL(/\/$/);
 
     // Same email again, from a browser without that session.
     await page.context().clearCookies();
     await page.goto("/register");
-    await view.getByLabel("Correo electrónico").fill(email);
-    await view.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
-    await view.getByRole("button", { name: "Crear cuenta" }).click();
+    await fill();
     await expect(view.getByText("Ya existe una cuenta con este correo. Inicia sesión.")).toBeVisible();
     await expect(view.getByLabel("Correo electrónico")).toBeFocused();
   });
-});
 
-test.describe("access · register with the notice read", () => {
-  test("marks the privacy notice and keeps it after a failed submit", async ({ page, view }) => {
+  test("asks for the nickname first and keeps the typed values after a failed submit", async ({ page, view }) => {
     await page.goto("/register");
-    const notice = view.getByRole("checkbox", { name: /He leído el/ });
-    await notice.check();
-    await expect(notice).toBeChecked();
+    await view.getByLabel("Correo electrónico").fill("ana@correo.com");
     await view.getByRole("button", { name: "Crear cuenta" }).click();
-    await expect(view.getByText("Escribe tu correo electrónico.")).toBeVisible();
-    await expect(notice).toBeChecked();
-    await notice.uncheck();
-    await expect(notice).not.toBeChecked();
+    await expect(view.getByText("Escribe cómo quieres que te llamemos.")).toBeVisible();
+    await expect(view.getByLabel("Apodo")).toBeFocused();
+    await expect(view.getByLabel("Correo electrónico")).toHaveValue("ana@correo.com");
   });
 });
