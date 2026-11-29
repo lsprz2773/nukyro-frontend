@@ -1,75 +1,125 @@
 # Contrato del BFF con el backend
 
-El navegador solo habla con Next. Next (el BFF) habla con el backend en `BACKEND_URL` y guarda los
-tokens en cookies httpOnly, así que el JavaScript del navegador nunca los ve. Los tipos de este
-documento están en `src/lib/server/contracts.ts`; si el backend cambia algo, se ajusta ahí.
+El navegador solo habla con Next. Next (el BFF) habla con **nukyro-backend 1.0.0** en `BACKEND_URL`
+y guarda las credenciales en cookies httpOnly, así que el JavaScript del navegador nunca las ve.
 
-Mientras `MOCK_BACKEND=true`, `src/lib/server/mock-backend.ts` responde estos mismos endpoints con
-datos de ejemplo.
+- Contrato del backend: [`openapi.json`](openapi.json), copia de `contrato/openapi.json` del repositorio
+  del backend. Los tipos se generan con `npm run api:types` en `src/lib/server/api-schema.ts`, y
+  `src/lib/server/contracts.ts` los nombra y agrega lo que el OpenAPI deja sin tipo (`GET /entry`).
+- Si el backend cambia, se copia el `openapi.json` nuevo y se vuelve a correr `npm run api:types`:
+  los cambios aparecen como errores de tipos.
+- Mientras `MOCK_BACKEND=true`, `src/lib/server/mock-backend.ts` responde las mismas rutas, con los
+  mismos códigos de estado y de error, con datos de ejemplo.
 
-## Reglas generales
+## Reglas del backend que cumple el BFF
 
-- Cuerpos en JSON (`Content-Type: application/json`).
-- Las rutas que necesitan sesión reciben `Authorization: Bearer <accessToken>`.
-- Los errores (4xx y 5xx) responden `{ "error": { "code": "...", "message": "..." } }`.
-- Un `401` en una ruta con sesión hace que el BFF renueve los tokens una sola vez con
-  `/auth/refresh` y repita la petición. Si la renovación falla, borra las cookies y manda al login.
-- Ninguna respuesta debe redirigir (`3xx`): el BFF llama con `redirect: "error"`.
+- Todas las rutas van bajo `/api/v1`. Las respuestas traen `Cache-Control: no-store` y el BFF llama
+  con `cache: "no-store"` y `redirect: "error"`.
+- **Anti-CSRF.** Toda petición que no sea `GET` lleva `Origin: <NUKYRO_ORIGIN>` y
+  `X-Nukyro-Request: 1`. Sin ellas el backend responde `403 forbidden`. `NUKYRO_ORIGIN` del frontend
+  debe ser el mismo con el que se levantó el backend.
+- Los errores responden `{ "error": { "code": "...", "message": "..." } }`. Se decide con `code`:
+  `unauthorized` (401), `forbidden` (403), `account_blocked` (403), `email_not_verified` (403),
+  `documents_required` (409), `validation_error` o `http_error` (422), `internal_error` (500).
+- No hay texto libre del participante y el cliente no calcula consecuencias: muestra lo que devuelve
+  la API.
 
-## Tokens
+## Identidad: sin cuenta y con cuenta
 
-Respuesta de login, registro, invitado y renovación (`AuthTokens`):
+La app funciona igual con cuenta y sin cuenta. El BFF guarda dos cookies httpOnly, `SameSite=Lax`,
+`path=/` y `Secure` en producción:
 
-```json
-{
-  "tokenType": "Bearer",
-  "accessToken": "…",
-  "expiresIn": 900,
-  "refreshToken": "…",
-  "refreshExpiresIn": 604800
-}
-```
+| Cookie | Qué guarda | Duración |
+| --- | --- | --- |
+| `SESSION_COOKIE_NAME` | El `id_token` de la cuenta | Hasta que vence el token, y nunca más de una hora desde que se emitió (el backend rechaza tokens de más de una hora). Se borra un minuto antes. |
+| `<nombre>_participant` | El secreto del participante sin cuenta (la cookie `__Host-nukyro_participant` del backend) | 30 días, renovados cada vez que el backend renueva la suya |
 
-`expiresIn` y `refreshExpiresIn` van en segundos y fijan la expiración de cada cookie.
+### Sin cuenta
 
-## Endpoints
+1. "Continuar sin cuenta" lleva a Instrucciones. Todavía no se crea nada.
+2. En Instrucciones se marcan las tres casillas (18 años o más, Aviso de privacidad y Términos) y el
+   BFF llama a `POST /participants` con las versiones de `GET /entry`.
+3. El backend responde con su cookie `__Host-nukyro_participant`. El BFF lee el `Set-Cookie`, guarda el
+   secreto en su propia cookie y lo reenvía como `Cookie` en cada llamada. Si el backend la renueva o
+   la borra, el BFF hace lo mismo.
 
-| Método y ruta | Sesión | Petición | Respuesta correcta | Errores que el BFF distingue |
-| --- | --- | --- | --- | --- |
-| `POST /auth/login` | No | `{ email, password }` | `200` `AuthTokens` | `401 invalid_credentials`, `422 validation_failed` |
-| `POST /auth/register` | No | `{ email, password, privacyNoticeRead }` | `201` `AuthTokens` | `409 email_taken`, `422 validation_failed` |
-| `POST /auth/guest` | No | `{}` | `201` `AuthTokens` | — |
-| `POST /auth/refresh` | No | `{ refreshToken }` | `200` `AuthTokens` (puede rotar el refresh token) | `401 invalid_refresh_token` |
-| `POST /auth/logout` | Sí | `{ refreshToken }` | `204` sin cuerpo | — (el BFF borra las cookies aunque falle) |
-| `GET /auth/me` | Sí | — | `200` `SessionResponse` | `401 invalid_token` |
+### Con cuenta
 
-`SessionResponse`:
+El backend no recibe correo ni contraseña: recibe el `id_token` del proveedor de identidad en
+`Authorization: Bearer`. `src/lib/server/identity-provider.ts` es el único módulo que conoce al
+proveedor (`IDENTITY_PROVIDER`):
 
-```json
-{
-  "account": { "kind": "user", "id": "u_123", "email": "ana@correo.com" },
-  "journey": { "status": "not-started" }
-}
-```
+| Proveedor | Cuándo | Cómo |
+| --- | --- | --- |
+| `mock` | Por omisión con `MOCK_BACKEND=true` | Cuentas en memoria con contraseña, para el desarrollo y las pruebas. |
+| `dev-issuer` | Por omisión con el backend real | El emisor simulado del backend (`POST <IDENTITY_ISSUER_URL>/token` con `sub`, `email` y `nickname`). El `sub` sale del correo, así que el mismo correo es siempre la misma cuenta. **No comprueba contraseñas**: es solo para desarrollo local. |
+| `cognito` | Producción | Pendiente hasta que exista un user pool. Hoy responde "no configurado". |
 
-- `account.kind` es `"user"` (cuenta registrada) o `"guest"` (sin `email`, para "Continuar sin
-  cuenta").
-- `journey.status` es `"not-started"`, `"in-progress"` o `"finished"` y decide el estado de la
-  Bienvenida.
+Después de obtener el token:
 
-## Cómo guarda la sesión el BFF
+1. `POST /account/login` con el token y, si la hay, la cookie del participante. El backend crea la
+   cuenta (o la sincroniza), vincula el progreso de ese navegador (`linked: true`) y borra la cookie
+   anónima; el BFF borra la suya.
+2. El BFF guarda el token en su cookie. No hay renovación: el emisor simulado no da refresh token. Cuando
+   el token vence, la cookie desaparece y las páginas del recorrido mandan al login.
+3. Si `has_participant` es `false`, la cuenta acepta las tres casillas en Instrucciones
+   (`POST /participants` con el token). Hasta entonces, `GET /sessions` responde `401`.
+4. "Cerrar sesión" solo borra las cookies: el backend no guarda sesiones de cuenta.
 
-- Dos cookies httpOnly: `SESSION_COOKIE_NAME` (access token) y `<nombre>_refresh` (refresh token).
-  Ambas con `SameSite=Lax`, `path=/`, `Secure` en producción y `maxAge` igual a la vida de su
-  token (`expiresIn` / `refreshExpiresIn`).
-- Nada de la sesión va a `localStorage`, al HTML ni a props de componentes cliente. `/api/session`
-  solo responde `{ status, email?, journey? }`.
-- "Continuar sin cuenta" pide `POST /auth/guest` y guarda una sesión de invitado; así todas las
-  páginas del recorrido exigen sesión (`src/proxy.ts`).
-- Si la cookie del access token ya caducó pero queda la del refresh, `src/proxy.ts` manda a
-  `/api/auth/refresh`, que renueva, comprueba con `/auth/me` y vuelve a la página.
+### Qué ven el navegador y las vistas
 
-## Pendiente de acordar
+`/api/session` y las vistas solo reciben un `SessionSummary` (`src/lib/session-summary.ts`), nunca el
+token ni el secreto:
 
-- Recuperación de contraseña.
-- Endpoints del recorrido (respuestas del pretest, decisiones del caso, postest y resumen).
+- `{ status: "anonymous" }`: no hay cookies.
+- `{ status: "participant", journey }`: sin cuenta.
+- `{ status: "user", email, nickname, hasParticipant, journey }`: con cuenta (`GET /account`).
+- `{ status: "error" }`: el backend no respondió.
+
+`journey` sale de `GET /sessions`: `not-started` si no hay sesiones, `finished` si la más reciente
+está `completed` y `in-progress` en cualquier otro estado (`started`, `in_scenario`,
+`outcome_reached`).
+
+Una credencial que el backend rechaza (`401`) se borra en las Server Actions y los Route Handlers. En
+un render no se pueden escribir cookies: la sesión se lee como "anonymous" y la siguiente acción la
+borra.
+
+## Rutas protegidas
+
+`src/proxy.ts` solo mira las cookies. Pretest, caso, postest, transferencia y resumen piden una de
+las dos; sin ninguna, mandan a `/login?next=<ruta>`. Bienvenida, Login, Registro e Instrucciones
+son públicas.
+
+## Rutas del backend que usa la app
+
+| Método y ruta | Quién | Uso |
+| --- | --- | --- |
+| `GET /entry` | Cualquiera | Documentos vigentes con su versión, datos del Aviso y escenarios publicados |
+| `POST /participants` | Cookie o token | Las tres aceptaciones; crea al participante |
+| `POST /account/login` | Token | Crea o sincroniza la cuenta y vincula el progreso del navegador |
+| `GET /account` | Token | Apodo, correo y preferencias, para el menú |
+| `GET /sessions` | Cookie o token | Sesiones del participante; `401` si todavía no hay participante |
+| `POST /sessions` | Cookie o token | Inicia una sesión (`scenario_key`, `self_reported_first`) |
+| `GET /sessions/{id}` y `POST .../advance`, `.../decisions` | Cookie o token | Simulador |
+| `GET/PUT/POST .../assessments/{kind}` | Cookie o token | Pretest, postest, transferencia y comprensión causal |
+| `GET .../summary`, `GET/POST .../survey` | Cookie o token | Resumen y encuesta |
+
+Las rutas de sesiones, evaluaciones, resumen y encuesta se conectan por fases (ver
+`docs/figma/views-inventory.md`).
+
+## Correr la app contra el backend local
+
+1. En el repositorio del backend: `scripts/gen-env .env` y
+   `NUKYRO_ORIGIN=http://localhost:3000 docker compose -f compose.yaml -f compose.test.yaml up -d --build --wait proxy`.
+2. Copia la CA de Caddy: `docker compose cp proxy:/data/caddy/pki/authorities/local/root.crt ./caddy-root.crt`
+   (no la subas a git) y el puerto del emisor: `docker compose -f compose.yaml -f compose.test.yaml port issuer 8080`.
+3. En el `.env` del frontend: `MOCK_BACKEND=false`, `BACKEND_URL=https://localhost:8443`,
+   `NUKYRO_ORIGIN=http://localhost:3000` e `IDENTITY_ISSUER_URL=http://127.0.0.1:<puerto>`.
+4. Arranca Next con la CA: `NODE_EXTRA_CA_CERTS=<ruta>/caddy-root.crt npm run dev`. El navegador no
+   necesita HTTPS: solo el servidor de Next habla con el backend.
+
+## Pendiente
+
+- Cognito real (registro con verificación de correo, recuperación de contraseña y renovación del
+  token). Va en `identity-provider.ts` sin tocar las vistas.
+- "Mis datos" (descargar, borrar y oponerse a estadísticas): el backend ya tiene las rutas.

@@ -9,7 +9,7 @@ import { signUp } from "./actions";
 import { RegisterView } from "./RegisterView";
 
 vi.mock("next/navigation", () => navigationMock);
-vi.mock("./actions", () => ({ signIn: vi.fn(), signUp: vi.fn(), continueAsGuest: vi.fn() }));
+vi.mock("./actions", () => ({ signIn: vi.fn(), signUp: vi.fn(), continueWithoutAccount: vi.fn() }));
 
 // Built at runtime: sample values only, never real credentials.
 const PASSWORD = "a".repeat(10);
@@ -20,18 +20,20 @@ describe("RegisterView", () => {
     vi.mocked(signUp).mockReset();
   });
 
-  it("renders the register card with the notice unchecked", () => {
+  it("renders the register card with the nickname field", () => {
     render(<RegisterView />);
     const desktop = layout("desktop");
     expect(desktop.getByRole("heading", { name: "Crea tu cuenta" })).toBeInTheDocument();
     expect(desktop.getByText("REGISTRO EN NUKYRO")).toBeInTheDocument();
-    expect(desktop.getByRole("checkbox", { name: /He leído el/ })).not.toBeChecked();
+    expect(desktop.getByLabelText("Apodo")).toHaveValue("");
+    expect(desktop.queryByRole("checkbox")).not.toBeInTheDocument();
     expect(layout("mobile").getByText("Tu experiencia comienza aquí")).toBeInTheDocument();
   });
 
   it("asks for a password of at least 8 characters", async () => {
     render(<RegisterView />);
     const desktop = layout("desktop");
+    await userEvent.type(desktop.getByLabelText("Apodo"), "Ana");
     await userEvent.type(desktop.getByLabelText("Correo electrónico"), "ana@correo.com");
     await userEvent.type(desktop.getByLabelText("Contraseña"), "corta");
     await userEvent.click(desktop.getByRole("button", { name: "Crear cuenta" }));
@@ -39,16 +41,17 @@ describe("RegisterView", () => {
     expect(signUp).not.toHaveBeenCalled();
   });
 
-  it("creates the account without reading the notice (it is optional)", async () => {
+  it("creates the account with its nickname", async () => {
     render(<RegisterView />);
     const mobile = layout("mobile");
+    await userEvent.type(mobile.getByLabelText("Apodo"), "Ana");
     await userEvent.type(mobile.getByLabelText("Correo electrónico"), "ana@correo.com");
     await userEvent.type(mobile.getByLabelText("Contraseña"), PASSWORD);
     await userEvent.click(mobile.getByRole("button", { name: "Crear cuenta" }));
     expect(signUp).toHaveBeenCalledWith({
+      nickname: "Ana",
       email: "ana@correo.com",
       password: PASSWORD,
-      noticeRead: false,
       next: undefined,
     });
   });
@@ -59,6 +62,7 @@ describe("RegisterView", () => {
     });
     render(<RegisterView />);
     const desktop = layout("desktop");
+    await userEvent.type(desktop.getByLabelText("Apodo"), "Ana");
     await userEvent.type(desktop.getByLabelText("Correo electrónico"), "ana@correo.com");
     await userEvent.type(desktop.getByLabelText("Contraseña"), PASSWORD);
     await userEvent.click(desktop.getByRole("button", { name: "Crear cuenta" }));

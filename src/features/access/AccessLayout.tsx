@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useTransition, type FormEvent, type ReactNode } from "react";
 
 import { Icon } from "@/components/icons/Icon";
 import { DesktopFrame } from "@/components/layout/DesktopFrame";
@@ -17,8 +17,7 @@ import { PrivacyNoticeButton } from "@/features/instructions/PrivacyNoticeButton
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ROUTES } from "@/lib/routes";
 
-import { continueAsGuest } from "./actions";
-import { nextDestination } from "./nextDestination";
+import { continueWithoutAccount } from "./actions";
 
 const MOBILE_LINK =
   "outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue";
@@ -68,8 +67,8 @@ function FormError({ message, className }: { message?: string; className?: strin
 }
 
 /**
- * "Continuar sin cuenta": starts a guest session (Server Action) and goes back to the page the
- * user came from.
+ * "Continuar sin cuenta": goes to the instructions, where the participant without an account
+ * accepts the three documents and the backend gives this browser its cookie.
  */
 function ContinueWithoutAccount({
   variant,
@@ -79,26 +78,16 @@ function ContinueWithoutAccount({
   className?: string;
 }) {
   const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string>();
   return (
-    <>
-      <Button
-        type="button"
-        variant={variant}
-        className={className}
-        disabled={pending}
-        onClick={() =>
-          startTransition(async () => {
-            setError(undefined);
-            const result = await continueAsGuest(nextDestination());
-            if (result?.formError) setError(result.formError);
-          })
-        }
-      >
-        Continuar sin cuenta
-      </Button>
-      <FormError message={error} className="justify-center" />
-    </>
+    <Button
+      type="button"
+      variant={variant}
+      className={className}
+      disabled={pending}
+      onClick={() => startTransition(() => continueWithoutAccount())}
+    >
+      Continuar sin cuenta
+    </Button>
   );
 }
 

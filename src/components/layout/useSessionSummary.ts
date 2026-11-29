@@ -41,8 +41,8 @@ export function accountDescription(summary: SessionSummary | null): string {
     case undefined:
       return "Comprobando tu sesión…";
     case "user":
-      return `Sesión iniciada como ${summary.email}.`;
-    case "guest":
+      return `Sesión iniciada como ${summary.nickname} (${summary.email}).`;
+    case "participant":
       return "Participas sin cuenta desde este navegador.";
     case "error":
       return "No pudimos comprobar tu sesión.";

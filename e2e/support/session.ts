@@ -1,37 +1,28 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
 
-import { issueMockTokens } from "../../src/lib/server/mock-tokens";
+import { newMockParticipantSecret } from "../../src/lib/server/mock-identity";
 
 import { E2E_ORIGIN, E2E_SESSION_COOKIE } from "./env";
 
-export const COOKIE_NAMES = { access: E2E_SESSION_COOKIE, refresh: `${E2E_SESSION_COOKIE}_refresh` };
-
-/** Tokens of a guest session of the simulated backend ("Continuar sin cuenta"). */
-export function guestTokens() {
-  return issueMockTokens({ sub: `g_e2e_${Math.random().toString(36).slice(2)}`, kind: "guest" });
-}
+/** Cookies of the BFF: the identity token of an account and the participant secret. */
+export const COOKIE_NAMES = { identity: E2E_SESSION_COOKIE, participant: `${E2E_SESSION_COOKIE}_participant` };
 
 function cookie(name: string, value: string) {
   return { name, value, url: E2E_ORIGIN, httpOnly: true, sameSite: "Lax" as const };
 }
 
-/** Starts the context with both session cookies, as after "Continuar sin cuenta". */
-export async function addGuestSession(context: BrowserContext): Promise<void> {
-  const tokens = guestTokens();
-  await context.addCookies([
-    cookie(COOKIE_NAMES.access, tokens.accessToken),
-    cookie(COOKIE_NAMES.refresh, tokens.refreshToken),
-  ]);
-}
-
-/** Only the refresh cookie, as when the access cookie expired with its token. */
-export async function addRefreshCookieOnly(context: BrowserContext, refreshToken: string): Promise<void> {
-  await context.addCookies([cookie(COOKIE_NAMES.refresh, refreshToken)]);
+/**
+ * Starts the context as a participant without an account, as after "Continuar sin cuenta" and the
+ * three acceptances. The simulated backend accepts any secret made by `newMockParticipantSecret`.
+ */
+export async function addParticipantSession(context: BrowserContext): Promise<void> {
+  await context.addCookies([cookie(COOKIE_NAMES.participant, newMockParticipantSecret())]);
 }
 
 export async function sessionCookies(context: BrowserContext) {
   const cookies = await context.cookies(E2E_ORIGIN);
-  return cookies.filter((item) => item.name === COOKIE_NAMES.access || item.name === COOKIE_NAMES.refresh);
+  const names: string[] = Object.values(COOKIE_NAMES);
+  return cookies.filter((item) => names.includes(item.name));
 }
 
 /** A new email for each test, so parallel tests never share an account. */

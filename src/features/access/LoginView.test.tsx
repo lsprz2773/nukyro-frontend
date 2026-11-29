@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { layout } from "@/test/layout";
 import { navigationMock, routerMock } from "@/test/next-navigation";
 
-import { continueAsGuest, signIn } from "./actions";
+import { continueWithoutAccount, signIn } from "./actions";
 import { LoginView } from "./LoginView";
 
 vi.mock("next/navigation", () => navigationMock);
-vi.mock("./actions", () => ({ signIn: vi.fn(), signUp: vi.fn(), continueAsGuest: vi.fn() }));
+vi.mock("./actions", () => ({ signIn: vi.fn(), signUp: vi.fn(), continueWithoutAccount: vi.fn() }));
 
 // Built at runtime: sample values only, never real credentials.
 const PASSWORD = "a".repeat(10);
@@ -18,7 +18,7 @@ describe("LoginView", () => {
   beforeEach(() => {
     routerMock.push.mockClear();
     vi.mocked(signIn).mockReset();
-    vi.mocked(continueAsGuest).mockReset();
+    vi.mocked(continueWithoutAccount).mockReset();
   });
 
   it("renders the desktop and mobile designs", () => {
@@ -87,10 +87,10 @@ describe("LoginView", () => {
     expect(await desktop.findByRole("alert")).toHaveTextContent("No pudimos conectar con el servidor.");
   });
 
-  it("continues without an account with a guest session", async () => {
+  it("continues without an account through the instructions", async () => {
     render(<LoginView />);
     await userEvent.click(layout("desktop").getByRole("button", { name: "Continuar sin cuenta" }));
-    expect(continueAsGuest).toHaveBeenCalledWith(undefined);
+    expect(continueWithoutAccount).toHaveBeenCalledTimes(1);
   });
 
   it("shows and hides the password on mobile", async () => {

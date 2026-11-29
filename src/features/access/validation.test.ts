@@ -30,18 +30,28 @@ describe("access form validation", () => {
 });
 
 describe("register validation", () => {
-  it("asks for an email and a password of at least 8 characters", () => {
-    expect(validateRegister({ email: "", password: "", noticeRead: false })).toEqual({
+  it("asks for a nickname, an email and a password of at least 8 characters", () => {
+    expect(validateRegister({ nickname: "", email: "", password: "" })).toEqual({
+      nickname: "Escribe cómo quieres que te llamemos.",
       email: "Escribe tu correo electrónico.",
       password: "Crea una contraseña.",
     });
-    expect(validateRegister({ email: "ana@correo.com", password: SHORT, noticeRead: false })).toEqual({
+    expect(validateRegister({ nickname: "Ana", email: "ana@correo.com", password: SHORT })).toEqual({
       password: "Usa al menos 8 caracteres.",
     });
   });
 
-  it("does not require reading the privacy notice", () => {
-    const errors = validateRegister({ email: "ana@correo.com", password: LONG_ENOUGH, noticeRead: false });
+  it("limits the nickname to the 40 characters the backend accepts", () => {
+    expect(validateRegister({ nickname: "a".repeat(41), email: "ana@correo.com", password: LONG_ENOUGH })).toEqual({
+      nickname: "Usa como máximo 40 caracteres.",
+    });
+    expect(validateRegister({ nickname: "  ", email: "ana@correo.com", password: LONG_ENOUGH }).nickname).toBe(
+      "Escribe cómo quieres que te llamemos.",
+    );
+  });
+
+  it("accepts a complete account", () => {
+    const errors = validateRegister({ nickname: "Ana", email: "ana@correo.com", password: LONG_ENOUGH });
     expect(hasErrors(errors)).toBe(false);
   });
 });
