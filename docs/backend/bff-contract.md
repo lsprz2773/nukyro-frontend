@@ -57,8 +57,19 @@ Respuesta de login, registro, invitado y renovación (`AuthTokens`):
 - `journey.status` es `"not-started"`, `"in-progress"` o `"finished"` y decide el estado de la
   Bienvenida.
 
+## Cómo guarda la sesión el BFF
+
+- Dos cookies httpOnly: `SESSION_COOKIE_NAME` (access token) y `<nombre>_refresh` (refresh token).
+  Ambas con `SameSite=Lax`, `path=/`, `Secure` en producción y `maxAge` igual a la vida de su
+  token (`expiresIn` / `refreshExpiresIn`).
+- Nada de la sesión va a `localStorage`, al HTML ni a props de componentes cliente. `/api/session`
+  solo responde `{ status, email?, journey? }`.
+- "Continuar sin cuenta" pide `POST /auth/guest` y guarda una sesión de invitado; así todas las
+  páginas del recorrido exigen sesión (`src/proxy.ts`).
+- Si la cookie del access token ya caducó pero queda la del refresh, `src/proxy.ts` manda a
+  `/api/auth/refresh`, que renueva, comprueba con `/auth/me` y vuelve a la página.
+
 ## Pendiente de acordar
 
-- Si `/auth/guest` se queda (depende de cómo funcione "Continuar sin cuenta").
 - Recuperación de contraseña.
 - Endpoints del recorrido (respuestas del pretest, decisiones del caso, postest y resumen).
