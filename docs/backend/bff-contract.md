@@ -120,6 +120,25 @@ El backend guarda todas las sesiones y no tiene una "actual". El BFF trabaja con
   conserva en el backend (no hay ruta para descartarla), pero ya no se reanuda.
 - "Reanudar" de la Bienvenida va a la etapa del último hito de la sesión más reciente.
 
+### Evaluaciones
+
+`src/features/assessments/actions.ts` sirve a las cuatro evaluaciones: `saveAnswer` guarda cada
+respuesta al elegirla (`PUT .../answers/{question_key}`) y `submitAssessment` la envía una vez
+(`POST .../submit`). Las páginas leen la evaluación en el servidor (`src/lib/server/assessments.ts`)
+para retomar las respuestas guardadas. El backend nunca manda las respuestas correctas y el cliente
+no califica. Un `409` significa que todavía no es el turno de esa evaluación (el pretest antes del
+caso; postest, transferencia y causal después del desenlace y en ese orden).
+
+### Introducción al caso
+
+"Comenzar caso" sale del nodo `intro` con `POST /sessions/{id}/advance` (Server Action `startCase`).
+El backend lo rechaza (`409`) mientras el pretest no esté enviado.
+
+### Páginas que leen el backend
+
+Muestran "Cargando…" mientras leen (`src/components/feedback/PageStatus.tsx`) y, si el backend no
+responde, la página de error de `src/app/error.tsx` con "Reintentar".
+
 ### Aviso vigente
 
 `GET /api/notice` (Route Handler) devuelve el Aviso y los Términos de `GET /entry`, ya resumidos para

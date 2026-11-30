@@ -12,12 +12,13 @@ import {
   type LoginRequest,
   type LoginResponse,
   type SessionRequest,
-  type SessionResponse,
-  type SessionState,
   type SessionsResponse,
 } from "./contracts";
 import { decodeMockIdToken, isMockParticipantSecret, newMockParticipantSecret } from "./mock-identity";
-import { MOCK_INTRO_NODE, MOCK_NODES, MOCK_SCENARIO } from "./mock-scenario";
+import { MOCK_SCENARIO } from "./mock-scenario";
+import { isSessionId, newMockSession, sessionRoute, sessionView, type MockSession } from "./mock-sessions";
+
+export type { MockSession } from "./mock-sessions";
 
 /**
  * Simulated backend (`MOCK_BACKEND=true`). It answers the paths of ./contracts.ts the way
@@ -66,15 +67,6 @@ interface MockAccount {
   newsletter_opt_in: boolean;
   surveys_opt_in: boolean;
   participantId?: string;
-}
-
-/** A session of the simulated backend. The phases are kept as the state they lead to. */
-export interface MockSession {
-  id: string;
-  startedAt: string;
-  isFirst: boolean;
-  state: SessionState;
-  nodeKey: string;
 }
 
 interface MockState {
@@ -281,23 +273,6 @@ function getAccount(init: RequestInit): Response {
   return json(200, { email, nickname, newsletter_opt_in, surveys_opt_in } satisfies AccountResponse);
 }
 
-const PHASES: SessionState[] = ["started", "in_scenario", "outcome_reached", "completed"];
-
-/** `SessionOut` of a session, as the backend shows it. */
-export function sessionView(session: MockSession): SessionResponse {
-  const node = MOCK_NODES[session.nodeKey] ?? MOCK_INTRO_NODE;
-  const reached = PHASES.slice(0, PHASES.indexOf(session.state) + 1);
-  return {
-    id: session.id,
-    scenario: { ...MOCK_SCENARIO },
-    started_at: session.startedAt,
-    is_first_session: session.isFirst,
-    state: session.state,
-    phases: reached.map((phase) => ({ phase, at: session.startedAt })),
-    current_node: { key: node.key, type: node.type, title: node.title, body: node.body },
-  };
-}
-
 /** The participant cookie is renewed on every call made with it, as the backend does. */
 function renewOf(caller: Caller): string | undefined {
   return caller.kind === "participant" ? setParticipant(caller.secret) : undefined;
@@ -329,13 +304,7 @@ function startSession(init: RequestInit): Response {
   if (participant instanceof Response) return participant;
   if (body.scenario_key !== MOCK_SCENARIO.key) return failure(404, "not_found");
   const list = state().sessions.get(participant) ?? [];
-  const session: MockSession = {
-    id: randomUUID(),
-    startedAt: new Date().toISOString(),
-    isFirst: list.length === 0,
-    state: "started",
-    nodeKey: MOCK_INTRO_NODE.key,
-  };
+  const session = newMockSession(list.length === 0);
   state().sessions.set(participant, [...list, session]);
   return json(201, sessionView(session), renewOf(caller));
 }
@@ -362,8 +331,27 @@ export async function mockBackend(path: string, init: RequestInit): Promise<Resp
     case `POST ${ENDPOINTS.sessions}`:
       return startSession(init);
     default:
-      return failure(404, "not_found");
+      return oneSession(method, path, init);
   }
+}
+
+const SESSION_PATH = new RegExp("^" + ENDPOINTS.sessions + "/([^/]+)(/.*)?$");
+
+/** Routes of one session: `/sessions/{id}`, its simulator and its evaluations. */
+function oneSession(method: string, path: string, init: RequestInit): Response {
+  const match = SESSION_PATH.exec(path);
+  if (!match) return failure(404, "not_found");
+  const caller = callerOf(init);
+  const participant = participantOf(caller);
+  if (participant instanceof Response) return participant;
+  const id = decodeURIComponent(match[1]);
+  const session = isSessionId(id)
+    ? state().sessions.get(participant)?.find((item) => item.id === id)
+    : undefined;
+  // Another participant's session looks the same as one that does not exist.
+  if (!session) return failure(404, "not_found");
+  const answer = sessionRoute(method, match[2] ?? "", session, readBody(init));
+  return json(answer.status, answer.body, renewOf(caller));
 }
 
 /** Test helper: stores a session for a participant secret or an account subject. */
@@ -378,14 +366,7 @@ export function addMockSession(
       : undefined;
   if (!participant) throw new Error("Unknown participant.");
   const list = state().sessions.get(participant) ?? [];
-  const session: MockSession = {
-    id: randomUUID(),
-    startedAt: new Date().toISOString(),
-    isFirst: list.length === 0,
-    state: "started",
-    nodeKey: MOCK_INTRO_NODE.key,
-    ...overrides,
-  };
+  const session = newMockSession(list.length === 0, overrides);
   state().sessions.set(participant, [...list, session]);
   return session;
 }
