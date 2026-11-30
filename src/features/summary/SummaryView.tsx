@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
@@ -14,16 +14,26 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TextLink } from "@/components/ui/TextLink";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ClosingDesktopFrame, ClosingMobileFrame, CLOSING_STAGES } from "@/features/closing/ClosingLayout";
+import { cn } from "@/lib/cn";
 import { ROUTES, type Route } from "@/lib/routes";
+import { useIsDesktop } from "@/lib/useIsDesktop";
 
-import { SUMMARY, TIP, type SummaryContent, type SummaryState } from "./content";
+import { skipSurvey } from "./actions";
+import { TIP, type SummaryContent } from "./content";
+import type { SurveyData } from "./survey";
+import { SurveyDialog } from "./SurveyDialog";
 
 const REVISIT = "Puedes volver a consultar este resumen desde esta sesión.";
+const ILLUSTRATIVE = "Ejemplo ilustrativo";
+export const SURVEY_THANKS = "Gracias por responder la encuesta de utilidad. Tus respuestas quedaron registradas.";
 
-/** "Encuesta de utilidad · Voluntaria": shown until it is skipped. */
+/** "Encuesta de utilidad · Voluntaria": shown until it is answered or skipped. */
 interface Survey {
   visible: boolean;
-  /** "Responder encuesta". */
+  canSkip: boolean;
+  /** The answers were sent: a thank-you note takes the place of the survey. */
+  thanked: boolean;
+  /** "Responder encuesta": opens the survey window. */
   answer: () => void;
   /** "Omitir": hides the survey and moves the focus to the main action. */
   skip: () => void;
@@ -32,7 +42,7 @@ interface Survey {
 interface ViewProps {
   content: SummaryContent;
   survey: Survey;
-  /** Main action ("Volver al inicio" / "Continuar evaluación"), focused after skipping. */
+  /** Main action ("Volver al inicio" / "Continuar evaluación"), focused after the survey. */
   actionRef: RefObject<HTMLAnchorElement | null>;
 }
 
@@ -58,12 +68,44 @@ function Score({ label, value }: { label: string; value: string }) {
   );
 }
 
+/**
+ * Short account of "Decisiones y consecuencias": how many, the justifications and the first
+ * consequences with what caused them. Each decision in detail is in "Tu recorrido".
+ */
+function DecisionsDetail({
+  decisions,
+  compact = false,
+}: {
+  decisions: SummaryContent["decisions"];
+  compact?: boolean;
+}) {
+  const text = compact ? "text-sm leading-5 text-brand-stone" : "text-[15px] leading-[22px] text-body";
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <p className={cn("w-full", text)}>{decisions.text}</p>
+      {decisions.justifications && <p className={cn("w-full", text)}>{decisions.justifications}</p>}
+      {decisions.consequences.length > 0 && (
+        <ul aria-label="Consecuencias" className="flex w-full flex-col gap-2">
+          {decisions.consequences.map((consequence, index) => (
+            <li key={`${index}-${consequence.title}`} className="flex flex-col gap-0.5 rounded-[10px] bg-page px-3 py-2">
+              <span className="text-sm leading-5 font-semibold text-brand-deep">{consequence.title}</span>
+              {consequence.causes && (
+                <span className="text-[13px] leading-[19px] text-brand-stone">{consequence.causes}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {decisions.more && <p className={cn("w-full", text)}>{decisions.more}</p>}
+    </div>
+  );
+}
+
 /** Figma 280:922, 280:1082 and 280:1245 · "Vista 12 — Resumen" (desktop). */
 export function SummaryDesktop({ content, survey, actionRef }: ViewProps) {
   return (
     <ClosingDesktopFrame eyebrow="CIERRE · CASO DE BECAS" title="Tu aprendizaje" stage={CLOSING_STAGES.summary}>
       <ViewCard width={920}>
-        {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
         <StageBanner image="/images/case-scholarship.png" nukyo={content.nukyo} />
         <TipBubble>{TIP}</TipBubble>
         <div className="flex w-full flex-col items-center gap-2 text-center">
@@ -94,7 +136,10 @@ export function SummaryDesktop({ content, survey, actionRef }: ViewProps) {
               <Score {...content.pretest} />
               <Score {...content.posttest} />
             </div>
-            <p className="w-full text-sm leading-[21px] text-body">{content.change.desktop}</p>
+            <p className="w-full text-sm leading-[21px] text-body">
+              {content.change}
+              {content.illustrative && ` · ${ILLUSTRATIVE}`}
+            </p>
           </ResultCard>
         </div>
         <div className="flex w-full items-start gap-4">
@@ -105,6 +150,7 @@ export function SummaryDesktop({ content, survey, actionRef }: ViewProps) {
             </StatusBadge>
           </ResultCard>
           <ResultCard icon="list" title="Decisiones y consecuencias">
+            <DecisionsDetail decisions={content.decisions} />
             <p className="w-full text-[15px] leading-[22px] text-body">{content.causal.text}</p>
             <StatusBadge tone={content.causal.badge.tone} icon={content.causal.badge.icon}>
               {content.causal.badge.text}
@@ -114,6 +160,11 @@ export function SummaryDesktop({ content, survey, actionRef }: ViewProps) {
             </TextLink>
           </ResultCard>
         </div>
+        {survey.thanked && (
+          <Notice tone="success" icon="check" role="status">
+            {SURVEY_THANKS}
+          </Notice>
+        )}
         {survey.visible && (
           <section
             aria-label="Encuesta de utilidad"
@@ -124,15 +175,18 @@ export function SummaryDesktop({ content, survey, actionRef }: ViewProps) {
               <h3 className="text-base font-semibold text-brand-deep">Encuesta de utilidad · Voluntaria</h3>
               <p className="text-sm text-body">Omitir no impide continuar.</p>
             </div>
+            {survey.canSkip && (
+              <button
+                type="button"
+                onClick={survey.skip}
+                className="shrink-0 rounded-lg p-2 text-[15px] font-semibold text-brand-blue outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue"
+              >
+                Omitir
+              </button>
+            )}
             <button
               type="button"
-              onClick={survey.skip}
-              className="shrink-0 rounded-lg p-2 text-[15px] font-semibold text-brand-blue outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue"
-            >
-              Omitir
-            </button>
-            <button
-              type="button"
+              aria-haspopup="dialog"
               onClick={survey.answer}
               className="flex shrink-0 items-center justify-center gap-2 rounded-xl border-[1.5px] border-brand-blue bg-white py-2.5 pr-4 pl-3.5 text-sm font-semibold text-brand-blue outline-none hover:bg-soft focus-visible:shadow-[inset_0_0_0_3px_#202038]"
             >
@@ -221,14 +275,14 @@ export function SummaryMobile({ content, survey, actionRef }: ViewProps) {
       <MobileCard>
         <div className="flex w-full flex-col gap-3">
           <MobileTitle>Antes y después</MobileTitle>
-          <Pill>Ejemplo ilustrativo</Pill>
+          {content.illustrative && <Pill>{ILLUSTRATIVE}</Pill>}
         </div>
         <div className="flex w-full items-center gap-3">
           <MobileScore {...content.pretest} />
           <MobileScore {...content.posttest} />
         </div>
         <p className="w-full rounded-lg bg-brand-pale p-2 font-display text-sm leading-5 font-bold text-indigo">
-          {content.change.mobile}
+          {content.change}
         </p>
       </MobileCard>
       <MobileCard className="gap-2">
@@ -244,7 +298,13 @@ export function SummaryMobile({ content, survey, actionRef }: ViewProps) {
           <Pill>{content.causal.mobile}</Pill>
         </div>
         <p className="w-full text-sm leading-5 text-brand-stone">{content.causal.text}</p>
+        <DecisionsDetail decisions={content.decisions} compact />
       </MobileCard>
+      {survey.thanked && (
+        <p role="status" className="w-full rounded-xl bg-[#e8f6ee] p-3 text-sm leading-5 text-[#174d33]">
+          ✓ {SURVEY_THANKS}
+        </p>
+      )}
       {survey.visible && (
         <MobileCard className="gap-1.5">
           <div className="flex w-full flex-col gap-3">
@@ -254,18 +314,21 @@ export function SummaryMobile({ content, survey, actionRef }: ViewProps) {
           <div className="flex w-full flex-col items-start gap-3 text-sm leading-5">
             <button
               type="button"
+              aria-haspopup="dialog"
               onClick={survey.answer}
               className="w-full rounded text-left font-display font-bold text-brand-blue outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Responder encuesta →
             </button>
-            <button
-              type="button"
-              onClick={survey.skip}
-              className="w-full rounded text-left text-brand-stone outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue"
-            >
-              Omitir · No impide continuar
-            </button>
+            {survey.canSkip && (
+              <button
+                type="button"
+                onClick={survey.skip}
+                className="w-full rounded text-left text-brand-stone outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue"
+              >
+                Omitir · No impide continuar
+              </button>
+            )}
           </div>
         </MobileCard>
       )}
@@ -282,29 +345,66 @@ export function SummaryMobile({ content, survey, actionRef }: ViewProps) {
   );
 }
 
-export function SummaryView({ initialState = "available" }: { initialState?: SummaryState }) {
-  // TODO(backend): the state comes from the results of the session.
-  const content = SUMMARY[initialState];
-  const [surveyVisible, setSurveyVisible] = useState(true);
+interface SummaryViewProps {
+  content: SummaryContent;
+  /** The usefulness survey the backend offers, or `null` when it is not offered. */
+  survey?: SurveyData | null;
+}
+
+export function SummaryView({ content, survey = null }: SummaryViewProps) {
+  const [surveyVisible, setSurveyVisible] = useState(survey !== null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [thanked, setThanked] = useState(false);
+  // Each request moves the focus to the main action once.
+  const [focusRequest, setFocusRequest] = useState(0);
+  const isDesktop = useIsDesktop();
   const desktopAction = useRef<HTMLAnchorElement>(null);
   const mobileAction = useRef<HTMLAnchorElement>(null);
 
-  function skip() {
-    // TODO(backend): record that the survey was skipped.
-    setSurveyVisible(false);
+  // Once the survey goes away the focus moves to the main action of the visible layout. It runs
+  // after the window gave the focus back to its trigger, which is no longer on the page.
+  useEffect(() => {
+    if (focusRequest === 0) return;
     const target = desktopAction.current?.offsetParent ? desktopAction.current : mobileAction.current;
     target?.focus();
+  }, [focusRequest]);
+
+  function skip() {
+    setSurveyVisible(false);
+    setFocusRequest((count) => count + 1);
+    // The backend records nothing: the BFF only stops offering it in this browser.
+    if (survey?.sessionId) void skipSurvey({ sessionId: survey.sessionId }).catch(() => undefined);
   }
 
-  function answer() {
-    // TODO(backend): open the usefulness survey (its link comes from the backend).
+  function submitted() {
+    setDialogOpen(false);
+    setSurveyVisible(false);
+    setThanked(true);
+    setFocusRequest((count) => count + 1);
   }
 
-  const survey: Survey = { visible: surveyVisible, answer, skip };
+  const state: Survey = {
+    visible: surveyVisible,
+    canSkip: survey?.canSkip ?? false,
+    thanked,
+    answer: () => setDialogOpen(true),
+    skip,
+  };
   return (
-    <ResponsiveView
-      desktop={<SummaryDesktop content={content} survey={survey} actionRef={desktopAction} />}
-      mobile={<SummaryMobile content={content} survey={survey} actionRef={mobileAction} />}
-    />
+    <>
+      <ResponsiveView
+        desktop={<SummaryDesktop content={content} survey={state} actionRef={desktopAction} />}
+        mobile={<SummaryMobile content={content} survey={state} actionRef={mobileAction} />}
+      />
+      {survey && (
+        <SurveyDialog
+          open={dialogOpen}
+          onClose={() => setDialogOpen(false)}
+          onSubmitted={submitted}
+          variant={isDesktop ? "desktop" : "mobile"}
+          survey={survey}
+        />
+      )}
+    </>
   );
 }

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createCookieStore } from "@/test/cookies";
 
-import { loadFinalEvaluation } from "./final-evaluations";
+import { finalEvaluationStatuses, loadFinalEvaluation } from "./final-evaluations";
 import { addMockSession, resetMockBackend, type MockSession } from "./mock-backend";
 import { newMockParticipantSecret } from "./mock-identity";
 
@@ -57,5 +57,31 @@ describe("final evaluations in order (simulated backend)", () => {
     session({ state: "outcome_reached", submitted: { pretest: true, posttest: true } });
     await expect(loadFinalEvaluation("posttest")).rejects.toThrow("NEXT_REDIRECT /transfer");
     expect((await loadFinalEvaluation("transfer")).kind).toBe("transfer");
+  });
+});
+
+describe("status of the final evaluations (simulated backend)", () => {
+  let participant: string;
+
+  beforeEach(() => {
+    vi.stubEnv("MOCK_BACKEND", "true");
+    vi.stubEnv("SESSION_COOKIE_NAME", "s");
+    resetMockBackend();
+    participant = newMockParticipantSecret();
+    vi.mocked(cookies).mockResolvedValue(createCookieStore({ s_participant: participant }) as never);
+  });
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("lists them in order, the ones not in their turn yet as not sent", async () => {
+    const { id } = addMockSession(
+      { secret: participant },
+      { state: "outcome_reached", nodeKey: "OUT_SOLID", submitted: { pretest: true, posttest: true } },
+    );
+    expect(await finalEvaluationStatuses(id)).toEqual([
+      { kind: "posttest", submitted: true },
+      { kind: "transfer", submitted: false },
+      { kind: "causal", submitted: false },
+    ]);
   });
 });

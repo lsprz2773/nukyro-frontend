@@ -44,3 +44,11 @@ export function nukyoForNode(type: NodeType | (string & {}), { selected = false 
       return NUKYO_IDLE;
   }
 }
+
+/**
+ * Summary: the results are ready (`wink`, also when one score is missing and the comparison
+ * waits), or a final evaluation is still pending (`exclaim`).
+ */
+export function nukyoForSummary(state: "available" | "pending" | "comparison-pending"): NukyoState {
+  return state === "pending" ? NUKYO_PENDING : NUKYO_DONE;
+}

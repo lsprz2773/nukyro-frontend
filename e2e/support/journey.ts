@@ -78,3 +78,18 @@ export async function answerFinalEvaluation(view: Locator, finishLabel: string):
     await view.getByRole("button", { name: /Siguiente (pregunta|situación)/ }).click();
   }
 }
+
+/**
+ * From the outcome to the summary: the postest, the transfer (with its confirmation window) and
+ * the causal evaluation, each with its first alternatives.
+ */
+export async function completeFinalEvaluations(page: Page, view: Locator): Promise<void> {
+  await page.goto("/posttest");
+  await answerFinalEvaluation(view, "Finalizar postest");
+  await expectPath(page, "/transfer");
+  await answerFinalEvaluation(view, "Finalizar evaluación");
+  await page.getByRole("dialog", { name: "¿Finalizar la evaluación?" }).getByRole("button", { name: "Confirmar envío" }).click();
+  await expectPath(page, "/causal");
+  await answerFinalEvaluation(view, "Finalizar evaluación");
+  await expectPath(page, "/summary");
+}
