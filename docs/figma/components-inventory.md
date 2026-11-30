@@ -41,7 +41,7 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 31 | 10 · Resultados / Explicaciones y fundamentos | Result Summary | — | 25:59 | Aprobado | Pendiente |  |  |
 | 32 | 10 · Resultados / Explicaciones y fundamentos | Explanation Accordion | — | 25:62 | Aprobado | Pendiente |  |  |
 | 33 | 10 · Resultados / Explicaciones y fundamentos | Reference Item | — | 25:65 | Aprobado | En proceso | `src/features/instructions/NoticeDetail.tsx` | Apartados del aviso completo |
-| 34 | 11 · Identidad / Nodi Message | Nodi Message | Awaiting official asset | 19:88 | Pendiente de activo oficial | En proceso | `src/components/nukyo/NukyoAvatar.tsx`, `src/components/nukyo/NukyoTip.tsx` | Se usa el personaje Nukyo (`src/lib/nukyo`). Estados fijos por vista; TODO(backend) para la lógica de estados |
+| 34 | 11 · Identidad / Nodi Message | Nodi Message | Awaiting official asset | 19:88 | Pendiente de activo oficial | En proceso | `src/components/nukyo/NukyoAvatar.tsx`, `src/components/nukyo/NukyoTip.tsx` | Se usa el personaje Nukyo (`src/lib/nukyo`). El estado sale de lo que responde el backend con `src/lib/nukyo-state.ts` (sin campo propio en la API). Conectado en Bienvenida e Instrucciones; las demás vistas se conectan por fases |
 | 35 | 12 · Notificaciones / Toast y Alert | Toast | — | 19:96 | Aprobado | Pendiente |  |  |
 | 36 | 12 · Notificaciones / Toast y Alert | Alert | — | 19:99 | Aprobado | Pendiente |  |  |
 | 37 | 13 · Estados de sistema / Diálogos y carga | Confirmation Dialog | — | 25:71 | Aprobado | En proceso | `src/components/ui/Modal.tsx`, `src/features/welcome/NewSessionDialog.tsx` | Ventana de las vistas (escritorio y móvil) con foco atrapado, Esc y velo para cerrar |
@@ -79,7 +79,7 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 17 | Imagen de la etapa · marcador | Escritorio | Terminado | `src/components/ui/StageBanner.tsx` | Fondo lila con ícono cuando la etapa no tiene imagen. El círculo de Nukyo mide 128 px (Figma 100) a pedido de Luis, centrado en el borde inferior de la imagen |
 | 18 | Botón secundario · borde azul | Escritorio | Terminado | `src/components/ui/Button.tsx` (`variant="outline"`) |  |
 | 19 | Botón secundario · lila | Móvil | Terminado | `src/components/ui/Button.tsx` (`variant="soft"`) |  |
-| 20 | Casilla · aviso de privacidad | Ambas | Terminado | `src/components/ui/Checkbox.tsx` | Sin marcar y marcada. Ya no está en el registro: el backend pide tres aceptaciones (18 años, Aviso y Términos) y se mueven a Instrucciones (fase 2) |
+| 20 | Casilla · aviso de privacidad | Ambas | Terminado | `src/components/ui/Checkbox.tsx` | Sin marcar y marcada. Ya no está en el registro. En Instrucciones se usa para las tres aceptaciones del backend (18 años o más, Aviso y Términos), en `src/features/instructions/AcceptanceBoxes.tsx` |
 | 21 | Tarjeta de acceso (login y registro) | Ambas | Terminado | `src/features/access/AccessLayout.tsx` | Estructura compartida por las vistas de acceso |
 | 22 | Tarjeta · actividad (Analizar, Decidir, Revisar) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Escritorio: tarjeta gris con ícono; móvil: fila con ícono en caja lila |
 | 23 | Acciones de sesión (bloque por estado) | Ambas | Terminado | `src/features/welcome/WelcomeView.tsx` | Sin sesión, en curso, terminada, comprobando y error |
