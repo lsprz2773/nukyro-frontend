@@ -12,30 +12,39 @@ import { ButtonLink } from "@/components/ui/Button";
 import { FeatureCard } from "@/components/ui/FeatureCard";
 import { StageBanner } from "@/components/ui/StageBanner";
 import { TipBubble } from "@/components/ui/TipBubble";
+import { NUKYO_DONE } from "@/lib/nukyo-state";
 import { ROUTES } from "@/lib/routes";
 
 import { BlockTitle, CardHeading, CaseDesktopFrame, CaseMobileFrame, CasePhoto } from "./CaseLayout";
 import { OUTCOME, STAGES } from "./content";
+import { SAMPLE_OUTCOME, type Effect, type Outcome } from "./views-data";
+
+export { outcomeOf, type Outcome } from "./views-data";
+
+const NO_EFFECTS = "En tu recorrido no ocurrieron sucesos adicionales: el desenlace resume tus decisiones.";
 
 /** Figma 279:1179 · "Vista 08 — Desenlace del caso" (desktop). */
-export function OutcomeDesktop() {
+export function OutcomeDesktop({ outcome }: { outcome: Outcome }) {
   return (
     <CaseDesktopFrame title="Desenlace del caso" stage={STAGES.outcome}>
       <ViewCard width={920}>
-        {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner image="/images/case-scholarship.png" nukyo="idle" />
+        <StageBanner image="/images/case-scholarship.png" nukyo={outcome.illustrative ? "idle" : NUKYO_DONE} />
         <TipBubble>{OUTCOME.tip}</TipBubble>
-        <CardHeading eyebrow={OUTCOME.eyebrow} title={OUTCOME.title}>
-          {OUTCOME.text}
+        <CardHeading eyebrow={OUTCOME.eyebrow} title={outcome.title}>
+          {outcome.text}
         </CardHeading>
         <BlockTitle>Efectos sobre el caso</BlockTitle>
-        <ul className="flex w-full items-start gap-4">
-          {OUTCOME.effects.map((effect) => (
-            <FeatureCard key={effect.title} icon={effect.icon} title={effect.title}>
-              {effect.text}
-            </FeatureCard>
-          ))}
-        </ul>
+        {outcome.effects.length > 0 ? (
+          <ul className="flex w-full items-start gap-4">
+            {outcome.effects.map((effect) => (
+              <FeatureCard key={effect.title} icon={effect.icon} title={effect.title}>
+                {effect.text}
+              </FeatureCard>
+            ))}
+          </ul>
+        ) : (
+          <p className="w-full text-[15px] leading-[22px] text-body">{NO_EFFECTS}</p>
+        )}
         <div className="flex w-full items-center justify-end">
           <ButtonLink href={ROUTES.journey}>Ver mi recorrido</ButtonLink>
         </div>
@@ -45,7 +54,7 @@ export function OutcomeDesktop() {
 }
 
 /** "Consecuencia · …" of the mobile outcome, collapsible ("Desplegar · Ver detalle de efectos"). */
-function EffectItem({ effect }: { effect: (typeof OUTCOME.effects)[number] }) {
+function EffectItem({ effect }: { effect: Effect }) {
   const [open, setOpen] = useState(true);
   const textId = useId();
   return (
@@ -84,7 +93,7 @@ function EffectItem({ effect }: { effect: (typeof OUTCOME.effects)[number] }) {
 }
 
 /** Figma 180:3886 · "Móvil · Vista 08 — Desenlace del caso". */
-export function OutcomeMobile() {
+export function OutcomeMobile({ outcome }: { outcome: Outcome }) {
   return (
     <CaseMobileFrame
       stage={STAGES.outcome}
@@ -99,20 +108,24 @@ export function OutcomeMobile() {
         </span>
         <div className="flex min-w-px flex-1 flex-col gap-2">
           <p className="text-xs leading-[17px] font-bold text-brand-blue">{OUTCOME.eyebrow}</p>
-          <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">{OUTCOME.title}</h2>
-          <p className="text-base leading-[23px] text-brand-stone">{OUTCOME.text}</p>
+          <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">{outcome.title}</h2>
+          <p className="text-base leading-[23px] text-brand-stone">{outcome.text}</p>
         </div>
       </section>
       <div className="flex w-full flex-col gap-3">
         <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">Efectos sobre el caso</h2>
-        <ul className="flex w-full flex-col gap-3">
-          {OUTCOME.effects.map((effect) => (
-            <EffectItem key={effect.title} effect={effect} />
-          ))}
-        </ul>
+        {outcome.effects.length > 0 ? (
+          <ul className="flex w-full flex-col gap-3">
+            {outcome.effects.map((effect) => (
+              <EffectItem key={effect.title} effect={effect} />
+            ))}
+          </ul>
+        ) : (
+          <p className="w-full text-base leading-[23px] text-brand-stone">{NO_EFFECTS}</p>
+        )}
       </div>
       <div className="flex w-full flex-col gap-3">
-        <NukyoTip>{OUTCOME.tip}</NukyoTip>
+        <NukyoTip state={outcome.illustrative ? "idle" : NUKYO_DONE}>{OUTCOME.tip}</NukyoTip>
         <ButtonLink href={ROUTES.journey} variant="gradient">
           Ver mi recorrido
         </ButtonLink>
@@ -121,7 +134,10 @@ export function OutcomeMobile() {
   );
 }
 
-export function OutcomeView() {
-  // TODO(backend): the outcome depends on the decisions of the session.
-  return <ResponsiveView desktop={<OutcomeDesktop />} mobile={<OutcomeMobile />} />;
+/**
+ * Outcome of the case. `outcome` is the outcome node the backend reached with the session's
+ * decisions (the client never computes it); without it, the design's sample copy.
+ */
+export function OutcomeView({ outcome = SAMPLE_OUTCOME }: { outcome?: Outcome }) {
+  return <ResponsiveView desktop={<OutcomeDesktop outcome={outcome} />} mobile={<OutcomeMobile outcome={outcome} />} />;
 }
