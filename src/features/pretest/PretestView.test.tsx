@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { layout } from "@/test/layout";
 import { navigationMock } from "@/test/next-navigation";
 
-import { QUESTIONS, SIMULATED_SEND_MS } from "./content";
+import { SAMPLE_QUESTIONS, SIMULATED_SEND_MS } from "./content";
 import { PretestView } from "./PretestView";
 
 vi.mock("next/navigation", () => navigationMock);
@@ -26,7 +26,7 @@ describe("PretestView", () => {
     await userEvent.click(desktop.getByRole("radio", { name: /Que permita conocer/ }));
     expect(desktop.getByRole("radio", { name: /Que permita conocer/ })).toBeChecked();
     await userEvent.click(desktop.getByRole("button", { name: "Siguiente pregunta" }));
-    expect(desktop.getByRole("heading", { name: QUESTIONS[1].title })).toBeInTheDocument();
+    expect(desktop.getByRole("heading", { name: SAMPLE_QUESTIONS[1].title })).toBeInTheDocument();
     await userEvent.click(desktop.getByRole("button", { name: "Anterior" }));
     expect(desktop.getByRole("radio", { name: /Que permita conocer/ })).toBeChecked();
   });
@@ -46,7 +46,7 @@ describe("PretestView", () => {
     expect(desktop.getByText("5 de 5 respondidas · Ejemplo ilustrativo")).toBeInTheDocument();
     expect(desktop.getByText("C · Para la finalidad informada.")).toBeInTheDocument();
     await userEvent.click(desktop.getByRole("button", { name: "Editar la respuesta 2" }));
-    expect(desktop.getByRole("heading", { name: QUESTIONS[1].title })).toBeInTheDocument();
+    expect(desktop.getByRole("heading", { name: SAMPLE_QUESTIONS[1].title })).toBeInTheDocument();
   });
 
   it("sends the evaluation and confirms it (Enviando y Evaluación enviada)", () => {

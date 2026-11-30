@@ -1,30 +1,24 @@
 /**
  * Initial evaluation ("Vista 03 — Evaluación inicial", Figma 277:795…277:1316 / 180:3073…180:3493).
  *
- * Questions 1 and 5 and every answer shown in the review screen come from Figma. The other options
- * of questions 2–4 are sample content written to complete the flow ("Contenido ilustrativo").
- * TODO(backend): load the real questions and save the answers.
+ * The real questions come from the backend (`GET .../assessments/pretest`, see src/lib/assessment.ts).
+ * `SAMPLE_QUESTIONS` only feeds the development preview (`?state=`): questions 1 and 5 and every
+ * answer shown in the review screen come from Figma, the other options of questions 2–4 are
+ * sample content written to complete the flow ("Contenido ilustrativo").
  */
+import type { AssessmentQuestion, Answers, OptionLetter } from "@/lib/assessment";
 
-export const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
-export type OptionLetter = (typeof OPTION_LETTERS)[number];
+export { OPTION_LETTERS, answeredCount, optionIndex } from "@/lib/assessment";
+export type { Answers, OptionLetter } from "@/lib/assessment";
 
-export interface PretestOption {
-  /** Full text shown in the question. */
-  text: string;
-  /** Short text shown in the review screen. */
-  short: string;
-}
-
-export interface PretestQuestion {
-  /** Question as asked. */
+/** Sample question of the preview, with the short texts of the Figma review screen. */
+interface SampleQuestion {
   title: string;
-  /** Short title shown in the review screen. */
   short: string;
-  options: readonly [PretestOption, PretestOption, PretestOption, PretestOption];
+  options: readonly { text: string; short: string }[];
 }
 
-export const QUESTIONS: readonly PretestQuestion[] = [
+const SAMPLE: readonly SampleQuestion[] = [
   {
     title: "¿Qué significa que un sistema de IA sea transparente?",
     short: "¿Qué significa que una IA sea transparente?",
@@ -137,18 +131,16 @@ export const QUESTIONS: readonly PretestQuestion[] = [
   },
 ];
 
+/** Questions of the preview, with keys like the ones the backend sends. */
+export const SAMPLE_QUESTIONS: readonly AssessmentQuestion[] = SAMPLE.map((question, index) => ({
+  key: `sample${index + 1}`,
+  title: question.title,
+  short: question.short,
+  options: question.options.map((option, letter) => ({ key: "abcd"[letter], ...option })),
+}));
+
 /** Answers of the Figma example (review screen): 1·A, 2·C, 3·B, 4·D, 5·B. */
-export const SAMPLE_ANSWERS: readonly OptionLetter[] = ["A", "C", "B", "D", "B"];
-
-export type Answers = ReadonlyArray<OptionLetter | undefined>;
-
-export function answeredCount(answers: Answers): number {
-  return answers.filter(Boolean).length;
-}
-
-export function optionIndex(letter: OptionLetter): number {
-  return OPTION_LETTERS.indexOf(letter);
-}
+export const SAMPLE_ANSWERS: Answers = ["A", "C", "B", "D", "B"] satisfies OptionLetter[];
 
 /** Screens of the flow. `question` shows `index`; the rest follow the review. */
 export type PretestScreen = "question" | "review" | "sending" | "error" | "sent";
@@ -166,5 +158,5 @@ export type PretestState = (typeof PRETEST_STATES)[number];
 
 export const STAGE = { current: 3, total: 12 } as const;
 
-/** How long the simulated sending lasts (no backend yet). */
+/** How long the simulated sending of the preview lasts. */
 export const SIMULATED_SEND_MS = 1500;

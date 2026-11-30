@@ -1,29 +1,100 @@
 "use client";
 
 import Image from "next/image";
+import { useState, useTransition } from "react";
 
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
 import { ViewCard } from "@/components/layout/ViewCard";
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { FeatureCard } from "@/components/ui/FeatureCard";
 import { StageBanner } from "@/components/ui/StageBanner";
 import { TipBubble } from "@/components/ui/TipBubble";
+import type { NukyoState } from "@/lib/nukyo";
+import { NUKYO_BUSY, NUKYO_ERROR, NUKYO_IDLE } from "@/lib/nukyo-state";
 import { ROUTES } from "@/lib/routes";
 
+import { startCase } from "./actions";
 import { CardHeading, CaseDesktopFrame, CaseMobileFrame, CasePhoto } from "./CaseLayout";
 import { INTRO, STAGES } from "./content";
 
+/** The case of the current session, from the backend. */
+export interface CaseIntro {
+  sessionId: string;
+  /** `scenario.introduction`: the context of the case. */
+  context: string;
+  /** Key of the current node while it is still the `intro`; `null` once the case started. */
+  introNodeKey: string | null;
+}
+
+interface CaseStart {
+  context: string;
+  pending: boolean;
+  error?: string;
+  nukyo: NukyoState;
+  /** "Comenzar caso" leaves the intro node; otherwise it is a link to the simulator. */
+  start?: () => void;
+}
+
+/**
+ * "Comenzar caso". With the backend it leaves the `intro` node (Server Action `startCase`); once
+ * the case started, or in the preview, it only goes to the simulator.
+ */
+function useCaseStart(intro?: CaseIntro): CaseStart {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string>();
+  const nukyo = pending ? NUKYO_BUSY : error ? NUKYO_ERROR : NUKYO_IDLE;
+  const context = intro?.context || INTRO.context;
+  if (!intro?.introNodeKey) return { context, pending, error, nukyo };
+  const { sessionId, introNodeKey } = intro;
+  return {
+    context,
+    pending,
+    error,
+    nukyo,
+    start() {
+      setError(undefined);
+      startTransition(async () => {
+        // On success the action redirects to the simulator.
+        const result = await startCase({ sessionId, nodeKey: introNodeKey });
+        if (result?.formError) setError(result.formError);
+      });
+    },
+  };
+}
+
+function StartButton({ start, variant }: { start: CaseStart; variant: "primary" | "gradient" }) {
+  if (!start.start) {
+    return (
+      <ButtonLink href={ROUTES.simulator} variant={variant}>
+        Comenzar caso
+      </ButtonLink>
+    );
+  }
+  return (
+    <Button variant={variant} onClick={start.start} disabled={start.pending} aria-busy={start.pending}>
+      {start.pending ? "Preparando el caso…" : "Comenzar caso"}
+    </Button>
+  );
+}
+
+function StartError({ start }: { start: CaseStart }) {
+  return (
+    <p role="alert" className="w-full text-sm font-semibold text-brand-deep empty:hidden">
+      {start.error ?? ""}
+    </p>
+  );
+}
+
 /** Figma 279:395 · "Vista 04 — Introducción al caso" (desktop). */
-export function CaseIntroDesktop() {
+export function CaseIntroDesktop({ start }: { start: CaseStart }) {
   return (
     <CaseDesktopFrame title="Introducción al caso" stage={STAGES.intro}>
       <ViewCard width={920}>
-        {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner image="/images/case-scholarship.png" nukyo="idle" />
+        <StageBanner image="/images/case-scholarship.png" nukyo={start.nukyo} />
         <TipBubble className="max-w-[682px]">{INTRO.tip}</TipBubble>
         <CardHeading eyebrow="SIMULADOR · CASO DE BECAS" title="Introducción al caso">
-          {INTRO.context}
+          {start.context}
         </CardHeading>
         <ul className="flex w-full items-start gap-4">
           {INTRO.keys.map((key) => (
@@ -32,8 +103,9 @@ export function CaseIntroDesktop() {
             </FeatureCard>
           ))}
         </ul>
+        <StartError start={start} />
         <div className="flex w-full items-center justify-end">
-          <ButtonLink href={ROUTES.simulator}>Comenzar caso</ButtonLink>
+          <StartButton start={start} variant="primary" />
         </div>
       </ViewCard>
     </CaseDesktopFrame>
@@ -41,7 +113,7 @@ export function CaseIntroDesktop() {
 }
 
 /** Figma 180:3559 · "Móvil · Vista 04 — Introducción al caso". */
-export function CaseIntroMobile() {
+export function CaseIntroMobile({ start }: { start: CaseStart }) {
   return (
     <CaseMobileFrame stage={STAGES.intro} title="Introducción al" highlight="caso">
       <CasePhoto />
@@ -49,7 +121,7 @@ export function CaseIntroMobile() {
         <Image src="/images/activity-analyze.png" alt="" width={21} height={21} className="shrink-0" />
         <div className="flex min-w-px flex-1 flex-col gap-3 p-1 text-brand-deep">
           <h2 className="font-display text-lg leading-[26px] font-bold">Contexto:</h2>
-          <p className="text-base leading-[23px]">{INTRO.context}</p>
+          <p className="text-base leading-[23px]">{start.context}</p>
         </div>
       </section>
       <ul className="flex w-full flex-col gap-3 pt-4">
@@ -69,15 +141,19 @@ export function CaseIntroMobile() {
         ))}
       </ul>
       <div className="flex w-full flex-col gap-3 pt-4">
-        <NukyoTip>{INTRO.tip}</NukyoTip>
-        <ButtonLink href={ROUTES.simulator} variant="gradient">
-          Comenzar caso
-        </ButtonLink>
+        <NukyoTip state={start.nukyo}>{INTRO.tip}</NukyoTip>
+        <StartError start={start} />
+        <StartButton start={start} variant="gradient" />
       </div>
     </CaseMobileFrame>
   );
 }
 
-export function CaseIntroView() {
-  return <ResponsiveView desktop={<CaseIntroDesktop />} mobile={<CaseIntroMobile />} />;
+/**
+ * Introduction to the case. `intro` comes from the current session of the backend; without it
+ * (development preview) the copy of the design is shown and the button is a plain link.
+ */
+export function CaseIntroView({ intro }: { intro?: CaseIntro }) {
+  const start = useCaseStart(intro);
+  return <ResponsiveView desktop={<CaseIntroDesktop start={start} />} mobile={<CaseIntroMobile start={start} />} />;
 }

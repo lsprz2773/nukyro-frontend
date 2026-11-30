@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
 import { STEP_TITLE } from "@/lib/useFocusStepTitle";
 
-import { OPTION_LETTERS, QUESTIONS, STAGE, answeredCount, optionIndex } from "./content";
+import { OPTION_LETTERS, STAGE, answeredCount, optionIndex } from "./content";
 import { TIPS, NO_HINTS } from "./copy";
 import type { Pretest } from "./usePretest";
 
@@ -39,9 +39,9 @@ function Heading({ eyebrow, title, subtitle }: { eyebrow: string; title: string;
 function QuestionDots({ pretest }: { pretest: Pretest }) {
   return (
     <ol aria-label="Avance de preguntas" className="flex items-center gap-2">
-      {QUESTIONS.map((question, i) => (
+      {pretest.questions.map((question, i) => (
         <li
-          key={question.title}
+          key={question.key}
           aria-current={i === pretest.index ? "step" : undefined}
           aria-label={`Pregunta ${i + 1}${pretest.answers[i] ? ", respondida" : ""}`}
           className={cn(
@@ -58,13 +58,22 @@ function QuestionDots({ pretest }: { pretest: Pretest }) {
   );
 }
 
+/** The chosen answer could not be saved in the backend and was undone. */
+function SaveFailed({ pretest }: { pretest: Pretest }) {
+  return (
+    <p aria-live="polite" className="w-full text-center text-sm font-semibold text-brand-deep empty:hidden">
+      {pretest.saveFailed ? "No pudimos guardar tu respuesta. Elígela de nuevo." : ""}
+    </p>
+  );
+}
+
 function QuestionScreen({ pretest }: { pretest: Pretest }) {
-  const question = QUESTIONS[pretest.index];
+  const question = pretest.questions[pretest.index];
   const name = `pretest-desktop-${pretest.index}`;
   return (
     <>
       <Heading
-        eyebrow={`ANTES DE CONOCER EL CASO · PREGUNTA ${pretest.index + 1} DE ${QUESTIONS.length}`}
+        eyebrow={`ANTES DE CONOCER EL CASO · PREGUNTA ${pretest.index + 1} DE ${pretest.questions.length}`}
         title={question.title}
         subtitle="Responde según tus conocimientos actuales. Selecciona una opción."
       />
@@ -116,6 +125,7 @@ function QuestionScreen({ pretest }: { pretest: Pretest }) {
           );
         })}
       </div>
+      <SaveFailed pretest={pretest} />
       <p className="w-full text-center text-sm leading-[21px] text-brand-stone">{NO_HINTS}</p>
       <div className="flex w-full items-center justify-between">
         {pretest.index === 0 ? (
@@ -151,14 +161,14 @@ function ReviewScreen({ pretest }: { pretest: Pretest }) {
       />
       <p className="flex items-center gap-1.5 rounded-[14px] bg-[#e8f6ee] py-[5px] pr-2.5 pl-2 text-[13px] font-semibold text-[#1f7a4d]">
         <Icon name="check" size={14} />
-        {answeredCount(pretest.answers)} de {QUESTIONS.length} respondidas · Ejemplo ilustrativo
+        {answeredCount(pretest.answers)} de {pretest.questions.length} respondidas{pretest.illustrative ? " · Ejemplo ilustrativo" : ""}
       </p>
       <ol className="flex w-full flex-col gap-2.5">
-        {QUESTIONS.map((question, i) => {
+        {pretest.questions.map((question, i) => {
           const letter = pretest.answers[i];
           return (
             <li
-              key={question.title}
+              key={question.key}
               className="flex w-full items-center gap-3 rounded-xl bg-page py-3.5 pr-2.5 pl-[18px]"
             >
               <div className="flex min-w-px flex-1 flex-col gap-0.5 text-[15px]">
