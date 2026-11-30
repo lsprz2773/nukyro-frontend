@@ -72,6 +72,13 @@ describe("InstructionsView", () => {
     });
   });
 
+  it("waits for the session before taking the acceptances (loading)", () => {
+    render(<InstructionsView loading />);
+    const desktop = layout("desktop");
+    for (const box of desktop.getAllByRole("checkbox")) expect(box).toBeDisabled();
+    expect(desktop.getByRole("button", { name: "Preparando tu sesión…" })).toBeDisabled();
+  });
+
   it("starts directly when the documents were already accepted, and can start a new session", async () => {
     render(<InstructionsView notice={NOTICE} needsAcceptance={false} forceNew />);
     const mobile = layout("mobile");

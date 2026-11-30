@@ -198,6 +198,9 @@ menú móvil), solo cuando hay un participante.
 4. Arranca Next con la CA: `NODE_EXTRA_CA_CERTS=<ruta>/caddy-root.crt npm run dev`. El navegador no
    necesita HTTPS: solo el servidor de Next habla con el backend.
 
+La prueba de punta a punta contra este entorno (`npm run e2e:backend`) y los problemas de Windows al
+levantarlo están en [`e2e-backend.md`](e2e-backend.md).
+
 ## Pendiente
 
 - Cognito real (registro con verificación de correo, recuperación de contraseña y renovación del

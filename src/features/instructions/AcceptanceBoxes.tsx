@@ -51,6 +51,8 @@ export function AcceptanceBoxes({
   return (
     <fieldset
       aria-labelledby={titleId}
+      // While the session is read or the journey starts, the boxes cannot change.
+      disabled={start.pending}
       className={
         variant === "desktop"
           ? "flex w-full flex-col gap-1 rounded-[14px] border border-line bg-page px-[18px] py-4"
