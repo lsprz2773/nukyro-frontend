@@ -40,7 +40,9 @@ export async function currentSession(options: { canWriteCookies: boolean }): Pro
  * Where "Reanudar" goes: the stage of the session's last confirmed milestone.
  * - `started`: the pretest is still pending.
  * - `in_scenario`: the case, from its introduction while the current node is still `intro`.
- * - `outcome_reached`: the outcome, from where the final evaluations follow.
+ * - `outcome_reached`: the outcome, from where the final evaluations follow. "Reanudar" and the
+ *   redirects use `resumeDestination` (./final-evaluations.ts), which goes straight to the final
+ *   evaluation still pending.
  * - `completed`: the summary.
  */
 export function resumePathOf(session: Pick<SessionResponse, "state" | "current_node">): string {

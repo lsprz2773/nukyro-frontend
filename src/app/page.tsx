@@ -5,6 +5,7 @@ import { WELCOME_STATES, welcomeStateOf, type WelcomeState } from "@/features/we
 import { WelcomeView } from "@/features/welcome/WelcomeView";
 import { isPreviewEnabled } from "@/lib/preview";
 import { getViewSession } from "@/lib/server/auth";
+import { resumeDestination } from "@/lib/server/final-evaluations";
 import { currentSession, resumePathOf } from "@/lib/server/journey";
 
 export const metadata: Metadata = {
@@ -38,7 +39,7 @@ async function SessionWelcome({ searchParams }: { searchParams: PageProps<"/">["
       key={initial}
       initialState={initial}
       account={session.status === "user" ? { email: session.email } : undefined}
-      resumeHref={current ? resumePathOf(current) : undefined}
+      resumeHref={current ? await resumeDestination(current).catch(() => resumePathOf(current)) : undefined}
       live
     />
   );
