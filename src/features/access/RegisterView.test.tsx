@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => navigationMock);
 vi.mock("./actions", () => ({ signIn: vi.fn(), signUp: vi.fn(), continueWithoutAccount: vi.fn() }));
 
 // Built at runtime: sample values only, never real credentials.
-const PASSWORD = "a".repeat(10);
+const PASSWORD = "Aa1".repeat(4);
 
 describe("RegisterView", () => {
   beforeEach(() => {
@@ -30,14 +30,14 @@ describe("RegisterView", () => {
     expect(layout("mobile").getByText("Tu experiencia comienza aquí")).toBeInTheDocument();
   });
 
-  it("asks for a password of at least 8 characters", async () => {
+  it("asks for a password of at least 10 characters", async () => {
     render(<RegisterView />);
     const desktop = layout("desktop");
     await userEvent.type(desktop.getByLabelText("Apodo"), "Ana");
     await userEvent.type(desktop.getByLabelText("Correo electrónico"), "ana@correo.com");
     await userEvent.type(desktop.getByLabelText("Contraseña"), "corta");
     await userEvent.click(desktop.getByRole("button", { name: "Crear cuenta" }));
-    expect(desktop.getByText("Usa al menos 8 caracteres.")).toBeInTheDocument();
+    expect(desktop.getByText("Usa al menos 10 caracteres.")).toBeInTheDocument();
     expect(signUp).not.toHaveBeenCalled();
   });
 

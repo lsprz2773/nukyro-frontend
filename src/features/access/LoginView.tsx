@@ -1,11 +1,14 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
 import { PasswordToggle, TextField } from "@/components/ui/TextField";
 import { TextLink } from "@/components/ui/TextLink";
 import { ROUTES } from "@/lib/routes";
 
 import { AccessDesktop, AccessMobile, MobileForgotPassword, type AccessCopy } from "./AccessLayout";
+import { loginNoticeOf } from "./notices";
 import { useLoginForm, type LoginForm } from "./useLoginForm";
 
 const COPY: AccessCopy = {
@@ -21,13 +24,14 @@ const COPY: AccessCopy = {
 };
 
 /** Figma 276:395 · "Acceso — Login · Correo y contraseña" (desktop). */
-export function LoginDesktop({ form }: { form: LoginForm }) {
+export function LoginDesktop({ form, notice }: { form: LoginForm; notice?: string }) {
   return (
     <AccessDesktop
       copy={COPY}
       onSubmit={form.submit}
       pending={form.pending}
       formError={form.formError}
+      notice={notice}
       fields={
         <>
           <TextField
@@ -54,8 +58,7 @@ export function LoginDesktop({ form }: { form: LoginForm }) {
             onChange={(event) => form.setValue("password", event.target.value)}
             error={form.errors.password}
             labelAction={
-              // TODO(backend): password recovery flow.
-              <TextLink href={ROUTES.login}>¿Olvidaste tu contraseña?</TextLink>
+              <TextLink href={ROUTES.forgotPassword}>¿Olvidaste tu contraseña?</TextLink>
             }
           />
         </>
@@ -65,13 +68,14 @@ export function LoginDesktop({ form }: { form: LoginForm }) {
 }
 
 /** Figma 176:395 · "Móvil · Acceso — Login · Correo y contraseña". */
-export function LoginMobile({ form }: { form: LoginForm }) {
+export function LoginMobile({ form, notice }: { form: LoginForm; notice?: string }) {
   return (
     <AccessMobile
       copy={COPY}
       onSubmit={form.submit}
       pending={form.pending}
       formError={form.formError}
+      notice={notice}
       fields={
         <>
           <TextField
@@ -108,9 +112,30 @@ export function LoginMobile({ form }: { form: LoginForm }) {
   );
 }
 
+/**
+ * `?notice=` after confirming the account or changing the password. It is read in the browser:
+ * reading it on the server would need a `<Suspense>`, and a click on its fallback is lost. On the
+ * server and during hydration there is no notice, so both renders match.
+ */
+function useLoginNotice(): string | undefined {
+  return useSyncExternalStore(
+    noSubscription,
+    () => loginNoticeOf(new URLSearchParams(window.location.search).get("notice")),
+    () => undefined,
+  );
+}
+
+function noSubscription(): () => void {
+  return () => undefined;
+}
+
 export function LoginView() {
   const form = useLoginForm();
+  const notice = useLoginNotice();
   return (
-    <ResponsiveView desktop={<LoginDesktop form={form} />} mobile={<LoginMobile form={form} />} />
+    <ResponsiveView
+      desktop={<LoginDesktop form={form} notice={notice} />}
+      mobile={<LoginMobile form={form} notice={notice} />}
+    />
   );
 }

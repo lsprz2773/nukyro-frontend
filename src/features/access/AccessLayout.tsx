@@ -48,6 +48,8 @@ export interface AccessLayoutProps {
   pending?: boolean;
   /** Backend error that belongs to no field, announced above the submit button. */
   formError?: string;
+  /** Confirmation to announce above the form (code sent, account confirmed…). */
+  notice?: string;
 }
 
 /** Error of the whole form (`role="alert"`, so screen readers announce it). */
@@ -61,6 +63,19 @@ function FormError({ message, className }: { message?: string; className?: strin
       <span aria-hidden="true" className="font-bold text-brand-orange">
         !
       </span>
+      {message}
+    </p>
+  );
+}
+
+/** Confirmation of a step (`role="status"`, announced without interrupting). */
+function FormNotice({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p
+      role="status"
+      className="w-full rounded-xl bg-brand-pale px-4 py-3 text-sm leading-5 text-brand-deep motion-fade:animate-enter"
+    >
       {message}
     </p>
   );
@@ -92,7 +107,7 @@ function ContinueWithoutAccount({
 }
 
 /** Desktop access card (login and register share it). Figma 276:395, 276:501, 276:611. */
-export function AccessDesktop({ copy, onSubmit, fields, pending, formError }: AccessLayoutProps) {
+export function AccessDesktop({ copy, onSubmit, fields, pending, formError, notice }: AccessLayoutProps) {
   return (
     <DesktopFrame
       rail={{ active: "home" }}
@@ -115,6 +130,7 @@ export function AccessDesktop({ copy, onSubmit, fields, pending, formError }: Ac
           </h2>
           <p className="text-[17px] leading-[26px] text-body">{copy.subtitle}</p>
         </div>
+        <FormNotice message={notice} />
         <form noValidate onSubmit={onSubmit} className="flex w-full flex-col gap-4">
           {fields}
           <FormError message={formError} />
@@ -144,7 +160,7 @@ export function AccessDesktop({ copy, onSubmit, fields, pending, formError }: Ac
 }
 
 /** Mobile access screen (login and register share it). Figma 176:395, 180:522, 180:607. */
-export function AccessMobile({ copy, onSubmit, fields, pending, formError }: AccessLayoutProps) {
+export function AccessMobile({ copy, onSubmit, fields, pending, formError, notice }: AccessLayoutProps) {
   return (
     <MobileFrame navigation="Acceso a tu cuenta">
       <MobileHeading
@@ -158,6 +174,7 @@ export function AccessMobile({ copy, onSubmit, fields, pending, formError }: Acc
       />
       <MobileCard>
         <p className="w-full text-base leading-[23px] text-brand-stone">{copy.mobileIntro}</p>
+        <FormNotice message={notice} />
         <form noValidate onSubmit={onSubmit} className="flex w-full flex-col gap-3">
           {fields}
           <FormError message={formError} />
@@ -207,8 +224,7 @@ export function AccessMobile({ copy, onSubmit, fields, pending, formError }: Acc
 /** Mobile "¿Olvidaste tu contraseña?" link, right aligned. */
 export function MobileForgotPassword() {
   return (
-    // TODO(backend): password recovery flow.
-    <Link href={ROUTES.login} className={`self-end text-right text-sm leading-5 text-brand-blue ${MOBILE_LINK}`}>
+    <Link href={ROUTES.forgotPassword} className={`self-end text-right text-sm leading-5 text-brand-blue ${MOBILE_LINK}`}>
       ¿Olvidaste tu contraseña?
     </Link>
   );

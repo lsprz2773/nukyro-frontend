@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { COOKIE_NAMES, sessionCookies, uniqueEmail } from "./support/session";
 
 // Built at runtime: sample values only, never real credentials.
-const PASSWORD = "a".repeat(10);
+const PASSWORD = "Aa1".repeat(4);
 
 async function acceptAll(view: Locator) {
   await view.getByRole("checkbox", { name: "Tengo 18 años o más." }).check();

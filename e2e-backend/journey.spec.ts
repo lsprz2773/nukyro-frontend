@@ -147,7 +147,7 @@ test("an account signs in with the simulated issuer, accepts the documents and s
   const view = visibleLayout(page);
   const email = `e2e.${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 8)}@example.test`;
   // The simulated issuer does not check passwords; a sample value, never a real credential.
-  const password = "a".repeat(10);
+  const password = "Aa1".repeat(4);
 
   await goto(page, "/register?next=/instructions");
   await view.getByLabel("Apodo").fill("Ana");

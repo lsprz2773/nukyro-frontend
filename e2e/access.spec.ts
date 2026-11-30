@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import { sessionCookies, uniqueEmail } from "./support/session";
 
 // Built at runtime: sample values only, never real credentials.
-const PASSWORD = "a".repeat(10);
+const PASSWORD = "Aa1".repeat(4);
 
 test.use({ session: "none" });
 
@@ -82,5 +82,42 @@ test.describe("access · register", () => {
     await expect(view.getByText("Escribe cómo quieres que te llamemos.")).toBeVisible();
     await expect(view.getByLabel("Apodo")).toBeFocused();
     await expect(view.getByLabel("Correo electrónico")).toHaveValue("ana@correo.com");
+  });
+});
+
+test.describe("access · password reset", () => {
+  test("asks for a code by email and signs in with the new password", async ({ page, view }) => {
+    const email = uniqueEmail();
+    await page.goto("/register");
+    await view.getByLabel("Apodo").fill("Ana");
+    await view.getByLabel("Correo electrónico").fill(email);
+    await view.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+    await view.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.context().clearCookies();
+
+    await page.goto("/login");
+    await view.getByRole("link", { name: "¿Olvidaste tu contraseña?" }).click();
+    await expect(page).toHaveURL(/\/forgot-password$/);
+    await expect(view.getByRole("heading", { name: "Recupera tu contraseña" })).toBeVisible();
+    await view.getByLabel("Correo electrónico").fill(email);
+    await view.getByRole("button", { name: "Enviar código" }).click();
+    await expect(view.getByText(/te enviamos un código para crear una contraseña nueva/)).toBeVisible();
+
+    const next = "Bb2".repeat(4);
+    await view.getByLabel("Código de verificación").fill("111111");
+    await view.getByLabel("Contraseña nueva", { exact: true }).fill(next);
+    await view.getByRole("button", { name: "Cambiar contraseña" }).click();
+    await expect(view.getByText("El código no es correcto. Revísalo en tu correo.")).toBeVisible();
+    // The simulated provider always accepts this code (MOCK_RESET_CODE).
+    await view.getByLabel("Código de verificación").fill("000000");
+    await view.getByRole("button", { name: "Cambiar contraseña" }).click();
+    await expect(page).toHaveURL(/\/login\?notice=password-reset$/);
+    await expect(view.getByText("Tu contraseña cambió. Inicia sesión con la nueva.")).toBeVisible();
+
+    await view.getByLabel("Correo electrónico").fill(email);
+    await view.getByLabel("Contraseña", { exact: true }).fill(next);
+    await view.getByRole("button", { name: "Iniciar sesión" }).click();
+    await expect(page).toHaveURL(/\/$/);
   });
 });
