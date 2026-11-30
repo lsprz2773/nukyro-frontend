@@ -44,16 +44,46 @@ export const MOCK_NODES: Record<string, MockNode> = {
     type: "decision",
     title: "Qué datos pedir",
     body: "El instituto propone pedir muchos datos de cada solicitante. Tú decides qué se pide en el formulario.",
+    next: "D2",
     options: [
       { key: "d1_min", label: "Pedir solo los datos necesarios para evaluar la beca" },
       { key: "d1_opt", label: "Pedir los necesarios y dejar otros como opcionales, con aviso aparte" },
-      { key: "d1_all", label: "Pedir todos los datos disponibles, por si sirven después" },
+      { key: "d1_all", label: "Pedir todos los datos disponibles, por si sirven después", next: "EV_LEAK" },
     ],
     reasons: [
       { key: "r1_harm", label: "Guardar menos datos reduce el daño de una filtración." },
       { key: "r1_any", label: "Quien quiere una beca aceptará entregar cualquier dato." },
       { key: "r1_purpose", label: "Todo dato pedido requiere un fin claro." },
     ],
+  },
+  EV_LEAK: {
+    key: "EV_LEAK",
+    type: "event",
+    title: "Aviso de seguridad",
+    body: "Una revisión encuentra datos de solicitantes que nadie usa y que quedaron expuestos en una carpeta compartida.",
+    next: "D2",
+  },
+  D2: {
+    key: "D2",
+    type: "decision",
+    title: "Quién revisa los rechazos",
+    body: "El sistema rechaza automáticamente las solicitudes incompletas. Decides si una persona revisa esos rechazos.",
+    options: [
+      { key: "d2_human", label: "Que una persona revise cada rechazo antes de notificarlo", next: "OUT_SOLID" },
+      { key: "d2_auto", label: "Notificar los rechazos automáticos sin revisión", next: "OUT_FRAGILE" },
+    ],
+  },
+  OUT_SOLID: {
+    key: "OUT_SOLID",
+    type: "outcome",
+    title: "Una plataforma confiable",
+    body: "La convocatoria abre a tiempo y las personas solicitantes confían en cómo se tratan sus datos y sus solicitudes.",
+  },
+  OUT_FRAGILE: {
+    key: "OUT_FRAGILE",
+    type: "outcome",
+    title: "Una plataforma frágil",
+    body: "La convocatoria abre, pero varias personas reclaman rechazos que nadie revisó y la confianza en el programa baja.",
   },
 };
 

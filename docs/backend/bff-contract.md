@@ -134,6 +134,20 @@ caso; postest, transferencia y causal después del desenlace y en ese orden).
 "Comenzar caso" sale del nodo `intro` con `POST /sessions/{id}/advance` (Server Action `startCase`).
 El backend lo rechaza (`409`) mientras el pretest no esté enviado.
 
+### Simulador, desenlace y recorrido
+
+- `/case/simulator` muestra el nodo actual de `GET /sessions/{id}`. En un nodo `decision`,
+  "Confirmar y continuar" llama a `POST .../decisions` con `node_key`, `option_key` y `reason_keys`
+  (Server Action `confirmDecision`). Si el nodo trae `reasons`, hay que elegir al menos una; si no
+  trae, se manda la lista vacía. Repetir la misma decisión devuelve la confirmada (`replayed`).
+- Los nodos `info` y `event` se dejan con `POST .../advance` (Server Action `continueCase`).
+- El cliente nunca calcula consecuencias: después de cada acción muestra el nodo al que movió la
+  sesión el backend, y con el nodo `outcome` va al desenlace.
+- El desenlace es ese nodo `outcome`, con los `events` ocurridos como efectos.
+- `GET /summary` responde `409` hasta que se envían las evaluaciones finales. Por eso el recorrido
+  muestra antes solo lo ocurrido (eventos y desenlace) y, con la sesión terminada, cada decisión con
+  sus razones y su retroalimentación. No hay campo de reflexión libre.
+
 ### Páginas que leen el backend
 
 Muestran "Cargando…" mientras leen (`src/components/feedback/PageStatus.tsx`) y, si el backend no

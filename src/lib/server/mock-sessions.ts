@@ -159,18 +159,115 @@ function submit(session: MockSession, kind: AssessmentKind): MockAnswer {
 
 // --- Simulator ---
 
+/** Moves the session to a node: an event is recorded, and an outcome ends the case. */
+function enter(session: MockSession, nodeKey: string): void {
+  session.nodeKey = nodeKey;
+  const node = MOCK_NODES[nodeKey];
+  if (node?.type === "event") session.events.push({ title: node.title, body: node.body });
+  if (node?.type === "outcome") session.state = "outcome_reached";
+}
+
 function advance(session: MockSession, body: unknown): MockAnswer {
   if (!isRecord(body) || typeof body.from_node_key !== "string" || Object.keys(body).length !== 1) {
     return error(422, "validation_error");
   }
   const node = MOCK_NODES[session.nodeKey];
   if (!MOCK_NODES[body.from_node_key]) return error(422, "http_error");
-  if (body.from_node_key !== session.nodeKey) return error(409, "http_error");
+  if (body.from_node_key !== session.nodeKey) {
+    // Leaving a node it already left again changes nothing.
+    const left = session.decisions.some((decision) => decision.node_key === body.from_node_key);
+    return left || body.from_node_key === "intro" ? { status: 200, body: sessionDetailView(session) } : error(409, "http_error");
+  }
   if (node.type === "intro" && !session.submitted.pretest) return error(409, "http_error");
   if (node.type === "decision" || node.type === "outcome" || !node.next) return error(409, "http_error");
-  session.nodeKey = node.next;
-  if (MOCK_NODES[node.next]?.type === "outcome") session.state = "outcome_reached";
+  enter(session, node.next);
   return { status: 200, body: sessionDetailView(session) };
+}
+
+function decide(session: MockSession, body: unknown): MockAnswer {
+  if (
+    !isRecord(body) ||
+    typeof body.node_key !== "string" ||
+    typeof body.option_key !== "string" ||
+    !Array.isArray(body.reason_keys) ||
+    !body.reason_keys.every((key) => typeof key === "string") ||
+    Object.keys(body).length !== 3
+  ) {
+    return error(422, "validation_error");
+  }
+  const reasonKeys = body.reason_keys as string[];
+  // The same decision again returns the confirmed one (RN-14).
+  const prior = session.decisions.find((decision) => decision.node_key === body.node_key);
+  if (prior) return { status: 200, body: { replayed: true, confirmed: prior, session: sessionDetailView(session) } };
+  const node = MOCK_NODES[body.node_key];
+  if (!node) return error(422, "http_error");
+  if (body.node_key !== session.nodeKey || node.type !== "decision") return error(409, "http_error");
+  const option = node.options?.find((item) => item.key === body.option_key);
+  if (!option) return error(422, "http_error");
+  const reasons = node.reasons ?? [];
+  if (reasons.length === 0 && reasonKeys.length > 0) return error(422, "http_error");
+  if (reasons.length > 0) {
+    const known = reasonKeys.every((key) => reasons.some((reason) => reason.key === key));
+    if (reasonKeys.length === 0 || !known || new Set(reasonKeys).size !== reasonKeys.length) {
+      return error(422, "http_error");
+    }
+  }
+  const confirmed: MockDecision = { node_key: node.key, option_key: option.key, reason_keys: reasonKeys };
+  session.decisions.push(confirmed);
+  enter(session, option.next ?? node.next ?? node.key);
+  return { status: 200, body: { replayed: false, confirmed, session: sessionDetailView(session) } };
+}
+
+// --- Summary ---
+
+function summary(session: MockSession): MockAnswer {
+  if (session.state !== "completed") return error(409, "http_error");
+  const decisions = session.decisions.map((decision) => {
+    const node = MOCK_NODES[decision.node_key];
+    const option = node.options?.find((item) => item.key === decision.option_key);
+    return {
+      node_key: node.key,
+      title: node.title,
+      option_key: decision.option_key,
+      option_label: option?.label ?? "",
+      reasons: (node.reasons ?? []).filter((reason) => decision.reason_keys.includes(reason.key)),
+      feedback: [
+        {
+          category: "ethical",
+          scope: "decision",
+          body: "Retroalimentación de ejemplo: considera a quiénes afecta cada alternativa.",
+        },
+      ],
+      references: [],
+    };
+  });
+  const consequences = session.events.map((event) => ({
+    kind: "event",
+    relation_type: "causal",
+    node_key: "EV_LEAK",
+    title: event.title,
+    explanation: event.body,
+    causes: [{ node_key: "D1", title: MOCK_NODES.D1.title }],
+  }));
+  const results = (["pretest", ...FINAL_KINDS] as AssessmentKind[]).map((kind) => ({
+    type: kind,
+    score: kind === "pretest" ? 60 : 80,
+    correct_count: kind === "pretest" ? 3 : MOCK_QUESTION_SETS[kind].length,
+    answered: MOCK_QUESTION_SETS[kind].length,
+    total: MOCK_QUESTION_SETS[kind].length,
+  }));
+  return {
+    status: 200,
+    body: {
+      decisions,
+      consequences,
+      results,
+      pretest_score: 60,
+      posttest_score: 80,
+      difference: 20,
+      justifications: { correct_count: 1, total: 1, rubric_version: null },
+    },
+  };
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -188,6 +285,8 @@ export function isSessionId(id: string): boolean {
 export function sessionRoute(method: string, rest: string, session: MockSession, body: unknown): MockAnswer {
   if (method === "GET" && rest === "") return { status: 200, body: sessionDetailView(session) };
   if (method === "POST" && rest === "/advance") return advance(session, body);
+  if (method === "POST" && rest === "/decisions") return decide(session, body);
+  if (method === "GET" && rest === "/summary") return summary(session);
   const match = ASSESSMENT.exec(rest);
   if (match) {
     const kind = match[1] as AssessmentKind;
