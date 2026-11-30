@@ -86,8 +86,8 @@ borra.
 
 ## Rutas protegidas
 
-`src/proxy.ts` solo mira las cookies. Pretest, caso, postest, transferencia y resumen piden una de
-las dos; sin ninguna, mandan a `/login?next=<ruta>`. Bienvenida, Login, Registro e Instrucciones
+`src/proxy.ts` solo mira las cookies. Pretest, caso, postest, transferencia, resumen y Mis datos
+piden una de las dos; sin ninguna, mandan a `/login?next=<ruta>`. Bienvenida, Login, Registro e Instrucciones
 son públicas.
 
 ## Rutas del backend que usa la app
@@ -172,6 +172,21 @@ responde, la página de error de `src/app/error.tsx` con "Reintentar".
 las vistas (`src/lib/server/entry.ts`). Lo piden Login y Registro al abrir el aviso; Instrucciones lo
 lee en el servidor.
 
+### Mis datos
+
+`/my-data` ejerce los derechos del participante con sus propias credenciales
+(`src/lib/server/my-data.ts`):
+
+| Acción | Ruta del backend | Sin cuenta | Con cuenta |
+| --- | --- | --- | --- |
+| Descargar | `GET /participants/me/data` | Sí: `GET /api/my-data` (Route Handler) responde el JSON como archivo `nukyro-data.json`; la cookie del backend no llega al navegador | `403`: se solicita al responsable del aviso (se muestra su contacto) |
+| Oponerse al uso estadístico | `PUT /participants/me/statistics-opposition` | Sí | Sí, si la cuenta ya aceptó los documentos |
+| Borrar | `DELETE /participants/me/data` | Sí, tras confirmar en una ventana. El backend borra su cookie y el BFF la suya; lleva a la Bienvenida con `?notice=data-erased` | `403`: se solicita al responsable del aviso |
+
+La oposición y el borrado no se pueden deshacer; repetir la oposición no cambia nada. Con la
+oposición el backend deja de ofrecer la encuesta. El acceso está en "Tu cuenta" (menú del riel y
+menú móvil), solo cuando hay un participante.
+
 ## Correr la app contra el backend local
 
 1. En el repositorio del backend: `scripts/gen-env .env` y
@@ -187,4 +202,3 @@ lee en el servidor.
 
 - Cognito real (registro con verificación de correo, recuperación de contraseña y renovación del
   token). Va en `identity-provider.ts` sin tocar las vistas.
-- "Mis datos" (descargar, borrar y oponerse a estadísticas): el backend ya tiene las rutas.

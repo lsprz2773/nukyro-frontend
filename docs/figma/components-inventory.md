@@ -111,6 +111,8 @@ Componentes que aparecen en las vistas de "Vistas · Rediseño C2" y "Vistas · 
 | 49 | Estados de Nukyo por acción | Ambas | Terminado | Vistas de bienvenida, pretest, simulador, transferencia y resumen | Pensando al comprobar o enviar, guiño al terminar, alerta o sorpresa ante un error o pendientes, atento al elegir una opción. Sigue lo que responde el backend (`src/lib/nukyo-state.ts`) |
 | 50 | Ventana de encuesta de utilidad | Ambas | Terminado | `src/features/summary/SurveyDialog.tsx` | Sin frame en Figma: `Modal` (640 px en escritorio, 358 px en móvil), nota del backend en caja `tint`, enlace al aviso de privacidad de la app y botones `outline` y `primary` (sin degradado, también en móvil) |
 | 51 | Escala de 1 a 5 | Ambas | Terminado | `src/features/summary/SurveyDialog.tsx` (`Scale`) | Grupo de radios accesible: cinco casillas de 44 px de alto (borde `line`; elegida en `brand-blue`), "Nada" y "Mucho" bajo los extremos y la píldora "Obligatoria" en la pregunta requerida |
+| 52 | Tarjeta de derecho (Mis datos) | Ambas | Terminado | `src/features/my-data/MyDataView.tsx` (`Section`) | Borde `line` y ícono azul; la de borrar usa borde y botón en rojo (#b42335) |
+| 53 | Ventana de confirmación irreversible | Ambas | Terminado | `src/features/my-data/MyDataView.tsx` (`ConfirmDialog`) | `Modal` de 560 px (358 px en móvil) con "Cancelar" (`outline`) y la acción principal sin degradado; la de borrar en rojo |
 
 ## Componentes pendientes de validar
 
