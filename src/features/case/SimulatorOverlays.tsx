@@ -10,7 +10,9 @@ import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 
-import { CONFIRM_TIP, CONTEXT_PANEL, DILEMMA, SUPPORT, type DecisionOption } from "./content";
+import { CONFIRM_TIP, CONTEXT_PANEL } from "./content";
+import type { SupportInfo } from "./dilemma";
+import type { Simulator } from "./useSimulator";
 
 type Variant = "desktop" | "mobile";
 
@@ -55,7 +57,8 @@ export function ContextPanel({
   open,
   onClose,
   backLabel = "Volver a la decisión",
-}: OverlayProps & { backLabel?: string }) {
+  text = CONTEXT_PANEL.text,
+}: OverlayProps & { backLabel?: string; text?: string }) {
   const titleId = useId();
   return (
     <Modal open={open} onClose={onClose} labelledBy={titleId} variant="drawer-left">
@@ -64,7 +67,7 @@ export function ContextPanel({
         <div className="relative h-[200px] w-full overflow-hidden rounded-[14px]">
           <Image src="/images/case-scholarship.png" alt="" fill sizes="416px" className="object-cover" />
         </div>
-        <p className="w-full text-base leading-[25px] text-body">{CONTEXT_PANEL.text}</p>
+        <p className="w-full text-base leading-[25px] text-body">{text}</p>
         <h3 className="w-full text-base font-semibold text-brand-deep">Personas involucradas</h3>
         <ul className="flex w-full flex-wrap items-start gap-2">
           {CONTEXT_PANEL.people.map((person) => (
@@ -141,7 +144,13 @@ function SupportSection({
 }
 
 /** "Información de apoyo": right panel on desktop (279:984), window on mobile (180:3668). */
-export function SupportPanel({ open, onClose, variant }: OverlayProps & { variant: Variant }) {
+export function SupportPanel({
+  open,
+  onClose,
+  variant,
+  support,
+  short,
+}: OverlayProps & { variant: Variant; support: SupportInfo; short: string }) {
   const titleId = useId();
 
   if (variant === "desktop") {
@@ -149,12 +158,12 @@ export function SupportPanel({ open, onClose, variant }: OverlayProps & { varian
       <Modal open={open} onClose={onClose} labelledBy={titleId} variant="drawer">
         <div className="flex min-h-full w-[480px] max-w-[100vw] flex-col items-start gap-5 bg-white p-8 drop-shadow-[0_0_20px_rgba(51,41,153,0.18)]">
           <PanelHeader titleId={titleId} title="Información de apoyo" onClose={onClose} />
-          <p className="w-full text-[15px] leading-[22px] text-body">{SUPPORT.intro}</p>
+          <p className="w-full text-[15px] leading-[22px] text-body">{support.intro}</p>
           <section className="flex w-full flex-col gap-2 rounded-xl bg-page px-[18px] py-4">
-            <h3 className="text-base font-semibold text-brand-deep">{SUPPORT.request.title}</h3>
-            <p className="text-[15px] leading-[22px] text-body">{SUPPORT.request.text}</p>
+            <h3 className="text-base font-semibold text-brand-deep">{support.request.title}</h3>
+            <p className="text-[15px] leading-[22px] text-body">{support.request.text}</p>
             <ul className="flex flex-wrap gap-2">
-              {SUPPORT.request.data.map((item) => (
+              {support.request.data.map((item) => (
                 <li
                   key={item}
                   className="rounded-[14px] bg-tint px-2.5 py-[5px] text-[13px] font-semibold text-brand-blue"
@@ -165,9 +174,9 @@ export function SupportPanel({ open, onClose, variant }: OverlayProps & { varian
             </ul>
           </section>
           <section className="flex w-full flex-col gap-2 rounded-xl bg-page px-[18px] py-4">
-            <h3 className="text-base font-semibold text-brand-deep">{SUPPORT.permissions.title}</h3>
+            <h3 className="text-base font-semibold text-brand-deep">{support.permissions.title}</h3>
             <ul className="flex flex-col gap-2 text-[15px] leading-[22px] text-body">
-              {SUPPORT.permissions.questions.map((question) => (
+              {support.permissions.questions.map((question) => (
                 <li key={question} className="whitespace-pre-wrap">
                   {`•  ${question}`}
                 </li>
@@ -175,14 +184,14 @@ export function SupportPanel({ open, onClose, variant }: OverlayProps & { varian
             </ul>
           </section>
           <section className="flex w-full flex-col gap-2 rounded-xl bg-page px-[18px] py-4">
-            <h3 className="text-base font-semibold text-brand-deep">{SUPPORT.criteria.title}</h3>
-            <p className="text-[15px] leading-[22px] text-body">{SUPPORT.criteria.text}</p>
+            <h3 className="text-base font-semibold text-brand-deep">{support.criteria.title}</h3>
+            <p className="text-[15px] leading-[22px] text-body">{support.criteria.text}</p>
           </section>
           <div className="flex w-full items-start gap-3 rounded-xl bg-tint py-3.5 pr-[18px] pl-4 text-brand-deep">
             <Icon name="bulb" size={20} className="shrink-0 text-brand-blue" />
             <div className="flex min-w-px flex-1 flex-col gap-0.5">
               <p className="text-base font-semibold">Consejo de Nukyo</p>
-              <p className="text-[15px] leading-[22px]">{SUPPORT.tip}</p>
+              <p className="text-[15px] leading-[22px]">{support.tip}</p>
             </div>
           </div>
           <Button variant="outline" icon="arrow-left" onClick={onClose} className="w-full">
@@ -209,13 +218,13 @@ export function SupportPanel({ open, onClose, variant }: OverlayProps & { varian
           <p className="text-[15px] leading-[21px] text-brand-stone">
             Revisa la información relevante para este dilema.
           </p>
-          <p className="text-[13px] leading-[19px] text-brand-deep">Caso de becas · Acceso a información</p>
+          <p className="text-[13px] leading-[19px] text-brand-deep">{short}</p>
           <MobileClose onClose={onClose} />
         </div>
-        <SupportSection image="/images/activity-analyze.png" title={SUPPORT.request.title}>
-          <p className="text-[15px] leading-[21px]">{SUPPORT.request.text}</p>
+        <SupportSection image="/images/activity-analyze.png" title={support.request.title}>
+          <p className="text-[15px] leading-[21px]">{support.request.text}</p>
           <ul className="flex flex-wrap items-center gap-2">
-            {SUPPORT.request.data.map((item) => (
+            {support.request.data.map((item) => (
               <li
                 key={item}
                 className="rounded-full bg-brand-pale px-3 py-1.5 text-xs leading-[17px] font-bold text-brand-deep"
@@ -225,17 +234,17 @@ export function SupportPanel({ open, onClose, variant }: OverlayProps & { varian
             ))}
           </ul>
         </SupportSection>
-        <SupportSection icon="shield-check" title={SUPPORT.permissions.title}>
+        <SupportSection icon="shield-check" title={support.permissions.title}>
           <ul className="text-[15px] leading-[21px]">
-            {SUPPORT.permissions.questions.map((question) => (
+            {support.permissions.questions.map((question) => (
               <li key={question}>• {question}</li>
             ))}
           </ul>
         </SupportSection>
-        <SupportSection icon="book-open" title={SUPPORT.criteria.title}>
-          <p className="text-[15px] leading-[21px]">{SUPPORT.criteria.text}</p>
+        <SupportSection icon="book-open" title={support.criteria.title}>
+          <p className="text-[15px] leading-[21px]">{support.criteria.text}</p>
         </SupportSection>
-        <NukyoTip>{SUPPORT.tip}</NukyoTip>
+        <NukyoTip>{support.tip}</NukyoTip>
         <div className="flex w-full flex-col gap-2">
           <Button variant="gradient" onClick={onClose}>
             Volver al simulador
@@ -253,18 +262,35 @@ export function SupportPanel({ open, onClose, variant }: OverlayProps & { varian
 export function ConfirmDecision({
   open,
   onClose,
-  onConfirm,
-  option,
+  simulator,
   variant,
-}: OverlayProps & { onConfirm: () => void; option: DecisionOption | undefined; variant: Variant }) {
+}: OverlayProps & { simulator: Simulator; variant: Variant }) {
   const titleId = useId();
+  const { option, dilemma } = simulator;
   if (!option) return null;
+  const reasons = dilemma.reasons.filter((reason) => simulator.reasons.includes(reason.key));
+  const confirmLabel = simulator.pending ? "Guardando tu decisión…" : "Confirmar y continuar";
+  const chosenReasons = reasons.length > 0 && (
+    <div className="flex w-full flex-col gap-1.5">
+      <p className="text-xs font-semibold tracking-[0.72px] text-brand-stone">TUS RAZONES</p>
+      <ul className="flex w-full flex-col gap-1 text-[15px] leading-[22px] text-brand-deep">
+        {reasons.map((reason) => (
+          <li key={reason.key}>• {reason.label}</li>
+        ))}
+      </ul>
+    </div>
+  );
+  const errorLine = (
+    <p role="alert" className="w-full text-sm font-semibold text-brand-deep empty:hidden">
+      {simulator.error ?? ""}
+    </p>
+  );
 
   if (variant === "desktop") {
     return (
       <Modal open={open} onClose={onClose} labelledBy={titleId} variant="desktop">
         <div className="flex w-[600px] max-w-full flex-col gap-4 rounded-[20px] bg-white px-9 py-8 drop-shadow-[0_16px_20px_rgba(51,41,153,0.2)]">
-          <p className="text-[13px] font-semibold tracking-[0.78px] text-brand-blue">{DILEMMA.eyebrow}</p>
+          <p className="text-[13px] font-semibold tracking-[0.78px] text-brand-blue">{dilemma.eyebrow}</p>
           <h2 id={titleId} className="font-display text-[28px] leading-[34px] font-bold text-brand-deep">
             Confirma tu decisión
           </h2>
@@ -284,22 +310,25 @@ export function ConfirmDecision({
               <Icon name="check" size={14} />
             </span>
           </div>
+          {chosenReasons}
           <p className="flex w-full items-start gap-3 rounded-xl bg-tint py-3.5 pr-[18px] pl-4 text-[15px] leading-[22px] text-brand-deep">
             <Icon name="info" size={20} className="mt-px shrink-0 text-brand-blue" />
             Al confirmar, avanzarás para conocer las consecuencias de esta decisión.
           </p>
           <div className="flex w-full items-center gap-3">
-            {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-            <NukyoAvatar size={48} className="shrink-0" />
+            <NukyoAvatar size={48} state={simulator.pending ? "thinking" : simulator.nukyo} className="shrink-0" />
             <p className="min-w-px flex-1 text-[15px] leading-[22px] font-medium text-brand-deep">
               {CONFIRM_TIP}
             </p>
           </div>
+          {errorLine}
           <div className="flex w-full justify-end gap-3 pt-2">
-            <Button variant="outline" icon="arrow-left" onClick={onClose}>
+            <Button variant="outline" icon="arrow-left" onClick={onClose} disabled={simulator.pending}>
               Volver a revisar
             </Button>
-            <Button onClick={onConfirm}>Confirmar y continuar</Button>
+            <Button onClick={simulator.confirm} disabled={simulator.pending} aria-busy={simulator.pending}>
+              {confirmLabel}
+            </Button>
           </div>
         </div>
       </Modal>
@@ -325,7 +354,7 @@ export function ConfirmDecision({
             </h2>
             <p className="text-base leading-[23px]">Revisa tu elección antes de continuar con el caso.</p>
           </div>
-          <p className="text-sm leading-5 text-brand-stone">Caso de becas · Acceso a información</p>
+          <p className="text-sm leading-5 text-brand-stone">{dilemma.short}</p>
         </div>
         <div className="flex w-full flex-col gap-3 rounded-2xl border border-brand-pale bg-white p-4">
           <p className="font-display text-xs leading-[17px] font-bold text-brand-blue">OPCIÓN SELECCIONADA</p>
@@ -339,19 +368,21 @@ export function ConfirmDecision({
             </div>
           </div>
         </div>
+        {chosenReasons}
         <p className="flex w-full items-center gap-3 rounded-2xl bg-brand-pale px-4 py-3 text-[15px] leading-[21px] text-brand-deep">
           <span aria-hidden="true" className="text-[17px] leading-6 font-bold text-brand-blue">
             ⓘ
           </span>
           Al confirmar, avanzarás para conocer las consecuencias de esta decisión.
         </p>
-        <NukyoTip>{CONFIRM_TIP}</NukyoTip>
+        <NukyoTip state={simulator.pending ? "thinking" : simulator.nukyo}>{CONFIRM_TIP}</NukyoTip>
+        {errorLine}
         <div className="flex w-full flex-col gap-3">
-          <Button variant="soft" onClick={onClose} className="rounded-xl border border-brand-pale">
+          <Button variant="soft" onClick={onClose} className="rounded-xl border border-brand-pale" disabled={simulator.pending}>
             Volver a revisar
           </Button>
-          <Button variant="gradient" onClick={onConfirm}>
-            Confirmar y continuar
+          <Button variant="gradient" onClick={simulator.confirm} disabled={simulator.pending} aria-busy={simulator.pending}>
+            {confirmLabel}
           </Button>
         </div>
       </div>

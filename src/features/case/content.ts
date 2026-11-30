@@ -1,9 +1,11 @@
 import type { IconName } from "@/components/icons/Icon";
+import type { OptionLetter as DecisionLetter } from "@/lib/assessment";
 
 /**
- * Copy of the scholarship case (Figma sections 04 to 09). The case has several dilemmas; the
- * design shows dilemma 2. TODO(backend): load the dilemmas, save the decisions and compute the
- * outcome from them.
+ * Copy of the scholarship case (Figma sections 04 to 09). The dilemmas, the outcome and the
+ * journey come from the backend (./dilemma.ts and the pages of src/app/case); the copy below is the
+ * design's sample, used by the development preview (`?state=`) and for the texts the backend does
+ * not send (tips, the three "keys" of the introduction, the reflection prompts).
  */
 
 export const STAGES = {
@@ -49,15 +51,40 @@ export const INTRO = {
   }>;
 };
 
-export const DECISION_LETTERS = ["A", "B", "C"] as const;
-export type DecisionLetter = (typeof DECISION_LETTERS)[number];
+export { OPTION_LETTERS as DECISION_LETTERS } from "@/lib/assessment";
+export type { DecisionLetter };
 
 export interface DecisionOption {
   letter: DecisionLetter;
+  /** `option_key` the backend expects (the preview's sample options have none). */
+  key?: string;
   title: string;
-  text: string;
+  /** Second line under the title; the backend sends only the label. */
+  text?: string;
   /** Longer text shown in "Confirma tu decisión". */
   detail: string;
+}
+
+/** A reason the participant can give as justification (`reason_keys`). */
+export interface DecisionReason {
+  key: string;
+  label: string;
+}
+
+/** A decision node as the simulator shows it. */
+export interface Dilemma {
+  eyebrow: string;
+  short: string;
+  question: string;
+  prompt: string;
+  tip: string;
+  /** "Contexto del caso". */
+  context: string;
+  /** Mobile "Situación actual" card. */
+  scenario: { title: string; text: string };
+  options: readonly DecisionOption[];
+  /** Reasons to choose from; when there are any, at least one is required to confirm. */
+  reasons: readonly DecisionReason[];
 }
 
 export const DILEMMA = {
@@ -94,7 +121,8 @@ export const DILEMMA = {
       detail: "Ofrecer una alternativa sin datos que identifiquen a los estudiantes.",
     },
   ] satisfies DecisionOption[],
-} as const;
+  reasons: [],
+} as const satisfies Dilemma;
 
 /** "Contexto del caso" (desktop left panel, Figma 279:827). */
 export const CONTEXT_PANEL = {

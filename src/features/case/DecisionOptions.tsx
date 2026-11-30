@@ -48,7 +48,7 @@ export function DecisionOptionsDesktop({ options, selected, onSelect, label, nam
             </span>
             <span className="flex min-w-px flex-1 flex-col gap-0.5">
               <span className="text-[17px] font-semibold text-brand-deep">{option.title}</span>
-              <span className="text-[15px] leading-[22px] text-body">{option.text}</span>
+              {option.text && <span className="text-[15px] leading-[22px] text-body">{option.text}</span>}
             </span>
             <span
               aria-hidden="true"
@@ -98,7 +98,7 @@ export function DecisionOptionsMobile({ options, selected, onSelect, label, name
               <span className="font-display text-lg leading-[26px] font-bold text-brand-deep">
                 {option.title}
               </span>
-              <span className="text-sm leading-5 text-brand-stone">{option.text}</span>
+              {option.text && <span className="text-sm leading-5 text-brand-stone">{option.text}</span>}
               {isSelected && <span className="text-xs text-brand-blue">Seleccionada</span>}
             </span>
           </label>
