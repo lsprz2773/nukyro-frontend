@@ -6,6 +6,8 @@ import { SIMULATED_CHECK_MS, sessionBlockOf, type SessionBlock, type WelcomeStat
 
 export interface WelcomeSession {
   block: SessionBlock;
+  /** Where "Reanudar" goes. */
+  resumeHref: string;
   dialogOpen: boolean;
   openNewSessionDialog: () => void;
   closeDialog: () => void;
@@ -18,7 +20,10 @@ export interface WelcomeSession {
  * session (`live`) "Reintentar" reloads the page so the server checks the session again; in the
  * preview it follows the Figma prototype.
  */
-export function useWelcomeSession(initial: WelcomeState, live = false): WelcomeSession {
+export function useWelcomeSession(
+  initial: WelcomeState,
+  { live = false, resumeHref }: { live?: boolean; resumeHref: string },
+): WelcomeSession {
   const [block, setBlock] = useState<SessionBlock>(sessionBlockOf(initial));
   const [dialogOpen, setDialogOpen] = useState(initial === "confirm-new");
   // Only a retried check finishes on its own; the "Comprobando sesión" preview stays as it is.
@@ -36,6 +41,7 @@ export function useWelcomeSession(initial: WelcomeState, live = false): WelcomeS
 
   return {
     block,
+    resumeHref,
     dialogOpen,
     openNewSessionDialog: () => setDialogOpen(true),
     closeDialog: () => setDialogOpen(false),

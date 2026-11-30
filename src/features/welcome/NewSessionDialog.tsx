@@ -13,13 +13,17 @@ interface NewSessionDialogProps {
   variant: "desktop" | "mobile";
 }
 
+/** The instructions, asked to start another session. */
+export const NEW_SESSION_HREF = `${ROUTES.instructions}?new=1`;
+
 const BODY = "Al crear una sesión nueva, este navegador dejará de reanudar automáticamente la anterior.";
 const NOTE =
   "Antes de crearla, revisarás las instrucciones y la información sobre el uso de tus datos.";
 
 /**
  * "¿Comenzar una nueva sesión?" (Figma 276:1320 desktop window, 180:1123 mobile modal).
- * "Continuar" starts over from the instructions. TODO(backend): discard the previous session.
+ * "Continuar" goes to the instructions with `?new=1`, so "Continuar al pretest" starts another
+ * session (`POST /sessions`). The backend keeps the previous one: it has no route to discard it.
  */
 export function NewSessionDialog({ open, onClose, variant }: NewSessionDialogProps) {
   const titleId = useId();
@@ -41,7 +45,7 @@ export function NewSessionDialog({ open, onClose, variant }: NewSessionDialogPro
             <Button variant="outline" icon={null} onClick={onClose}>
               Conservar mi sesión
             </Button>
-            <ButtonLink href={ROUTES.instructions}>Continuar</ButtonLink>
+            <ButtonLink href={NEW_SESSION_HREF}>Continuar</ButtonLink>
           </div>
         </div>
       </Modal>
@@ -73,7 +77,7 @@ export function NewSessionDialog({ open, onClose, variant }: NewSessionDialogPro
           <Button variant="soft" onClick={onClose} className="font-normal">
             Conservar mi sesión
           </Button>
-          <ButtonLink href={ROUTES.instructions} variant="gradient">
+          <ButtonLink href={NEW_SESSION_HREF} variant="gradient">
             Continuar
           </ButtonLink>
         </div>

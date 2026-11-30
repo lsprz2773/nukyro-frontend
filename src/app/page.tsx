@@ -5,6 +5,7 @@ import { WELCOME_STATES, welcomeStateOf, type WelcomeState } from "@/features/we
 import { WelcomeView } from "@/features/welcome/WelcomeView";
 import { isPreviewEnabled } from "@/lib/preview";
 import { getViewSession } from "@/lib/server/auth";
+import { currentSession, resumePathOf } from "@/lib/server/journey";
 
 export const metadata: Metadata = {
   title: { absolute: "Nukyro · Simulación educativa" },
@@ -29,11 +30,15 @@ async function SessionWelcome({ searchParams }: { searchParams: PageProps<"/">["
 
   const session = await getViewSession();
   const initial = welcomeStateOf(session);
+  // "Reanudar" goes to the stage of the newest session.
+  const current =
+    initial === "in-progress" ? await currentSession({ canWriteCookies: false }).catch(() => null) : null;
   return (
     <WelcomeView
       key={initial}
       initialState={initial}
       account={session.status === "user" ? { email: session.email } : undefined}
+      resumeHref={current ? resumePathOf(current) : undefined}
       live
     />
   );
