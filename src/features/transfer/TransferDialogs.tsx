@@ -8,7 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Notice } from "@/components/ui/Notice";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 
-import { SITUATIONS, pad } from "./content";
+import { pad } from "./content";
 import type { Transfer } from "./useTransfer";
 
 const COPY = {
@@ -40,8 +40,8 @@ export function ReviewDialog({
   if (!kind) return null;
 
   const copy = COPY[kind];
-  const answered = SITUATIONS.length - transfer.pending.length;
-  const count = `${answered} de ${SITUATIONS.length} situaciones respondidas`;
+  const answered = transfer.situations.length - transfer.pending.length;
+  const count = `${answered} de ${transfer.situations.length} situaciones respondidas`;
   const pendingLines = transfer.pending.map((i) => `Situación ${pad(i + 1)} · Pendiente`);
   const onAction = kind === "pending" ? transfer.reviewPending : transfer.confirm;
 
@@ -80,8 +80,13 @@ export function ReviewDialog({
             <Button variant="outline" icon={null} onClick={transfer.closeDialog}>
               Seguir revisando
             </Button>
-            <Button icon={kind === "pending" ? "arrow-right" : "send"} onClick={onAction}>
-              {copy.action}
+            <Button
+              icon={kind === "pending" ? "arrow-right" : "send"}
+              onClick={onAction}
+              disabled={transfer.sending}
+              aria-busy={transfer.sending}
+            >
+              {transfer.sending ? "Enviando…" : copy.action}
             </Button>
           </div>
         </div>
@@ -129,8 +134,8 @@ export function ReviewDialog({
           <Button variant="soft" onClick={transfer.closeDialog} className="font-normal">
             Seguir revisando
           </Button>
-          <Button variant="gradient" onClick={onAction}>
-            {copy.action}
+          <Button variant="gradient" onClick={onAction} disabled={transfer.sending} aria-busy={transfer.sending}>
+            {transfer.sending ? "Enviando…" : copy.action}
           </Button>
         </div>
       </div>
