@@ -74,7 +74,13 @@ Lo que sigue:
 - **F1 · Cognito (hecho):** registro con código por correo (`/register/confirm`), inicio de sesión con
   `USER_PASSWORD_AUTH`, recuperación de contraseña (`/forgot-password`) y renovación del token en
   `src/proxy.ts`. Ver `bff-contract.md`.
-- **Plan para terminar el frontend:** F2 referencias y causal/riesgo (RF-041, RF-044 a RF-048), F3 revisar
+- **F2 · Referencias y causal/riesgo (hecho):** "Tu recorrido" muestra en cada decisión la
+  retroalimentación con su alcance (la decisión o la opción elegida) y las referencias con categoría,
+  fuente, sección, versión, vigencia y enlace. Las leyes llevan «Aplica solo en …» (RF-048) y ningún
+  código ético se marca como ley. Las consecuencias se etiquetan como «Consecuencia causal» o «Riesgo»
+  (RF-041) en el resumen y en el recorrido. La lógica está en `src/lib/consequences.ts` y la vista en
+  `src/components/case/DecisionInsights.tsx`.
+- **Plan para terminar el frontend:** F3 revisar
   antes de enviar y aviso sin respaldo ficticio (RIU-10, RF-060), F4a panel de escenarios (RF-081 a RF-084),
   F4b panel ARCO (RF-085) y F5 calidad (CI, axe, CSP).
 

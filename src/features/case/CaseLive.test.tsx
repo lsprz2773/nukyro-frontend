@@ -163,7 +163,30 @@ describe("case views with the backend", () => {
               option_label: "Pedir solo lo necesario",
               reasons: [{ key: "r_harm", label: "Menos datos, menos daño." }],
               feedback: [{ category: "legal", scope: "decision", body: "La ley pide minimizar." }],
-              references: [],
+              references: [
+                {
+                  category: "legal",
+                  title: "Ley Federal de Protección de Datos Personales",
+                  source: "DOF",
+                  url: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf",
+                  section: "Art. 13",
+                  version_label: null,
+                  is_law: true,
+                  jurisdiction: "México",
+                  scope_note: "Aplica solo en México",
+                  valid_from: "2025-03-21",
+                },
+              ],
+            },
+          ],
+          consequences: [
+            {
+              kind: "event",
+              relation_type: "risk",
+              node_key: "EV_LEAK",
+              title: "Filtración de datos",
+              explanation: "Guardar más datos aumenta el daño posible.",
+              causes: [{ node_key: "D1", title: "Qué datos pedir" }],
             },
           ],
         })}
@@ -172,7 +195,16 @@ describe("case views with the backend", () => {
     const desktop = layout("desktop");
     expect(desktop.getByText("Elegiste: Pedir solo lo necesario")).toBeInTheDocument();
     expect(desktop.getByText("Tu razón: Menos datos, menos daño.")).toBeInTheDocument();
-    expect(desktop.getByText("Legal: La ley pide minimizar.")).toBeInTheDocument();
+    expect(desktop.getByText("Legal · Sobre esta decisión:")).toBeInTheDocument();
+    expect(desktop.getByText("La ley pide minimizar.")).toBeInTheDocument();
+    expect(desktop.getByRole("link", { name: /Ley Federal de Protección de Datos Personales/ })).toHaveAttribute(
+      "target",
+      "_blank",
+    );
+    expect(desktop.getByText("DOF · Sección: Art. 13 · Vigente desde el 21 de marzo de 2025")).toBeInTheDocument();
+    expect(desktop.getByText("Aplica solo en México")).toBeInTheDocument();
+    expect(desktop.getByText("Riesgo")).toBeInTheDocument();
+    expect(desktop.getByText("Más probable por: Qué datos pedir")).toBeInTheDocument();
     expect(desktop.getByRole("link", { name: "Ver mi resumen" })).toHaveAttribute("href", "/summary");
   });
 });

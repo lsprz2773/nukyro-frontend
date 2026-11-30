@@ -1,4 +1,5 @@
 import type { IconName } from "@/components/icons/Icon";
+import { consequenceOf, decisionDetailOf, type ConsequenceItem, type DecisionDetail } from "@/lib/consequences";
 import type { SummaryResponse } from "@/lib/server/contracts";
 
 import { JOURNEY, OUTCOME } from "./content";
@@ -47,8 +48,8 @@ export interface JourneyStep {
   title: string;
   text: string;
   done: boolean;
-  /** Reasons and feedback of a decision (only once the summary is available). */
-  details?: readonly string[];
+  /** Reasons, feedback and references of a decision (only once the summary is available). */
+  detail?: DecisionDetail;
 }
 
 /**
@@ -60,9 +61,11 @@ export interface Journey {
   steps: readonly JourneyStep[];
   /** The final evaluations are sent: the steps are the decisions, with their feedback. */
   complete: boolean;
+  /** Consequences of the case, causal or risk (only once the summary is available). */
+  consequences: readonly ConsequenceItem[];
 }
 
-export const SAMPLE_JOURNEY: Journey = { steps: JOURNEY.steps, complete: false };
+export const SAMPLE_JOURNEY: Journey = { steps: JOURNEY.steps, complete: false, consequences: [] };
 
 /** Before the final evaluations: the events of the session and the outcome it reached. */
 export function journeyBeforeSummary(
@@ -76,18 +79,11 @@ export function journeyBeforeSummary(
     done: true,
   }));
   steps.push({ mark: "✓", title: outcome.title, text: "Desenlace del caso.", done: true });
-  return { steps, complete: false };
+  return { steps, complete: false, consequences: [] };
 }
 
-const CATEGORY: Record<string, string> = {
-  ethical: "Ética",
-  professional: "Profesional",
-  normative: "Normativa",
-  legal: "Legal",
-};
-
-/** After the final evaluations: each decision with the chosen option, the reasons and feedback. */
-export function journeyFromSummary(summary: Pick<SummaryResponse, "decisions">): Journey {
+/** After the final evaluations: each decision with the chosen option, its detail, and the consequences. */
+export function journeyFromSummary(summary: Pick<SummaryResponse, "decisions" | "consequences">): Journey {
   return {
     complete: true,
     steps: summary.decisions.map((decision, index) => ({
@@ -95,12 +91,8 @@ export function journeyFromSummary(summary: Pick<SummaryResponse, "decisions">):
       title: decision.title,
       text: `Elegiste: ${decision.option_label}`,
       done: true,
-      details: [
-        ...decision.reasons.map((reason) => `Tu razón: ${reason.label}`),
-        // The category is shown as it comes: no ethical code is presented as law.
-        ...decision.feedback.map((item) => `${CATEGORY[item.category] ?? item.category}: ${item.body}`),
-      ],
+      detail: decisionDetailOf(decision),
     })),
+    consequences: summary.consequences.map(consequenceOf),
   };
 }
-

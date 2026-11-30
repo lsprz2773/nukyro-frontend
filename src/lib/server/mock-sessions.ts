@@ -224,6 +224,34 @@ function decide(session: MockSession, body: unknown): MockAnswer {
 
 // --- Summary ---
 
+/** One ethical code and one law, as `GET /summary` gives them (only the law has a jurisdiction). */
+const MOCK_REFERENCES = [
+  {
+    category: "ethical",
+    title: "Código de Ética y Conducta Profesional de la ACM",
+    source: "ACM",
+    url: "https://www.acm.org/code-of-ethics",
+    section: "1.6",
+    version_label: "2018",
+    is_law: false,
+    jurisdiction: null,
+    scope_note: null,
+    valid_from: null,
+  },
+  {
+    category: "legal",
+    title: "Ley de ejemplo de protección de datos",
+    source: "Diario Oficial (ejemplo)",
+    url: null,
+    section: "Art. 6",
+    version_label: null,
+    is_law: true,
+    jurisdiction: "México",
+    scope_note: "Aplica solo en México",
+    valid_from: "2025-03-21",
+  },
+];
+
 function summary(session: MockSession): MockAnswer {
   if (session.state !== "completed") return error(409, "http_error");
   const decisions = session.decisions.map((decision) => {
@@ -241,13 +269,19 @@ function summary(session: MockSession): MockAnswer {
           scope: "decision",
           body: "Retroalimentación de ejemplo: considera a quiénes afecta cada alternativa.",
         },
+        {
+          category: "professional",
+          scope: "option",
+          body: "Retroalimentación de ejemplo sobre la opción que elegiste.",
+        },
       ],
-      references: [],
+      references: MOCK_REFERENCES,
     };
   });
-  const consequences = session.events.map((event) => ({
+  // The first event is caused by the decisions; the others are shown as risks (RF-041).
+  const consequences = session.events.map((event, index) => ({
     kind: "event",
-    relation_type: "causal",
+    relation_type: index === 0 ? "causal" : "risk",
     node_key: "EV_LEAK",
     title: event.title,
     explanation: event.body,
