@@ -11,13 +11,31 @@ import { ROUTES } from "@/lib/routes";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 
 import { CardHeading, CaseDesktopFrame, CaseMobileFrame, CasePhoto } from "./CaseLayout";
-import { DILEMMA, STAGES, type SimulatorState } from "./content";
+import { CONTEXT_PANEL, DILEMMA, STAGES, SUPPORT, type Dilemma, type SimulatorState } from "./content";
 import { DecisionOptionsDesktop, DecisionOptionsMobile } from "./DecisionOptions";
+import type { SupportInfo } from "./dilemma";
+import { ReasonChoices } from "./ReasonChoices";
 import { ConfirmDecision, ContextPanel, SupportPanel } from "./SimulatorOverlays";
-import { useSimulator, type Simulator } from "./useSimulator";
+import { useSimulator, type LiveDecision, type Simulator } from "./useSimulator";
+
+/** Label of the confirm button while it cannot be used yet. */
+function lockedLabel(simulator: Simulator): string {
+  return simulator.option ? "Elige al menos una razón" : "Elige una opción";
+}
+
+/** Error of the backend under the options (the confirmation window shows it too). */
+function DecisionError({ simulator }: { simulator: Simulator }) {
+  if (simulator.panel === "confirm") return null;
+  return (
+    <p role="alert" className="w-full text-sm font-semibold text-brand-deep empty:hidden">
+      {simulator.error ?? ""}
+    </p>
+  );
+}
 
 /** Figma 279:495 (sin elegir), 279:605 (opción seleccionada), 279:717, 279:872, 279:1027 (desktop). */
 export function SimulatorDesktop({ simulator }: { simulator: Simulator }) {
+  const { dilemma } = simulator;
   return (
     <CaseDesktopFrame
       title="Simulador de decisiones"
@@ -25,10 +43,9 @@ export function SimulatorDesktop({ simulator }: { simulator: Simulator }) {
       onContext={() => simulator.open("context")}
     >
       <ViewCard width={920}>
-        {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
         <StageBanner
           image="/images/case-scholarship.png"
-          nukyo={simulator.panel === "confirm" ? "thinking" : simulator.selected ? "wide" : "idle"}
+          nukyo={simulator.panel === "confirm" ? "thinking" : simulator.nukyo}
           action={
             <button
               type="button"
@@ -40,17 +57,19 @@ export function SimulatorDesktop({ simulator }: { simulator: Simulator }) {
             </button>
           }
         />
-        <TipBubble className="max-w-[682px]">{DILEMMA.tip}</TipBubble>
-        <CardHeading eyebrow={DILEMMA.eyebrow} title={DILEMMA.question}>
-          {DILEMMA.prompt}
+        <TipBubble className="max-w-[682px]">{dilemma.tip}</TipBubble>
+        <CardHeading eyebrow={dilemma.eyebrow} title={dilemma.question}>
+          {dilemma.prompt}
         </CardHeading>
         <DecisionOptionsDesktop
-          options={DILEMMA.options}
+          options={dilemma.options}
           selected={simulator.selected}
           onSelect={simulator.select}
-          label={DILEMMA.question}
+          label={dilemma.question}
           name="decision-desktop"
         />
+        <ReasonChoices simulator={simulator} variant="desktop" />
+        <DecisionError simulator={simulator} />
         <div className="flex w-full items-center justify-between">
           <ButtonLink href={ROUTES.caseIntro} variant="outline" icon="arrow-left">
             Regresar
@@ -63,11 +82,11 @@ export function SimulatorDesktop({ simulator }: { simulator: Simulator }) {
             <Icon name="book" size={18} />
             Información de apoyo
           </button>
-          {simulator.selected ? (
+          {simulator.canConfirm ? (
             <Button onClick={() => simulator.open("confirm")}>Confirmar decisión</Button>
           ) : (
             <Button disabled icon="lock" iconClassName="size-[18px]" className="disabled:bg-[#e4e2f0]!">
-              Elige una opción
+              {lockedLabel(simulator)}
             </Button>
           )}
         </div>
@@ -78,70 +97,88 @@ export function SimulatorDesktop({ simulator }: { simulator: Simulator }) {
 
 /** Figma 176:475 (and 180:3630, 180:3765 with their windows), mobile. */
 export function SimulatorMobile({ simulator }: { simulator: Simulator }) {
+  const { dilemma } = simulator;
   return (
     <CaseMobileFrame
       stage={STAGES.simulator}
       title="Simulador de"
       highlight="decisiones"
-      subtitle={DILEMMA.short}
+      subtitle={dilemma.short}
     >
       <CasePhoto />
       <section className="flex w-full flex-col gap-3 rounded-2xl bg-white p-4 text-brand-deep">
         <h2 className="font-display text-lg leading-[26px] font-bold">Contexto del caso</h2>
-        <p className="text-base leading-[23px]">{DILEMMA.context}</p>
+        <p className="text-base leading-[23px]">{dilemma.context}</p>
       </section>
       <section className="flex w-full flex-col gap-2 rounded-xl border border-[#c9c7dd] bg-white p-4">
         <p className="text-xs leading-[17px] font-bold text-brand-blue">SITUACIÓN ACTUAL</p>
-        <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">{DILEMMA.scenario.title}</h2>
-        <p className="text-base leading-[23px] text-brand-stone">{DILEMMA.scenario.text}</p>
+        <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">{dilemma.scenario.title}</h2>
+        <p className="text-base leading-[23px] text-brand-stone">{dilemma.scenario.text}</p>
       </section>
       <div className="flex w-full flex-col gap-3">
         <h2 className="font-display text-xl leading-7 font-bold text-brand-deep">
           ¿Qué harías en esta situación?
         </h2>
         <DecisionOptionsMobile
-          options={DILEMMA.options}
+          options={dilemma.options}
           selected={simulator.selected}
           onSelect={simulator.select}
           label="¿Qué harías en esta situación?"
           name="decision-mobile"
         />
       </div>
+      <ReasonChoices simulator={simulator} variant="mobile" />
+      <DecisionError simulator={simulator} />
       <div className="flex w-full flex-col gap-3">
         <Button variant="soft" onClick={() => simulator.open("support")} className="font-normal">
           Consultar información de apoyo
         </Button>
-        <Button
-          variant="gradient"
-          onClick={() => simulator.open("confirm")}
-          disabled={!simulator.selected}
-        >
+        <Button variant="gradient" onClick={() => simulator.open("confirm")} disabled={!simulator.canConfirm}>
           Confirmar decisión
         </Button>
       </div>
-      <NukyoTip state={simulator.selected ? "wide" : "idle"}>{DILEMMA.tip}</NukyoTip>
+      <NukyoTip state={simulator.nukyo}>{dilemma.tip}</NukyoTip>
     </CaseMobileFrame>
   );
 }
 
-export function SimulatorView({ initialState = "default" }: { initialState?: SimulatorState }) {
-  const simulator = useSimulator(initialState);
+export interface SimulatorViewProps {
+  initialState?: SimulatorState;
+  /** The decision node of the session (from the backend); without it the design's sample. */
+  dilemma?: Dilemma;
+  live?: LiveDecision;
+  /** "Información de apoyo" of the live decision. */
+  support?: SupportInfo;
+}
+
+export function SimulatorView({ initialState = "default", dilemma = DILEMMA, live, support = SUPPORT }: SimulatorViewProps) {
+  const simulator = useSimulator({ initial: initialState, dilemma, live });
   const isDesktop = useIsDesktop();
   const variant = isDesktop ? "desktop" : "mobile";
-  const option = DILEMMA.options.find((item) => item.letter === simulator.selected);
   return (
     <>
       <ResponsiveView
         desktop={<SimulatorDesktop simulator={simulator} />}
         mobile={<SimulatorMobile simulator={simulator} />}
       />
-      {isDesktop && <ContextPanel open={simulator.panel === "context"} onClose={simulator.close} />}
-      <SupportPanel open={simulator.panel === "support"} onClose={simulator.close} variant={variant} />
+      {isDesktop && (
+        <ContextPanel
+          open={simulator.panel === "context"}
+          onClose={simulator.close}
+          text={live ? dilemma.context : CONTEXT_PANEL.text}
+        />
+      )}
+      <SupportPanel
+        open={simulator.panel === "support"}
+        onClose={simulator.close}
+        variant={variant}
+        support={support}
+        short={dilemma.short}
+      />
       <ConfirmDecision
         open={simulator.panel === "confirm"}
         onClose={simulator.close}
-        onConfirm={simulator.confirm}
-        option={option}
+        simulator={simulator}
         variant={variant}
       />
     </>
