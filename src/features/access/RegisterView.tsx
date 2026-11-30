@@ -67,7 +67,7 @@ export function RegisterDesktop({ form }: { form: RegisterForm }) {
             type="password"
             name="password"
             autoComplete="new-password"
-            placeholder="Crea una contraseña"
+            placeholder="10 o más caracteres, con mayúscula y número"
             value={form.values.password}
             onChange={(event) => form.setValue("password", event.target.value)}
             error={form.errors.password}
@@ -119,7 +119,7 @@ export function RegisterMobile({ form }: { form: RegisterForm }) {
             type={form.showPassword ? "text" : "password"}
             name="password"
             autoComplete="new-password"
-            placeholder="Crea una contraseña"
+            placeholder="10 o más caracteres, con mayúscula y número"
             value={form.values.password}
             onChange={(event) => form.setValue("password", event.target.value)}
             error={form.errors.password}

@@ -1,7 +1,13 @@
 import "server-only";
 
 import { backendCall, isUnauthorized, type BackendRequestOptions } from "./backend";
-import { applyParticipantCookie, clearIdentityCookie, clearParticipantCookie, readCredentials } from "./session";
+import {
+  applyParticipantCookie,
+  clearIdentityCookie,
+  clearParticipantCookie,
+  clearRefreshCookie,
+  readCredentials,
+} from "./session";
 
 /**
  * Calls to the backend on behalf of whoever is in this browser: the account (identity token) or
@@ -27,8 +33,11 @@ export async function apiRequest<T>(path: string, { canWriteCookies, ...options 
   } catch (error) {
     if (canWriteCookies && isUnauthorized(error)) {
       // The backend refused the credential it got: the token wins over the cookie, so only that
-      // one is removed. The identity token expires in an hour and cannot be renewed.
-      if (credentials.token) await clearIdentityCookie();
+      // one is removed, with its refresh token (renewing a refused account would loop).
+      if (credentials.token) {
+        await clearIdentityCookie();
+        await clearRefreshCookie();
+      }
       else if (credentials.participant) await clearParticipantCookie();
     }
     throw error;

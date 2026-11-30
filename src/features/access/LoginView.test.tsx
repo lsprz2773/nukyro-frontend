@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => navigationMock);
 vi.mock("./actions", () => ({ signIn: vi.fn(), signUp: vi.fn(), continueWithoutAccount: vi.fn() }));
 
 // Built at runtime: sample values only, never real credentials.
-const PASSWORD = "a".repeat(10);
+const PASSWORD = "Aa1".repeat(4);
 
 describe("LoginView", () => {
   beforeEach(() => {

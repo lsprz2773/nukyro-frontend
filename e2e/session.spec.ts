@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { COOKIE_NAMES, openAccountMenu, sessionCookies, uniqueEmail } from "./support/session";
 
 // Built at runtime: sample values only, never real credentials.
-const PASSWORD = "a".repeat(10);
+const PASSWORD = "Aa1".repeat(4);
 
 test.use({ session: "none" });
 
