@@ -1,12 +1,29 @@
 import { expect, test } from "./fixtures";
+import { completePretest, startSession } from "./support/journey";
 
-test.describe("case", () => {
-  test("goes from the introduction to the simulator", async ({ page, view }) => {
+test.describe("case · introduction", () => {
+  test("waits for the pretest before the case", async ({ page, view }) => {
+    await startSession(page, view);
     await page.goto("/case");
-    await view.getByRole("link", { name: "Comenzar caso" }).click();
-    await expect(page).toHaveURL(/\/case\/simulator$/);
+    await expect(page).toHaveURL(/\/pretest$/);
   });
 
+  test("shows the case of the session and starts it", async ({ page, view }) => {
+    await startSession(page, view);
+    await completePretest(page, view);
+    await view.getByRole("link", { name: "Conocer el caso" }).click();
+    await expect(page).toHaveURL(/\/case$/);
+    await expect(view.getByText("Tu equipo desarrolla la plataforma").first()).toBeVisible();
+    await view.getByRole("button", { name: "Comenzar caso" }).click();
+    await expect(page).toHaveURL(/\/case\/simulator$/);
+
+    // The case already started: the introduction now only links to the simulator.
+    await page.goto("/case");
+    await expect(view.getByRole("link", { name: "Comenzar caso" })).toHaveAttribute("href", "/case/simulator");
+  });
+});
+
+test.describe("case", () => {
   test("decides, confirms and reaches the journey", async ({ page, view }) => {
     await page.goto("/case/simulator");
     await view.getByRole("radiogroup").locator("label").nth(1).click();
