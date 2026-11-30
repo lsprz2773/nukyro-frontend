@@ -2,58 +2,37 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-import { sessionCookieNames } from "@/lib/session-cookies";
+import {
+  PARTICIPANT_MAX_AGE_SECONDS,
+  PENDING_MAX_AGE_SECONDS,
+  REFRESH_MAX_AGE_SECONDS,
+  identityMaxAge,
+  sessionCookieNames,
+  sessionCookieOptions,
+} from "@/lib/session-cookies";
 
 import type { BackendCredentials, ParticipantCookieChange } from "./backend";
 
 /**
- * Cookies of the BFF. Both are httpOnly, so the JavaScript of the browser can never read them:
+ * Cookies of the BFF. All are httpOnly, so the JavaScript of the browser can never read them:
  * - identity: the identity token of an account, as long as the token lives (at most one hour);
  * - participant: the secret the backend gives to a participant without an account (30 days,
- *   renewed each time the backend renews its own cookie).
+ *   renewed each time the backend renews its own cookie);
+ * - refresh: the refresh token of a Cognito account (30 days), used by src/proxy.ts;
+ * - pending: the email waiting for a sign-up or reset code (30 minutes).
  *
  * Cookies can only be written in Server Actions and Route Handlers. During a render (Server
  * Components) the writers throw, so the render path only reads them (see ./api.ts).
  */
 
-/** Same 30 days as the backend's `__Host-nukyro_participant`. */
-export const PARTICIPANT_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
-/** The backend refuses a token issued an hour ago or more (D-35). */
-export const IDENTITY_MAX_AGE_SECONDS = 60 * 60;
-/** The cookie goes a little before the token, so a call never carries a token about to expire. */
-const IDENTITY_MARGIN_SECONDS = 60;
-
-/** Options of both cookies. `maxAge` (seconds) makes each cookie expire with what it holds. */
-export function sessionCookieOptions(maxAge: number) {
-  return {
-    httpOnly: true,
-    // Browsers drop Secure cookies on plain http, so it is only required in production.
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
-    path: "/",
-    maxAge,
-  };
-}
-
-/** Claims of a JWT, without checking its signature (the backend checks it). */
-function claimsOf(token: string): { exp?: number; iat?: number } {
-  try {
-    const payload = token.split(".")[1] ?? "";
-    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-  } catch {
-    return {};
-  }
-}
-
-/** Seconds the identity cookie may live: until `exp`, and never past one hour after `iat`. */
-export function identityMaxAge(token: string, now: number = Date.now()): number {
-  const { exp, iat } = claimsOf(token);
-  const nowSeconds = Math.floor(now / 1000);
-  const limits = [IDENTITY_MAX_AGE_SECONDS];
-  if (typeof exp === "number") limits.push(exp - nowSeconds);
-  if (typeof iat === "number") limits.push(iat + IDENTITY_MAX_AGE_SECONDS - nowSeconds);
-  return Math.max(0, Math.min(...limits) - IDENTITY_MARGIN_SECONDS);
-}
+export {
+  IDENTITY_MAX_AGE_SECONDS,
+  PARTICIPANT_MAX_AGE_SECONDS,
+  PENDING_MAX_AGE_SECONDS,
+  REFRESH_MAX_AGE_SECONDS,
+  identityMaxAge,
+  sessionCookieOptions,
+} from "@/lib/session-cookies";
 
 export async function readCredentials(): Promise<BackendCredentials> {
   const store = await cookies();
@@ -97,7 +76,39 @@ export async function applyParticipantCookie(change: ParticipantCookieChange): P
   else await setParticipantCookie(change);
 }
 
+export async function setRefreshCookie(refreshToken: string): Promise<void> {
+  const store = await cookies();
+  store.set(sessionCookieNames().refresh, refreshToken, sessionCookieOptions(REFRESH_MAX_AGE_SECONDS));
+}
+
+export async function clearRefreshCookie(): Promise<void> {
+  const store = await cookies();
+  store.set(sessionCookieNames().refresh, "", sessionCookieOptions(0));
+}
+
+/** Keeps the tokens of a sign in: the identity token and, with Cognito, the refresh token. */
+export async function setAccountCookies(tokens: { idToken: string; refreshToken?: string }): Promise<void> {
+  await setIdentityCookie(tokens.idToken);
+  if (tokens.refreshToken) await setRefreshCookie(tokens.refreshToken);
+}
+
+export async function setPendingEmail(email: string): Promise<void> {
+  const store = await cookies();
+  store.set(sessionCookieNames().pending, email, sessionCookieOptions(PENDING_MAX_AGE_SECONDS));
+}
+
+export async function readPendingEmail(): Promise<string | undefined> {
+  const store = await cookies();
+  return store.get(sessionCookieNames().pending)?.value || undefined;
+}
+
+export async function clearPendingEmail(): Promise<void> {
+  const store = await cookies();
+  store.set(sessionCookieNames().pending, "", sessionCookieOptions(0));
+}
+
 export async function clearSessionCookies(): Promise<void> {
   await clearIdentityCookie();
+  await clearRefreshCookie();
   await clearParticipantCookie();
 }

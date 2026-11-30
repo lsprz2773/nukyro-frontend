@@ -3,6 +3,16 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import { backendConfig } from "./backend";
+import {
+  cognitoConfirmForgotPassword,
+  cognitoConfirmSignUp,
+  cognitoForgotPassword,
+  cognitoRefresh,
+  cognitoResendCode,
+  cognitoSignIn,
+  cognitoSignUp,
+  isCognitoError,
+} from "./cognito";
 import { issueMockIdToken } from "./mock-identity";
 
 /**
@@ -15,7 +25,8 @@ import { issueMockIdToken } from "./mock-identity";
  * - `mock`: in-memory accounts with password, for `MOCK_BACKEND=true` (the default there).
  * - `dev-issuer`: the simulated issuer of the backend repo (`IDENTITY_ISSUER_URL`, the default
  *   with the real backend). It does not check passwords: it is for local development only.
- * - `cognito`: pending until there is a Cognito user pool.
+ * - `cognito`: Amazon Cognito (`COGNITO_REGION`, `COGNITO_CLIENT_ID`). Sign up emails a code that
+ *   has to be confirmed before signing in; the refresh token renews the identity token.
  */
 
 export type IdentityErrorCode =
@@ -25,8 +36,22 @@ export type IdentityErrorCode =
   | "email_taken"
   /** The provider did not answer. */
   | "unavailable"
-  /** The provider is not set up (missing URL, or Cognito). */
-  | "not_configured";
+  /** The provider is not set up (missing URL or Cognito config). */
+  | "not_configured"
+  /** The account exists but its email is not confirmed yet (Cognito). */
+  | "not_confirmed"
+  /** The confirmation or reset code is wrong. */
+  | "code_invalid"
+  /** The code expired. */
+  | "code_expired"
+  /** The password does not follow the policy of the provider. */
+  | "password_policy"
+  /** Too many attempts. */
+  | "too_many_attempts"
+  /** The provider refused the data (for example a malformed email). */
+  | "invalid_data"
+  /** This provider does not have the flow (for example password reset with the dev issuer). */
+  | "not_supported";
 
 export class IdentityError extends Error {
   readonly code: IdentityErrorCode;
@@ -51,11 +76,41 @@ export interface NewAccount extends Credentials {
   nickname: string;
 }
 
+export interface Tokens {
+  /** `id_token` for the backend. */
+  idToken: string;
+  /** Renews the identity token without asking for the password again (Cognito only). */
+  refreshToken?: string;
+}
+
+export type SignUpResult =
+  /** The provider signs the account in right away (mock and dev issuer). */
+  | { status: "signed_in"; tokens: Tokens }
+  /** Cognito emailed a code: the account works after `confirmSignUp`. */
+  | { status: "confirmation_required" };
+
 export interface IdentityProvider {
-  /** The identity token of an existing account. */
-  signIn(credentials: Credentials): Promise<string>;
-  /** Creates the account and returns its identity token. */
-  signUp(account: NewAccount): Promise<string>;
+  /** The tokens of an existing account. */
+  signIn(credentials: Credentials): Promise<Tokens>;
+  /** Creates the account. */
+  signUp(account: NewAccount): Promise<SignUpResult>;
+  /** Checks the code emailed on sign up. */
+  confirmSignUp(email: string, code: string): Promise<void>;
+  /** Emails the sign-up code again. */
+  resendCode(email: string): Promise<void>;
+  /** Emails a code to choose a new password. */
+  forgotPassword(email: string): Promise<void>;
+  /** Sets the new password with the emailed code. */
+  confirmForgotPassword(email: string, code: string, password: string): Promise<void>;
+  /** A new identity token, or `null` if this provider has no refresh. */
+  refresh(refreshToken: string): Promise<Tokens | null>;
+}
+
+/** Code the `mock` provider accepts in its password reset (tests and development only). */
+export const MOCK_RESET_CODE = "000000";
+
+function notSupported(): never {
+  throw new IdentityError("not_supported", "This identity provider does not have this flow.");
 }
 
 export type IdentityProviderName = "mock" | "dev-issuer" | "cognito";
@@ -123,7 +178,7 @@ const mockProvider: IdentityProvider = {
     if (!account || account.passwordHash !== hash(password)) {
       throw new IdentityError("invalid_credentials", "The email or the password is wrong.");
     }
-    return issueMockIdToken({ sub: subjectOf(key), email: key, nickname: account.nickname });
+    return { idToken: issueMockIdToken({ sub: subjectOf(key), email: key, nickname: account.nickname }) };
   },
   async signUp({ email, password, nickname }) {
     const key = normalizeEmail(email);
@@ -131,8 +186,18 @@ const mockProvider: IdentityProvider = {
       throw new IdentityError("email_taken", "There is already an account with this email.");
     }
     state().accounts.set(key, { passwordHash: hash(password), nickname });
-    return issueMockIdToken({ sub: subjectOf(key), email: key, nickname });
+    return { status: "signed_in", tokens: { idToken: issueMockIdToken({ sub: subjectOf(key), email: key, nickname }) } };
   },
+  confirmSignUp: async () => undefined,
+  resendCode: async () => undefined,
+  // The mock emails nothing: the reset code is always MOCK_RESET_CODE.
+  forgotPassword: async () => undefined,
+  async confirmForgotPassword(email, code, password) {
+    if (code !== MOCK_RESET_CODE) throw new IdentityError("code_invalid", "The code is wrong.");
+    const account = state().accounts.get(normalizeEmail(email));
+    if (account) account.passwordHash = hash(password);
+  },
+  refresh: async () => null,
 };
 
 async function issuerToken(email: string, nickname: string): Promise<string> {
@@ -162,21 +227,44 @@ async function issuerToken(email: string, nickname: string): Promise<string> {
 const devIssuerProvider: IdentityProvider = {
   async signIn({ email }) {
     const nickname = state().nicknames.get(normalizeEmail(email)) ?? defaultNickname(email);
-    return issuerToken(email, nickname);
+    return { idToken: await issuerToken(email, nickname) };
   },
   async signUp({ email, nickname }) {
     state().nicknames.set(normalizeEmail(email), nickname);
-    return issuerToken(email, nickname);
+    return { status: "signed_in", tokens: { idToken: await issuerToken(email, nickname) } };
   },
+  confirmSignUp: async () => undefined,
+  resendCode: async () => undefined,
+  forgotPassword: async () => notSupported(),
+  confirmForgotPassword: async () => notSupported(),
+  refresh: async () => null,
 };
 
+/** Runs a Cognito call and turns its errors into identity errors with the same code. */
+async function viaCognito<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (isCognitoError(error)) throw new IdentityError(error.code, error.message);
+    throw new IdentityError("unavailable", "Cognito failed.");
+  }
+}
+
 const cognitoProvider: IdentityProvider = {
-  async signIn() {
-    throw new IdentityError("not_configured", "Cognito is not set up yet.");
-  },
-  async signUp() {
-    throw new IdentityError("not_configured", "Cognito is not set up yet.");
-  },
+  signIn: ({ email, password }) => viaCognito(() => cognitoSignIn(normalizeEmail(email), password)),
+  signUp: ({ email, password, nickname }) =>
+    viaCognito(async () => {
+      const key = normalizeEmail(email);
+      const { confirmed } = await cognitoSignUp(key, password, nickname);
+      if (!confirmed) return { status: "confirmation_required" } as const;
+      return { status: "signed_in", tokens: await cognitoSignIn(key, password) } as const;
+    }),
+  confirmSignUp: (email, code) => viaCognito(() => cognitoConfirmSignUp(normalizeEmail(email), code)),
+  resendCode: (email) => viaCognito(() => cognitoResendCode(normalizeEmail(email))),
+  forgotPassword: (email) => viaCognito(() => cognitoForgotPassword(normalizeEmail(email))),
+  confirmForgotPassword: (email, code, password) =>
+    viaCognito(() => cognitoConfirmForgotPassword(normalizeEmail(email), code, password)),
+  refresh: (refreshToken) => viaCognito(() => cognitoRefresh(refreshToken)),
 };
 
 export function identityProvider(): IdentityProvider {

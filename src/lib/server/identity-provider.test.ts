@@ -5,13 +5,14 @@ import {
   defaultNickname,
   identityProvider,
   identityProviderName,
+  MOCK_RESET_CODE,
   resetIdentityProvider,
   subjectOf,
 } from "./identity-provider";
 import { decodeMockIdToken } from "./mock-identity";
 
 // Built at runtime: sample values only, never real credentials.
-const PASSWORD = "a".repeat(10);
+const PASSWORD = "Aa1".repeat(4);
 
 describe("identity provider", () => {
   beforeEach(() => resetIdentityProvider());
@@ -44,17 +45,29 @@ describe("identity provider", () => {
     beforeEach(() => vi.stubEnv("MOCK_BACKEND", "true"));
 
     it("signs up, then signs in only with the right password", async () => {
-      const token = await identityProvider().signUp({ email: "ana@correo.com", password: PASSWORD, nickname: "Ana" });
-      expect(decodeMockIdToken(token)).toMatchObject({ email: "ana@correo.com", nickname: "Ana" });
-      await expect(identityProvider().signIn({ email: "ANA@correo.com", password: PASSWORD })).resolves.toEqual(
-        expect.any(String),
-      );
-      await expect(identityProvider().signIn({ email: "ana@correo.com", password: "b".repeat(10) })).rejects.toMatchObject(
+      const result = await identityProvider().signUp({ email: "ana@correo.com", password: PASSWORD, nickname: "Ana" });
+      if (result.status !== "signed_in") throw new Error("the mock signs in right away");
+      expect(decodeMockIdToken(result.tokens.idToken)).toMatchObject({ email: "ana@correo.com", nickname: "Ana" });
+      await expect(identityProvider().signIn({ email: "ANA@correo.com", password: PASSWORD })).resolves.toEqual({
+        idToken: expect.any(String),
+      });
+      await expect(identityProvider().signIn({ email: "ana@correo.com", password: "Bb2".repeat(4) })).rejects.toMatchObject(
         { code: "invalid_credentials" },
       );
       await expect(
         identityProvider().signUp({ email: "ana@correo.com", password: PASSWORD, nickname: "Otra" }),
       ).rejects.toMatchObject({ code: "email_taken" });
+    });
+
+    it("resets the password with the fixed mock code", async () => {
+      await identityProvider().signUp({ email: "ana@correo.com", password: PASSWORD, nickname: "Ana" });
+      const next = "Cc3".repeat(4);
+      await expect(identityProvider().confirmForgotPassword("ana@correo.com", "111111", next)).rejects.toMatchObject({
+        code: "code_invalid",
+      });
+      await identityProvider().confirmForgotPassword("ana@correo.com", MOCK_RESET_CODE, next);
+      await expect(identityProvider().signIn({ email: "ana@correo.com", password: next })).resolves.toBeTruthy();
+      await expect(identityProvider().refresh("x")).resolves.toBeNull();
     });
   });
 
@@ -76,7 +89,7 @@ describe("identity provider", () => {
     it("asks the issuer for a token with a stable subject and the nickname given on sign-up", async () => {
       await expect(
         identityProvider().signUp({ email: "ana@correo.com", password: PASSWORD, nickname: "Ana" }),
-      ).resolves.toBe("issued");
+      ).resolves.toEqual({ status: "signed_in", tokens: { idToken: "issued" } });
       expect(sentBody()).toEqual({
         url: "http://127.0.0.1:9999/token",
         body: { sub: subjectOf("ana@correo.com"), email: "ana@correo.com", nickname: "Ana" },
@@ -107,10 +120,122 @@ describe("identity provider", () => {
     });
   });
 
-  it("leaves Cognito pending until there is a user pool", async () => {
+  it("says Cognito is not set up without its region and client", async () => {
     vi.stubEnv("IDENTITY_PROVIDER", "cognito");
+    vi.stubEnv("COGNITO_REGION", "");
+    vi.stubEnv("COGNITO_CLIENT_ID", "");
     await expect(identityProvider().signIn({ email: "a@b.co", password: PASSWORD })).rejects.toMatchObject({
       code: "not_configured",
+    });
+  });
+
+  describe("cognito", () => {
+    let fetchMock: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      vi.stubEnv("IDENTITY_PROVIDER", "cognito");
+      vi.stubEnv("COGNITO_REGION", "us-east-1");
+      vi.stubEnv("COGNITO_CLIENT_ID", "client-123");
+      fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+    });
+
+    const answer = (body: object, status = 200) =>
+      fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
+    const fail = (type: string, status = 400) => answer({ __type: `com.amazonaws#${type}`, message: "x" }, status);
+    function sent(call = 0) {
+      const [url, init] = fetchMock.mock.calls[call] as [string, RequestInit];
+      const headers = init.headers as Record<string, string>;
+      return { url, target: headers["X-Amz-Target"], body: JSON.parse(String(init.body)) };
+    }
+
+    it("signs up with email and nickname and waits for the emailed code", async () => {
+      answer({ UserConfirmed: false, UserSub: "sub-1" });
+      await expect(
+        identityProvider().signUp({ email: " Ana@Correo.com", password: PASSWORD, nickname: "Ana" }),
+      ).resolves.toEqual({ status: "confirmation_required" });
+      expect(sent()).toEqual({
+        url: "https://cognito-idp.us-east-1.amazonaws.com/",
+        target: "AWSCognitoIdentityProviderService.SignUp",
+        body: {
+          ClientId: "client-123",
+          Username: "ana@correo.com",
+          Password: PASSWORD,
+          UserAttributes: [
+            { Name: "email", Value: "ana@correo.com" },
+            { Name: "nickname", Value: "Ana" },
+          ],
+        },
+      });
+    });
+
+    it("signs in with USER_PASSWORD_AUTH and keeps the refresh token", async () => {
+      answer({ AuthenticationResult: { IdToken: "id-1", RefreshToken: "refresh-1" } });
+      await expect(identityProvider().signIn({ email: "ana@correo.com", password: PASSWORD })).resolves.toEqual({
+        idToken: "id-1",
+        refreshToken: "refresh-1",
+      });
+      expect(sent().body).toMatchObject({
+        AuthFlow: "USER_PASSWORD_AUTH",
+        AuthParameters: { USERNAME: "ana@correo.com", PASSWORD: PASSWORD },
+      });
+    });
+
+    it("renews the identity token without the password", async () => {
+      answer({ AuthenticationResult: { IdToken: "id-2" } });
+      await expect(identityProvider().refresh("refresh-1")).resolves.toEqual({ idToken: "id-2" });
+      expect(sent().body).toEqual({
+        ClientId: "client-123",
+        AuthFlow: "REFRESH_TOKEN_AUTH",
+        AuthParameters: { REFRESH_TOKEN: "refresh-1" },
+      });
+      expect(JSON.stringify(fetchMock.mock.calls)).not.toContain(PASSWORD);
+    });
+
+    it("confirms, resends and resets with the emailed code", async () => {
+      answer({});
+      answer({});
+      answer({});
+      answer({});
+      await identityProvider().confirmSignUp("ana@correo.com", "123456");
+      await identityProvider().resendCode("ana@correo.com");
+      await identityProvider().forgotPassword("ana@correo.com");
+      await identityProvider().confirmForgotPassword("ana@correo.com", "654321", PASSWORD);
+      expect([0, 1, 2, 3].map((call) => sent(call).target.split(".")[1])).toEqual([
+        "ConfirmSignUp",
+        "ResendConfirmationCode",
+        "ForgotPassword",
+        "ConfirmForgotPassword",
+      ]);
+      expect(sent(0).body).toEqual({ ClientId: "client-123", Username: "ana@correo.com", ConfirmationCode: "123456" });
+      expect(sent(3).body).toMatchObject({ ConfirmationCode: "654321", Password: PASSWORD });
+    });
+
+    it.each([
+      ["NotAuthorizedException", "invalid_credentials"],
+      ["UserNotFoundException", "invalid_credentials"],
+      ["UsernameExistsException", "email_taken"],
+      ["UserNotConfirmedException", "not_confirmed"],
+      ["CodeMismatchException", "code_invalid"],
+      ["ExpiredCodeException", "code_expired"],
+      ["InvalidPasswordException", "password_policy"],
+      ["LimitExceededException", "too_many_attempts"],
+      ["InvalidParameterException", "invalid_data"],
+      ["InternalErrorException", "unavailable"],
+    ])("turns %s into %s", async (type, code) => {
+      fail(type);
+      await expect(identityProvider().signIn({ email: "a@b.co", password: PASSWORD })).rejects.toMatchObject({ code });
+    });
+
+    it("reports Cognito down and a challenge it does not handle", async () => {
+      fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
+      await expect(identityProvider().signIn({ email: "a@b.co", password: PASSWORD })).rejects.toMatchObject({
+        code: "unavailable",
+      });
+      answer({ ChallengeName: "NEW_PASSWORD_REQUIRED", Session: "s" });
+      await expect(identityProvider().signIn({ email: "a@b.co", password: PASSWORD })).rejects.toMatchObject({
+        code: "unavailable",
+      });
     });
   });
 });

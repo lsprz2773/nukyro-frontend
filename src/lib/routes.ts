@@ -3,6 +3,8 @@ export const ROUTES = {
   welcome: "/",
   login: "/login",
   register: "/register",
+  confirmAccount: "/register/confirm",
+  forgotPassword: "/forgot-password",
   instructions: "/instructions",
   pretest: "/pretest",
   caseIntro: "/case",

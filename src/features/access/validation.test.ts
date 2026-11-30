@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { hasErrors, validateEmail, validateLogin, validateRegister } from "./validation";
+import { hasErrors, validateEmail, validateLogin, validateRegister, validateCode, validateReset } from "./validation";
 
 // Built at runtime: sample values only, never real credentials.
 const SHORT = "a".repeat(5);
-const LONG_ENOUGH = "a".repeat(10);
+const LONG_ENOUGH = "Aa1".repeat(4);
 
 describe("access form validation", () => {
   it("asks for the email and checks its format", () => {
@@ -30,14 +30,14 @@ describe("access form validation", () => {
 });
 
 describe("register validation", () => {
-  it("asks for a nickname, an email and a password of at least 8 characters", () => {
+  it("asks for a nickname, an email and a password of at least 10 characters", () => {
     expect(validateRegister({ nickname: "", email: "", password: "" })).toEqual({
       nickname: "Escribe cómo quieres que te llamemos.",
       email: "Escribe tu correo electrónico.",
       password: "Crea una contraseña.",
     });
     expect(validateRegister({ nickname: "Ana", email: "ana@correo.com", password: SHORT })).toEqual({
-      password: "Usa al menos 8 caracteres.",
+      password: "Usa al menos 10 caracteres.",
     });
   });
 
@@ -53,5 +53,32 @@ describe("register validation", () => {
   it("accepts a complete account", () => {
     const errors = validateRegister({ nickname: "Ana", email: "ana@correo.com", password: LONG_ENOUGH });
     expect(hasErrors(errors)).toBe(false);
+  });
+});
+
+describe("code validation", () => {
+  it("asks for the 6 digits of the emailed code", () => {
+    expect(validateCode("")).toBe("Escribe el código que te enviamos por correo.");
+    expect(validateCode("12345")).toBe("El código tiene 6 dígitos.");
+    expect(validateCode("12a456")).toBe("El código tiene 6 dígitos.");
+    expect(validateCode(" 123456 ")).toBeUndefined();
+  });
+
+  it("checks the code and the new password of a reset", () => {
+    expect(validateReset({ code: "", password: SHORT })).toEqual({
+      code: "Escribe el código que te enviamos por correo.",
+      password: "Usa al menos 10 caracteres.",
+    });
+    expect(validateReset({ code: "123456", password: LONG_ENOUGH })).toEqual({});
+  });
+});
+
+describe("password policy", () => {
+  it("asks for an uppercase, a lowercase and a digit, as the Cognito pool does", () => {
+    const message = "Incluye al menos una mayúscula, una minúscula y un número.";
+    expect(validateRegister({ nickname: "Ana", email: "ana@correo.com", password: "a".repeat(12) })).toEqual({
+      password: message,
+    });
+    expect(validateReset({ code: "123456", password: "A1".repeat(6) })).toEqual({ password: message });
   });
 });
