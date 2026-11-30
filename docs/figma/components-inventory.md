@@ -41,7 +41,7 @@ Estado en código: **Terminado**, **En proceso**, **Pendiente**. Las vistas del 
 | 31 | 10 · Resultados / Explicaciones y fundamentos | Result Summary | — | 25:59 | Aprobado | Pendiente |  |  |
 | 32 | 10 · Resultados / Explicaciones y fundamentos | Explanation Accordion | — | 25:62 | Aprobado | Pendiente |  |  |
 | 33 | 10 · Resultados / Explicaciones y fundamentos | Reference Item | — | 25:65 | Aprobado | En proceso | `src/features/instructions/NoticeDetail.tsx` | Apartados del aviso completo |
-| 34 | 11 · Identidad / Nodi Message | Nodi Message | Awaiting official asset | 19:88 | Pendiente de activo oficial | En proceso | `src/components/nukyo/NukyoAvatar.tsx`, `src/components/nukyo/NukyoTip.tsx` | Se usa el personaje Nukyo (`src/lib/nukyo`). El estado sale de lo que responde el backend con `src/lib/nukyo-state.ts` (sin campo propio en la API). Conectado en Bienvenida, Instrucciones, Pretest e Introducción al caso; las demás vistas se conectan por fases |
+| 34 | 11 · Identidad / Nodi Message | Nodi Message | Awaiting official asset | 19:88 | Pendiente de activo oficial | En proceso | `src/components/nukyo/NukyoAvatar.tsx`, `src/components/nukyo/NukyoTip.tsx` | Se usa el personaje Nukyo (`src/lib/nukyo`). El estado sale de lo que responde el backend con `src/lib/nukyo-state.ts` (sin campo propio en la API). Conectado en Bienvenida, Instrucciones, Pretest, Introducción al caso, Simulador (según el tipo de nodo), Desenlace y Recorrido; las demás vistas se conectan por fases |
 | 35 | 12 · Notificaciones / Toast y Alert | Toast | — | 19:96 | Aprobado | Pendiente |  |  |
 | 36 | 12 · Notificaciones / Toast y Alert | Alert | — | 19:99 | Aprobado | Pendiente |  |  |
 | 37 | 13 · Estados de sistema / Diálogos y carga | Confirmation Dialog | — | 25:71 | Aprobado | En proceso | `src/components/ui/Modal.tsx`, `src/features/welcome/NewSessionDialog.tsx` | Ventana de las vistas (escritorio y móvil) con foco atrapado, Esc y velo para cerrar |
@@ -150,4 +150,5 @@ Total de filas con ID: 45
 |---|------------|------------|--------|---------|---------------|
 | 1 | Casillas de aceptación | Ambas | Terminado | `src/features/instructions/AcceptanceBoxes.tsx` | Las tres aceptaciones que pide el backend antes de cualquier sesión, con el `Checkbox` del registro |
 | 2 | Estado de página (cargando y error) | Ambas | Terminado | `src/components/feedback/PageStatus.tsx`, `src/app/error.tsx` | Tarjeta con Nukyo mientras una vista lee el backend (`thinking`) o cuando no pudo cargar (`alert`), con "Reintentar" y "Volver al inicio" |
-
+| 3 | Razones de la decisión | Ambas | Terminado | `src/features/case/ReasonChoices.tsx` | Justificación con las razones que manda el backend, como casillas (sin texto libre); al menos una para confirmar |
+| 4 | Paso del caso (información o evento) | Ambas | Terminado | `src/features/case/CaseStepView.tsx` | Nodos `info` y `event` del simulador con "Continuar"; reutiliza el diseño del simulador |
