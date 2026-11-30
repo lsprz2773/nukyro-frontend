@@ -23,22 +23,70 @@ test.describe("case · introduction", () => {
   });
 });
 
-test.describe("case", () => {
-  test("decides, confirms and reaches the journey", async ({ page, view }) => {
-    await page.goto("/case/simulator");
-    await view.getByRole("radiogroup").locator("label").nth(1).click();
+test.describe("case · simulator with the backend", () => {
+  test("decides with reasons, goes through an event and reaches the outcome and the journey", async ({
+    page,
+    view,
+  }) => {
+    await startSession(page, view);
+    await completePretest(page, view);
+    await page.goto("/case");
+    await view.getByRole("button", { name: "Comenzar caso" }).click();
+    await expect(view.getByRole("heading", { name: "Qué datos pedir" })).toBeVisible();
+
+    // First decision: an option and at least one reason.
+    await view.getByRole("radiogroup").locator("label").nth(2).click();
+    await expect(view.getByRole("button", { name: /Elige al menos una razón|Confirmar decisión/ })).toBeDisabled();
+    await view.getByRole("checkbox", { name: "Todo dato pedido requiere un fin claro." }).check();
     await view.getByRole("button", { name: "Confirmar decisión" }).click();
     const dialog = page.getByRole("dialog", { name: "Confirma tu decisión" });
-    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("Todo dato pedido requiere un fin claro.");
     await dialog.getByRole("button", { name: "Confirmar y continuar" }).click();
+
+    // The backend chose an event: it is shown before the next decision.
+    await expect(view.getByRole("heading", { name: "Aviso de seguridad" })).toBeVisible();
+    await view.getByRole("button", { name: "Continuar" }).click();
+
+    // Second decision: no reasons asked.
+    await expect(view.getByRole("heading", { name: "Quién revisa los rechazos" })).toBeVisible();
+    await expect(view.getByRole("checkbox")).toHaveCount(0);
+    await view.getByRole("radiogroup").locator("label").first().click();
+    await view.getByRole("button", { name: "Confirmar decisión" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Confirmar y continuar" }).click();
+
     await expect(page).toHaveURL(/\/case\/outcome$/);
+    await expect(view.getByRole("heading", { name: "Una plataforma confiable" })).toBeVisible();
+    await expect(view.getByText("Aviso de seguridad").first()).toBeVisible();
     await view.getByRole("link", { name: "Ver mi recorrido" }).click();
     await expect(page).toHaveURL(/\/case\/journey$/);
+    await expect(view.getByText("Una plataforma confiable")).toBeVisible();
+    await expect(view.getByRole("textbox")).toHaveCount(0);
     await expect(view.getByRole("link", { name: "Continuar al postest" })).toBeVisible();
+
+    // The simulator now leads to the outcome, and the welcome view resumes there.
+    await page.goto("/case/simulator");
+    await expect(page).toHaveURL(/\/case\/outcome$/);
+    await page.goto("/");
+    await expect(view.getByRole("link", { name: "Reanudar" })).toHaveAttribute("href", "/case/outcome");
+  });
+
+  test("the outcome waits for the case", async ({ page, view }) => {
+    await startSession(page, view);
+    await page.goto("/case/outcome");
+    await expect(page).toHaveURL(/\/pretest$/);
+  });
+});
+
+test.describe("case · preview", () => {
+  test("decides and confirms the sample dilemma", async ({ page, view }) => {
+    await page.goto("/case/simulator?state=default");
+    await view.getByRole("radiogroup").locator("label").nth(1).click();
+    await view.getByRole("button", { name: "Confirmar decisión" }).click();
+    await expect(page.getByRole("dialog", { name: "Confirma tu decisión" })).toBeVisible();
   });
 
   test("opens the support information", async ({ page, view }) => {
-    await page.goto("/case/simulator");
+    await page.goto("/case/simulator?state=default");
     await view.getByRole("button", { name: /Información de apoyo|Consultar información de apoyo/ }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Permisos y propósito");
@@ -48,7 +96,7 @@ test.describe("case", () => {
 
   test("opens the case context on desktop", async ({ page, view }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "the context panel exists on desktop");
-    await page.goto("/case/simulator");
+    await page.goto("/case/simulator?state=default");
     await view.getByRole("button", { name: "Ver contexto completo" }).click();
     await expect(page.getByRole("dialog", { name: "Contexto del caso" })).toBeVisible();
   });

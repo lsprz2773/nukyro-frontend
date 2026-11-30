@@ -100,12 +100,13 @@ describe("case views", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("lists the journey and keeps the optional reflection (Recorrido y retroalimentación)", async () => {
+  it("lists the journey and asks to reflect without free text (Recorrido y retroalimentación)", () => {
     render(<JourneyView />);
     const desktop = layout("desktop");
     expect(desktop.getByText("Dilema 02")).toBeInTheDocument();
-    await userEvent.type(desktop.getByLabelText(/información adicional/), "Pedir la autorización");
-    expect(layout("mobile").getByLabelText(/información adicional/)).toHaveValue("Pedir la autorización");
+    expect(desktop.getByText(/información adicional/)).toBeInTheDocument();
+    expect(desktop.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(layout("mobile").queryByRole("textbox")).not.toBeInTheDocument();
     expect(desktop.getByRole("link", { name: "Continuar al postest" })).toHaveAttribute(
       "href",
       "/posttest",
