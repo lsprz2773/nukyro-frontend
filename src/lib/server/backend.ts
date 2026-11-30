@@ -48,6 +48,11 @@ export function isUnauthorized(error: unknown): error is BackendError {
   return isBackendError(error) && error.status === 401;
 }
 
+/** A valid account that has not accepted the three documents yet (409 `documents_required`). */
+export function isDocumentsRequired(error: unknown): error is BackendError {
+  return isBackendError(error) && error.code === "documents_required";
+}
+
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
 
 /** Who the call is made for. When both are sent, the token wins in the backend. */

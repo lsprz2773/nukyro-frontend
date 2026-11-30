@@ -45,7 +45,8 @@ describe("session summary", () => {
 
   it("derives the journey from the newest session", () => {
     expect(journeyOf({ sessions: [] })).toBe("not-started");
-    expect(journeyOf({ sessions: [session("in_scenario"), session("completed")] })).toBe("in-progress");
+    // `GET /sessions` lists them oldest first.
+    expect(journeyOf({ sessions: [session("completed"), session("in_scenario")] })).toBe("in-progress");
     expect(journeyOf({ sessions: [session("completed")] })).toBe("finished");
   });
 
@@ -55,7 +56,7 @@ describe("session summary", () => {
 
   it("describes a participant without an account and its journey", async () => {
     const secret = newMockParticipantSecret();
-    addMockSession({ secret }, session("outcome_reached"));
+    addMockSession({ secret }, { state: "outcome_reached" });
     store.set("s_participant", secret);
     expect(await getSessionSummary({ canWriteCookies: true })).toEqual({
       status: "participant",
@@ -86,7 +87,7 @@ describe("session summary", () => {
       hasParticipant: false,
       journey: "not-started",
     });
-    // The 401 of the sessions of an account without a participant must not end its session.
+    // The 409 of the sessions of an account without a participant must not end its session.
     expect(store.has("s")).toBe(true);
 
     await backendCall(ENDPOINTS.participants, { method: "POST", body: ACCEPTANCE, token });

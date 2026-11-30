@@ -5,8 +5,9 @@ import { connection } from "next/server";
 import type { JourneyStatus, SessionSummary } from "@/lib/session-summary";
 
 import { apiRequest } from "./api";
-import { isUnauthorized } from "./backend";
+import { isDocumentsRequired, isUnauthorized } from "./backend";
 import { ENDPOINTS, type AccountResponse, type SessionsResponse } from "./contracts";
+import { newestSession } from "./journey";
 import { readCredentials } from "./session";
 
 /**
@@ -15,23 +16,21 @@ import { readCredentials } from "./session";
  */
 
 /** Where the journey is, from the newest session of the participant. */
-export function journeyOf({ sessions }: SessionsResponse): JourneyStatus {
-  const newest = sessions[0];
+export function journeyOf(sessions: SessionsResponse): JourneyStatus {
+  const newest = newestSession(sessions);
   if (!newest) return "not-started";
   return newest.state === "completed" ? "finished" : "in-progress";
 }
 
 /**
- * Sessions of the participant, or `null` when it has none yet (an account that has not accepted
- * the three documents answers 401, and that must not end the account's session).
+ * Sessions of the participant, or `null` when an account has not accepted the three documents yet
+ * (409 `documents_required`).
  */
-async function sessionsOf(canWriteCookies: boolean, isAccount: boolean): Promise<SessionsResponse | null> {
+async function sessionsOf(canWriteCookies: boolean): Promise<SessionsResponse | null> {
   try {
-    return await apiRequest<SessionsResponse>(ENDPOINTS.sessions, {
-      canWriteCookies: canWriteCookies && !isAccount,
-    });
+    return await apiRequest<SessionsResponse>(ENDPOINTS.sessions, { canWriteCookies });
   } catch (error) {
-    if (isAccount && isUnauthorized(error)) return null;
+    if (isDocumentsRequired(error)) return null;
     throw error;
   }
 }
@@ -46,7 +45,7 @@ export async function getSessionSummary({ canWriteCookies }: { canWriteCookies: 
   try {
     if (token) {
       const account = await apiRequest<AccountResponse>(ENDPOINTS.account, { canWriteCookies });
-      const sessions = await sessionsOf(canWriteCookies, true);
+      const sessions = await sessionsOf(canWriteCookies);
       return {
         status: "user",
         email: account.email,
@@ -55,7 +54,7 @@ export async function getSessionSummary({ canWriteCookies }: { canWriteCookies: 
         journey: sessions ? journeyOf(sessions) : "not-started",
       };
     }
-    const sessions = await sessionsOf(canWriteCookies, false);
+    const sessions = await sessionsOf(canWriteCookies);
     return { status: "participant", journey: journeyOf(sessions ?? { sessions: [] }) };
   } catch (error) {
     if (isUnauthorized(error)) return { status: "anonymous" };

@@ -98,7 +98,9 @@ describe("simulated backend", () => {
   it("asks a new account for the three acceptances before its sessions", async () => {
     const login = await request(ENDPOINTS.accountLogin, { method: "POST", body: {}, token: token() });
     expect(await login.json()).toEqual({ nickname: "Ana", has_participant: false, linked: false });
-    expect((await request(ENDPOINTS.sessions, { token: token() })).status).toBe(401);
+    const sessions = await request(ENDPOINTS.sessions, { token: token() });
+    expect(sessions.status).toBe(409);
+    expect(await sessions.json()).toMatchObject({ error: { code: "documents_required" } });
     const accepted = await request(ENDPOINTS.participants, { method: "POST", body: ACCEPTANCE, token: token() });
     expect(accepted.status).toBe(201);
     expect(participantCookieOf(accepted)).toBeUndefined();
