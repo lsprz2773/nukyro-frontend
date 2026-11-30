@@ -69,6 +69,11 @@ sigue las claves exactas del backend.
    - Para usar un Chrome ya instalado, agrega `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
 4. **Al terminar.** `docker compose -f compose.yaml -f compose.test.yaml down -v` en el backend.
 
+## Resultados
+
+La última corrida completa (Vitest, e2e con el backend simulado y esta prueba contra Docker, con el
+detalle de cada prueba) está en [`../testing/resultados-pruebas.md`](../testing/resultados-pruebas.md).
+
 ## Lo que encontró
 
 - No hubo diferencias entre lo que muestra el frontend y lo que calcula el backend.
