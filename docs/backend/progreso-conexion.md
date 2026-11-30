@@ -48,6 +48,7 @@ en `docs/figma/views-inventory.md` y `docs/figma/components-inventory.md`.
 | 6 · Resumen y encuesta | #20 | Resumen (3 estados) con los resultados reales y ventana de la encuesta de utilidad (nueva, sin Figma) |
 | Reanudar en la evaluación pendiente | pendiente | "Reanudar" y las redirecciones con el desenlace alcanzado llevan a la evaluación final que falta (o al resumen) |
 | Mis datos | pendiente | Vista nueva `/my-data`: descarga, oposición al uso estadístico y borrado (sin cuenta); con cuenta, solo la oposición |
+| Prueba contra el backend en Docker | pendiente | `npm run e2e:backend` ([`e2e-backend.md`](e2e-backend.md)): recorrido `OUT_SOLID` sin cuenta, igual que `scripts/recorrido.py`, y el registro con cuenta. Corrigió las casillas de Instrucciones mientras carga la página |
 
 En todas: guardado y retomado del avance, redirecciones a la etapa pendiente, página de carga y de
 error (`src/app/error.tsx`) y backend simulado (`MOCK_BACKEND=true`) con las mismas reglas que el
@@ -70,9 +71,6 @@ Con la Fase 6 todas las vistas del diseño leen el backend. Qué quedó de ella:
 
 Lo que sigue:
 
-- **Prueba de punta a punta contra el backend en Docker**, con el mismo recorrido que
-  `scripts/recorrido.py`. DEMO-BECAS con las primeras opciones debe terminar en `OUT_SOLID`. Los
-  pasos para levantarlo están en `bff-contract.md`, sección "Correr la app contra el backend local".
 - **Cognito real**: registro con verificación de correo, recuperación de contraseña y renovación del
   token, en `identity-provider.ts`.
 
@@ -87,5 +85,5 @@ npm test
 npm run e2e
 ```
 
-En `.env` deja `MOCK_BACKEND=true` para trabajar sin el backend. Lo siguiente es la prueba de punta
-a punta contra el backend en Docker (ver "Después de la Fase 6").
+En `.env` deja `MOCK_BACKEND=true` para trabajar sin el backend. Para probar contra el backend real,
+`npm run e2e:backend` (ver [`e2e-backend.md`](e2e-backend.md)).
