@@ -11,23 +11,25 @@ import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
 import { STEP_TITLE } from "@/lib/useFocusStepTitle";
 
-import { OPTION_LETTERS, QUESTIONS, STAGE, answeredCount, optionIndex } from "./content";
+import { OPTION_LETTERS, STAGE, answeredCount, optionIndex } from "./content";
 import { MOBILE_NOTE, MOBILE_STATUS, TIPS } from "./copy";
 import type { Pretest } from "./usePretest";
 
 const SOFT_LINK = "rounded-lg";
 
 function QuestionCard({ pretest }: { pretest: Pretest }) {
-  const question = QUESTIONS[pretest.index];
+  const question = pretest.questions[pretest.index];
   return (
     <MobileCard>
       <div className="flex w-full flex-col gap-3">
         <p className="w-full text-sm leading-5 font-bold text-brand-blue">
-          Pregunta {pretest.index + 1} de {QUESTIONS.length}
+          Pregunta {pretest.index + 1} de {pretest.questions.length}
         </p>
-        <p className="w-full rounded-full bg-brand-pale p-1.5 text-xs leading-[17px] text-brand-deep">
-          Contenido ilustrativo
-        </p>
+        {pretest.illustrative && (
+          <p className="w-full rounded-full bg-brand-pale p-1.5 text-xs leading-[17px] text-brand-deep">
+            Contenido ilustrativo
+          </p>
+        )}
       </div>
       <div className="flex w-full flex-col gap-2">
         <h2 {...STEP_TITLE} className="outline-none font-display text-xl leading-7 font-bold text-brand-deep">{question.title}</h2>
@@ -73,6 +75,9 @@ function QuestionCard({ pretest }: { pretest: Pretest }) {
           );
         })}
       </div>
+      <p aria-live="polite" className="w-full text-sm font-semibold text-brand-deep empty:hidden">
+        {pretest.saveFailed ? "No pudimos guardar tu respuesta. Elígela de nuevo." : ""}
+      </p>
       <p className="w-full text-sm leading-5 text-brand-stone">
         Puedes revisar tus respuestas antes de enviarlas.
       </p>
@@ -87,14 +92,14 @@ function ReviewCard({ pretest }: { pretest: Pretest }) {
         Revisa tus respuestas
       </h2>
       <p className="w-full text-sm leading-5 text-brand-stone">
-        {answeredCount(pretest.answers)} de {QUESTIONS.length} respondidas · Ejemplo ilustrativo
+        {answeredCount(pretest.answers)} de {pretest.questions.length} respondidas{pretest.illustrative ? " · Ejemplo ilustrativo" : ""}
       </p>
       <ol className="flex w-full flex-col gap-2">
-        {QUESTIONS.map((question, i) => {
+        {pretest.questions.map((question, i) => {
           const letter = pretest.answers[i];
           return (
             <li
-              key={question.title}
+              key={question.key}
               className="flex w-full flex-col gap-3 rounded-xl border border-brand-pale bg-white p-3"
             >
               <div className="flex w-full flex-col gap-1 text-sm leading-5">
