@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { layout } from "@/test/layout";
 import { navigationMock, routerMock } from "@/test/next-navigation";
 
-import { QUESTIONS, visibleQuestions } from "./content";
+import { SAMPLE_QUESTIONS as QUESTIONS, visibleQuestions } from "./content";
 import { PosttestView } from "./PosttestView";
 
 vi.mock("next/navigation", () => navigationMock);
