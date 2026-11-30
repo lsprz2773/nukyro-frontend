@@ -9,11 +9,14 @@ import { MobileFrame } from "@/components/layout/MobileFrame";
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
 import { MobileCard, MobileHeading, ViewCard } from "@/components/layout/ViewCard";
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/Highlight";
 import { MobileStageProgress, StageProgress } from "@/components/ui/StageProgress";
 import { StageBanner } from "@/components/ui/StageBanner";
 import { TipBubble } from "@/components/ui/TipBubble";
+import type { IconName } from "@/components/icons/Icon";
+import type { NoticeContent } from "@/lib/notice";
+import { NUKYO_BUSY, NUKYO_ERROR, NUKYO_IDLE } from "@/lib/nukyo-state";
 import { ROUTES } from "@/lib/routes";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 
@@ -27,10 +30,37 @@ import {
   TIP,
   type InstructionsState,
 } from "./content";
+import { AcceptanceBoxes, StartError } from "./AcceptanceBoxes";
 import { NoticeDetail } from "./NoticeDetail";
+import { useStartJourney, type StartJourney } from "./useStartJourney";
 
 interface LayoutProps {
   onOpenNotice: () => void;
+  start: StartJourney;
+  /** Notice in force (`GET /entry`), or `null` when the backend could not be asked. */
+  notice?: NoticeContent | null;
+}
+
+const DATA_ICONS: IconName[] = ["shield", "list", "target", "clock", "mail"];
+
+/**
+ * "Información sobre tus datos": the summary of the notice in force, or the illustrative copy of
+ * the design when the backend could not be asked.
+ */
+function dataSummaryOf(notice: NoticeContent | null | undefined) {
+  if (!notice) return DATA_SUMMARY;
+  return notice.sections.map((section, index) => ({ ...section, icon: DATA_ICONS[index] ?? "info" }));
+}
+
+/** The notice is not final: prototype copy, or sample documents of a demo backend. */
+function isIllustrative(notice: NoticeContent | null | undefined): boolean {
+  return !notice || notice.demo;
+}
+
+/** Nukyo thinks while the session starts and is alarmed when it fails. */
+function nukyoOf(start: StartJourney) {
+  if (start.pending) return NUKYO_BUSY;
+  return start.error && !start.needsAcceptance ? NUKYO_ERROR : NUKYO_IDLE;
 }
 
 /** Card of the desktop grids ("Tarjeta · …"): soft background, 40 px icon box, title and text. */
@@ -50,8 +80,8 @@ const ILLUSTRATIVE_BADGE =
   "rounded-[14px] bg-[#fff4dc] px-2.5 py-[5px] text-[13px] font-semibold whitespace-nowrap text-[#8a5a00]";
 
 /** Figma 277:395 (and 277:577 with the panel open), desktop. */
-export function InstructionsDesktop({ onOpenNotice }: LayoutProps) {
-  const dataCards = [...DATA_SUMMARY, PROGRESS_NOTE];
+export function InstructionsDesktop({ onOpenNotice, start, notice }: LayoutProps) {
+  const dataCards = [...dataSummaryOf(notice), PROGRESS_NOTE];
   return (
     <DesktopFrame
       rail={{ active: "home" }}
@@ -60,8 +90,7 @@ export function InstructionsDesktop({ onOpenNotice }: LayoutProps) {
       aside={<StageProgress stage={STAGE.current} total={STAGE.total} />}
     >
       <ViewCard width={920}>
-        {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner nukyo="idle" />
+        <StageBanner nukyo={nukyoOf(start)} />
         <TipBubble>{TIP}</TipBubble>
         <div className="flex w-full flex-col items-center gap-2 text-center">
           <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
@@ -102,7 +131,7 @@ export function InstructionsDesktop({ onOpenNotice }: LayoutProps) {
           <h3 className="min-w-px flex-1 text-lg font-semibold text-brand-deep">
             Información sobre tus datos
           </h3>
-          <span className={ILLUSTRATIVE_BADGE}>Contenido ilustrativo</span>
+          {isIllustrative(notice) && <span className={ILLUSTRATIVE_BADGE}>Contenido ilustrativo</span>}
         </div>
         {[dataCards.slice(0, 3), dataCards.slice(3)].map((row, index) => (
           <ul key={index} className="flex w-full items-start gap-3">
@@ -117,7 +146,7 @@ export function InstructionsDesktop({ onOpenNotice }: LayoutProps) {
           </ul>
         ))}
         <div className="flex w-full items-center justify-between">
-          <p className="text-sm text-brand-stone">{FINAL_NOTICE_NOTE}</p>
+          <p className="text-sm text-brand-stone">{isIllustrative(notice) ? FINAL_NOTICE_NOTE : ""}</p>
           <button
             type="button"
             onClick={onOpenNotice}
@@ -127,11 +156,15 @@ export function InstructionsDesktop({ onOpenNotice }: LayoutProps) {
             <Icon name="arrow-right" size={18} />
           </button>
         </div>
+        <AcceptanceBoxes start={start} variant="desktop" onOpenNotice={onOpenNotice} />
+        <StartError start={start} />
         <div className="flex w-full items-center justify-between">
           <ButtonLink href={ROUTES.welcome} variant="outline" icon="arrow-left">
             Volver
           </ButtonLink>
-          <ButtonLink href={ROUTES.pretest}>Continuar al pretest</ButtonLink>
+          <Button onClick={start.submit} disabled={start.pending} aria-busy={start.pending}>
+            {start.pending ? "Preparando tu sesión…" : "Continuar al pretest"}
+          </Button>
         </div>
       </ViewCard>
     </DesktopFrame>
@@ -139,7 +172,7 @@ export function InstructionsDesktop({ onOpenNotice }: LayoutProps) {
 }
 
 /** Figma 180:1167 (and 180:1294 with the notice open), mobile. */
-export function InstructionsMobile({ onOpenNotice }: LayoutProps) {
+export function InstructionsMobile({ onOpenNotice, start, notice }: LayoutProps) {
   return (
     <MobileFrame navigation="Antes de comenzar">
       <div className="flex w-full flex-col gap-2">
@@ -204,12 +237,14 @@ export function InstructionsMobile({ onOpenNotice }: LayoutProps) {
           <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
             Información sobre tus datos
           </h2>
-          <p className="w-full rounded-full bg-brand-pale p-1.5 text-xs leading-[17px] text-brand-deep">
-            Contenido ilustrativo
-          </p>
+          {isIllustrative(notice) && (
+            <p className="w-full rounded-full bg-brand-pale p-1.5 text-xs leading-[17px] text-brand-deep">
+              Contenido ilustrativo
+            </p>
+          )}
         </div>
         <dl className="flex w-full flex-col gap-1 text-sm leading-5">
-          {DATA_SUMMARY.map((item) => (
+          {dataSummaryOf(notice).map((item) => (
             <div key={item.title} className="flex w-full flex-col gap-3">
               <dt className="font-display font-bold text-brand-deep">{item.title}</dt>
               <dd className="text-brand-stone">{item.text}</dd>
@@ -225,41 +260,61 @@ export function InstructionsMobile({ onOpenNotice }: LayoutProps) {
           Consultar información completa
           <Icon name="chevron-down" size={20} className="shrink-0 text-brand-deep" />
         </button>
-        <p className="w-full text-xs leading-[17px] text-brand-stone">{FINAL_NOTICE_NOTE}</p>
+        {isIllustrative(notice) && (
+          <p className="w-full text-xs leading-[17px] text-brand-stone">{FINAL_NOTICE_NOTE}</p>
+        )}
       </MobileCard>
+      <AcceptanceBoxes start={start} variant="mobile" onOpenNotice={onOpenNotice} />
+      <StartError start={start} />
       <div className="flex w-full flex-col gap-3">
         <ButtonLink href={ROUTES.welcome} variant="soft" className="rounded-xl">
           Volver
         </ButtonLink>
-        <ButtonLink href={ROUTES.pretest} variant="gradient">
-          Continuar al pretest
-        </ButtonLink>
+        <Button variant="gradient" onClick={start.submit} disabled={start.pending} aria-busy={start.pending}>
+          {start.pending ? "Preparando tu sesión…" : "Continuar al pretest"}
+        </Button>
       </div>
       <div className="w-full p-4">
-        <NukyoTip>{TIP}</NukyoTip>
+        <NukyoTip state={nukyoOf(start)}>{TIP}</NukyoTip>
       </div>
     </MobileFrame>
   );
 }
 
+export interface InstructionsViewProps {
+  initialState?: InstructionsState;
+  /** Notice in force (`GET /entry`), or `null` when the backend could not be asked. */
+  notice?: NoticeContent | null;
+  /**
+   * Show the three boxes: nobody has accepted the documents in this browser yet, or the account
+   * has not. A participant who already accepted them starts directly.
+   */
+  needsAcceptance?: boolean;
+  /** Came from "Comenzar nueva sesión": start another session even if one can be resumed. */
+  forceNew?: boolean;
+}
+
 export function InstructionsView({
   initialState = "overview",
-}: {
-  initialState?: InstructionsState;
-}) {
+  notice = null,
+  needsAcceptance = true,
+  forceNew = false,
+}: InstructionsViewProps) {
   const [noticeOpen, setNoticeOpen] = useState(initialState === "notice");
+  const start = useStartJourney({ needsAcceptance, forceNew });
   const isDesktop = useIsDesktop();
   const openNotice = () => setNoticeOpen(true);
   return (
     <>
       <ResponsiveView
-        desktop={<InstructionsDesktop onOpenNotice={openNotice} />}
-        mobile={<InstructionsMobile onOpenNotice={openNotice} />}
+        desktop={<InstructionsDesktop onOpenNotice={openNotice} start={start} notice={notice} />}
+        mobile={<InstructionsMobile onOpenNotice={openNotice} start={start} notice={notice} />}
       />
       <NoticeDetail
         open={noticeOpen}
         onClose={() => setNoticeOpen(false)}
         variant={isDesktop ? "desktop" : "mobile"}
+        content={notice}
       />
     </>
   );
