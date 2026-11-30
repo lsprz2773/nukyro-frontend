@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import type { AssessmentData } from "@/lib/assessment";
 import { ROUTES } from "@/lib/routes";
+import type { SessionResponse } from "./contracts";
 
 import { getAssessment } from "./assessments";
 import { isBackendError } from "./backend";
@@ -34,7 +35,7 @@ const ORDER: Record<FinalKind, { previous: string; next: string }> = {
 export async function loadFinalEvaluation(kind: FinalKind): Promise<AssessmentData> {
   const session = await currentSession({ canWriteCookies: false });
   if (!session) redirect(ROUTES.instructions);
-  if (session.state !== "outcome_reached" && session.state !== "completed") redirect(resumePathOf(session));
+  if (session.state !== "outcome_reached" && session.state !== "completed") redirect(await resumeDestination(session));
   let data: AssessmentData;
   try {
     data = await getAssessment(session.id, kind);
@@ -68,4 +69,29 @@ export async function finalEvaluationStatuses(sessionId: string): Promise<FinalE
     }
   }
   return statuses;
+}
+
+/**
+ * The first final evaluation of the session not sent yet, in the backend's order, or the summary
+ * when all of them are sent (or the scenario has none).
+ */
+export async function pendingFinalEvaluationPath(sessionId: string): Promise<string> {
+  for (const kind of FINAL_KINDS) {
+    try {
+      if (!(await getAssessment(sessionId, kind)).submitted) return ROUTES[kind];
+    } catch (error) {
+      // Not its turn yet: an earlier one is pending, so this one is the first not sent.
+      if (isBackendError(error) && error.status === 409) return ROUTES[kind];
+      if (!isBackendError(error) || error.status !== 404) throw error;
+    }
+  }
+  return ROUTES.summary;
+}
+
+/**
+ * Where "Reanudar" and the redirects of the journey pages go. As `resumePathOf`, except that a
+ * session at its outcome goes straight to the final evaluation still pending (or the summary).
+ */
+export async function resumeDestination(session: Pick<SessionResponse, "id" | "state" | "current_node">): Promise<string> {
+  return session.state === "outcome_reached" ? pendingFinalEvaluationPath(session.id) : resumePathOf(session);
 }

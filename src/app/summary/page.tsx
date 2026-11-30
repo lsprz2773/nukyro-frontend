@@ -12,8 +12,8 @@ import { isPreviewEnabled, resolvePreviewState } from "@/lib/preview";
 import { ROUTES } from "@/lib/routes";
 import { isBackendError } from "@/lib/server/backend";
 import { getSummary } from "@/lib/server/case";
-import { finalEvaluationStatuses } from "@/lib/server/final-evaluations";
-import { currentSession, resumePathOf } from "@/lib/server/journey";
+import { finalEvaluationStatuses, resumeDestination } from "@/lib/server/final-evaluations";
+import { currentSession } from "@/lib/server/journey";
 import { getSurvey, isSurveySkipped } from "@/lib/server/survey";
 
 export const metadata: Metadata = {
@@ -55,7 +55,7 @@ async function LiveSummary({ searchParams }: { searchParams: SearchParams }) {
   }
   const session = await currentSession({ canWriteCookies: false });
   if (!session) redirect(ROUTES.instructions);
-  if (session.state !== "outcome_reached" && session.state !== "completed") redirect(resumePathOf(session));
+  if (session.state !== "outcome_reached" && session.state !== "completed") redirect(await resumeDestination(session));
 
   let content: SummaryContent;
   try {

@@ -118,7 +118,10 @@ El backend guarda todas las sesiones y no tiene una "actual". El BFF trabaja con
   el participante no tiene sesiones: el diseño no pregunta por ello.
 - "Comenzar nueva sesión" lleva a `/instructions?new=1`, que siempre crea otra. La anterior se
   conserva en el backend (no hay ruta para descartarla), pero ya no se reanuda.
-- "Reanudar" de la Bienvenida va a la etapa del último hito de la sesión más reciente.
+- "Reanudar" de la Bienvenida va a la etapa del último hito de la sesión más reciente. Con el
+  desenlace alcanzado (`outcome_reached`) va directo a la primera evaluación final sin enviar, en
+  orden postest → transferencia → causal (`404` = no aplica), o al resumen si ya están todas
+  (`resumeDestination`). Las páginas del recorrido redirigen al mismo lugar.
 
 ### Evaluaciones
 

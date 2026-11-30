@@ -8,7 +8,8 @@ import { JourneyView } from "@/features/case/JourneyView";
 import { journeyBeforeSummary, journeyFromSummary } from "@/features/case/views-data";
 import { ROUTES } from "@/lib/routes";
 import { getSessionDetail, getSummary } from "@/lib/server/case";
-import { currentSession, resumePathOf } from "@/lib/server/journey";
+import { resumeDestination } from "@/lib/server/final-evaluations";
+import { currentSession } from "@/lib/server/journey";
 
 export const metadata: Metadata = {
   title: "Tu recorrido y reflexión",
@@ -26,7 +27,7 @@ async function LiveJourney() {
   if (session.state === "completed") {
     return <JourneyView journey={journeyFromSummary(await getSummary(session.id))} />;
   }
-  if (session.state !== "outcome_reached") redirect(resumePathOf(session));
+  if (session.state !== "outcome_reached") redirect(await resumeDestination(session));
   const detail = await getSessionDetail(session.id);
   return <JourneyView journey={journeyBeforeSummary(detail.events, detail.current_node)} />;
 }

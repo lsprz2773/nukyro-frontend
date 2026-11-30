@@ -11,7 +11,8 @@ import { SimulatorView } from "@/features/case/SimulatorView";
 import { isPreviewEnabled, resolvePreviewState } from "@/lib/preview";
 import { ROUTES } from "@/lib/routes";
 import { getSessionDetail } from "@/lib/server/case";
-import { currentSession, resumePathOf } from "@/lib/server/journey";
+import { resumeDestination } from "@/lib/server/final-evaluations";
+import { currentSession } from "@/lib/server/journey";
 
 export const metadata: Metadata = {
   title: "Simulador de decisiones",
@@ -36,7 +37,7 @@ async function LiveSimulator({ searchParams }: { searchParams: SearchParams }) {
   }
   const session = await currentSession({ canWriteCookies: false });
   if (!session) redirect(ROUTES.instructions);
-  if (session.state !== "in_scenario") redirect(resumePathOf(session));
+  if (session.state !== "in_scenario") redirect(await resumeDestination(session));
   const detail = await getSessionDetail(session.id);
   const node = caseNodeOf(detail);
   switch (detail.current_node.type) {

@@ -46,6 +46,7 @@ en `docs/figma/views-inventory.md` y `docs/figma/components-inventory.md`.
 | 4 · Simulador | #18 | Simulador, información de apoyo, contexto, confirmación, pasos de información y de evento, Desenlace y Recorrido |
 | 5 · Evaluaciones finales | #19 | Postest, Transferencia (con sus dos ventanas) y Comprensión causal (vista nueva) |
 | 6 · Resumen y encuesta | #20 | Resumen (3 estados) con los resultados reales y ventana de la encuesta de utilidad (nueva, sin Figma) |
+| Reanudar en la evaluación pendiente | pendiente | "Reanudar" y las redirecciones con el desenlace alcanzado llevan a la evaluación final que falta (o al resumen) |
 
 En todas: guardado y retomado del avance, redirecciones a la etapa pendiente, página de carga y de
 error (`src/app/error.tsx`) y backend simulado (`MOCK_BACKEND=true`) con las mismas reglas que el
@@ -74,8 +75,6 @@ Lo que sigue:
 - **Cognito real**: registro con verificación de correo, recuperación de contraseña y renovación del
   token, en `identity-provider.ts`.
 - **"Mis datos"**: descargar, borrar y oponerse a estadísticas. El backend ya tiene las rutas.
-- **Reanudar más preciso**: con `outcome_reached`, "Reanudar" lleva al desenlace. Podría ir
-  directo a la evaluación final pendiente.
 
 ## Cómo retomar
 

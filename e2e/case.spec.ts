@@ -63,11 +63,11 @@ test.describe("case · simulator with the backend", () => {
     await expect(view.getByRole("textbox")).toHaveCount(0);
     await expect(view.getByRole("link", { name: "Continuar al postest" })).toBeVisible();
 
-    // The simulator now leads to the outcome, and the welcome view resumes there.
+    // The simulator now leads to the pending final evaluation, and the welcome view resumes there.
     await page.goto("/case/simulator");
-    await expect(page).toHaveURL(/\/case\/outcome$/);
+    await expect(page).toHaveURL(/\/posttest$/);
     await page.goto("/");
-    await expect(view.getByRole("link", { name: "Reanudar" })).toHaveAttribute("href", "/case/outcome");
+    await expect(view.getByRole("link", { name: "Reanudar" })).toHaveAttribute("href", "/posttest");
   });
 
   test("the outcome waits for the case", async ({ page, view }) => {

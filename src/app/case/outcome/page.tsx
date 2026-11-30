@@ -8,7 +8,8 @@ import { OutcomeView } from "@/features/case/OutcomeView";
 import { outcomeOf } from "@/features/case/views-data";
 import { ROUTES } from "@/lib/routes";
 import { getSessionDetail } from "@/lib/server/case";
-import { currentSession, resumePathOf } from "@/lib/server/journey";
+import { resumeDestination } from "@/lib/server/final-evaluations";
+import { currentSession } from "@/lib/server/journey";
 
 export const metadata: Metadata = {
   title: "Desenlace del caso",
@@ -20,7 +21,7 @@ async function LiveOutcome() {
   await connection();
   const session = await currentSession({ canWriteCookies: false });
   if (!session) redirect(ROUTES.instructions);
-  if (session.state !== "outcome_reached" && session.state !== "completed") redirect(resumePathOf(session));
+  if (session.state !== "outcome_reached" && session.state !== "completed") redirect(await resumeDestination(session));
   const detail = await getSessionDetail(session.id);
   return <OutcomeView outcome={outcomeOf(detail.current_node, detail.events)} />;
 }

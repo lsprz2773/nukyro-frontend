@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createCookieStore } from "@/test/cookies";
 
-import { finalEvaluationStatuses, loadFinalEvaluation } from "./final-evaluations";
+import { finalEvaluationStatuses, loadFinalEvaluation, resumeDestination } from "./final-evaluations";
 import { addMockSession, resetMockBackend, type MockSession } from "./mock-backend";
 import { newMockParticipantSecret } from "./mock-identity";
 
@@ -83,5 +83,43 @@ describe("status of the final evaluations (simulated backend)", () => {
       { kind: "transfer", submitted: false },
       { kind: "causal", submitted: false },
     ]);
+  });
+});
+
+describe("where a session at its outcome resumes (simulated backend)", () => {
+  let participant: string;
+
+  beforeEach(() => {
+    vi.stubEnv("MOCK_BACKEND", "true");
+    vi.stubEnv("SESSION_COOKIE_NAME", "s");
+    resetMockBackend();
+    participant = newMockParticipantSecret();
+    vi.mocked(cookies).mockResolvedValue(createCookieStore({ s_participant: participant }) as never);
+  });
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  const at = (submitted: MockSession["submitted"]) => {
+    const session = addMockSession(
+      { secret: participant },
+      { state: "outcome_reached", nodeKey: "OUT_SOLID", submitted: { pretest: true, ...submitted } },
+    );
+    return { id: session.id, state: session.state, current_node: { key: "OUT_SOLID", type: "outcome", title: "", body: "" } };
+  };
+
+  it("goes straight to the first final evaluation not sent, in order", async () => {
+    expect(await resumeDestination(at({}))).toBe("/posttest");
+    expect(await resumeDestination(at({ posttest: true }))).toBe("/transfer");
+    expect(await resumeDestination(at({ posttest: true, transfer: true }))).toBe("/causal");
+  });
+
+  it("goes to the summary once all of them are sent", async () => {
+    expect(await resumeDestination(at({ posttest: true, transfer: true, causal: true }))).toBe("/summary");
+  });
+
+  it("keeps the stage of the other states", async () => {
+    const node = { key: "D1", type: "decision", title: "", body: "" };
+    expect(await resumeDestination({ id: "x", state: "in_scenario", current_node: node })).toBe("/case/simulator");
+    expect(await resumeDestination({ id: "x", state: "completed", current_node: node })).toBe("/summary");
   });
 });
