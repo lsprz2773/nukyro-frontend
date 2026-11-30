@@ -14,6 +14,7 @@ export const PROTECTED_ROUTES: readonly string[] = [
   ROUTES.caseIntro,
   ROUTES.posttest,
   ROUTES.transfer,
+  ROUTES.causal,
   ROUTES.summary,
 ];
 

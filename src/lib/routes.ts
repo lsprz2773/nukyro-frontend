@@ -11,6 +11,7 @@ export const ROUTES = {
   journey: "/case/journey",
   posttest: "/posttest",
   transfer: "/transfer",
+  causal: "/causal",
   summary: "/summary",
   designSystem: "/design-system",
 } as const;

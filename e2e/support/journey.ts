@@ -33,29 +33,48 @@ export async function completePretest(page: Page, view: Locator): Promise<void> 
   await expect(view.getByRole("heading", { name: "Evaluación inicial enviada" })).toBeVisible();
 }
 
+/** Chooses the first option (and the first reason, when asked) of the decision on screen. */
+async function decide(page: Page, view: Locator, title: string): Promise<void> {
+  await expect(view.getByRole("heading", { name: title })).toBeVisible();
+  await view.getByRole("radiogroup").locator("label").first().click();
+  const reasons = view.getByRole("checkbox");
+  if ((await reasons.count()) > 0) await reasons.first().check();
+  await view.getByRole("button", { name: "Confirmar decisión" }).click();
+  const dialog = page.getByRole("dialog", { name: "Confirma tu decisión" });
+  await dialog.getByRole("button", { name: "Confirmar y continuar" }).click();
+  await expect(view.getByRole("heading", { name: title })).toBeHidden();
+}
+
 /**
- * Plays the sample case of the simulated backend from its introduction to the outcome: the first
- * option and the first reason of each decision, and "Continuar" on every other node.
+ * Plays the sample case of the simulated backend from its introduction to the outcome, with the
+ * first option of each decision (no event on that path).
  */
 export async function playCase(page: Page, view: Locator): Promise<void> {
   await page.goto("/case");
   await view.getByRole("button", { name: "Comenzar caso" }).click();
   await expect(page).toHaveURL((url) => url.pathname === "/case/simulator");
-  for (let step = 0; step < 20; step++) {
-    if (new URL(page.url()).pathname === "/case/outcome") break;
-    const options = view.getByRole("radiogroup");
-    const next = view.getByRole("button", { name: "Continuar", exact: true });
-    await expect(options.or(next).first()).toBeVisible();
-    if (await next.isVisible()) {
-      await next.click();
-    } else {
-      await options.locator("label").first().click();
-      const reasons = view.getByRole("checkbox");
-      if ((await reasons.count()) > 0) await reasons.first().check();
-      await view.getByRole("button", { name: "Confirmar decisión" }).click();
-      await page.getByRole("dialog").getByRole("button", { name: "Confirmar y continuar" }).click();
-    }
-    await page.waitForLoadState("networkidle");
-  }
+  await decide(page, view, "Qué datos pedir");
+  await decide(page, view, "Quién revisa los rechazos");
   await expect(page).toHaveURL((url) => url.pathname === "/case/outcome");
+}
+
+/** A participant at the outcome: a new session, its pretest sent and the sample case played. */
+export async function reachOutcome(page: Page, view: Locator): Promise<void> {
+  await startSession(page, view);
+  await completePretest(page, view);
+  await playCase(page, view);
+}
+
+/** Answers every question of a final evaluation on screen with its first alternative. */
+export async function answerFinalEvaluation(view: Locator, finishLabel: string): Promise<void> {
+  for (let question = 0; question < 20; question++) {
+    await view.getByRole("radiogroup").locator("label").first().click();
+    await expect(view.getByRole("radio").first()).toBeChecked();
+    const finish = view.getByRole("button", { name: finishLabel });
+    if (await finish.isVisible()) {
+      await finish.click();
+      return;
+    }
+    await view.getByRole("button", { name: /Siguiente (pregunta|situación)/ }).click();
+  }
 }
