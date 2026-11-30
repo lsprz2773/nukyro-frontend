@@ -1,11 +1,11 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { layout } from "@/test/layout";
 import { navigationMock, routerMock } from "@/test/next-navigation";
 
-import { SITUATIONS } from "./content";
+import { SAMPLE_QUESTIONS as SITUATIONS } from "./content";
 import { TransferView } from "./TransferView";
 
 vi.mock("next/navigation", () => navigationMock);
@@ -33,13 +33,14 @@ describe("TransferView", () => {
     expect(desktop.getByRole("heading", { name: SITUATIONS[0].title })).toBeInTheDocument();
     expect(desktop.getByRole("link", { name: "Anterior" })).toHaveAttribute("href", "/posttest");
     expect(layout("mobile").getByRole("button", { name: "Anterior" })).toBeDisabled();
-    await userEvent.type(desktop.getByLabelText("Tu respuesta"), "Definir acuerdos de uso");
+    expect(desktop.queryByRole("textbox")).not.toBeInTheDocument();
+    await userEvent.click(desktop.getByRole("radio", { name: /Acordar con el proveedor/ }));
     await userEvent.click(desktop.getByRole("button", { name: "Siguiente situación" }));
     expect(desktop.getByText("SITUACIÓN 2 DE 5")).toBeInTheDocument();
     expect(desktop.getByRole("button", { name: /Situación 01.*Respondida/ })).toBeInTheDocument();
     expect(layout("mobile").getByText("2 de 5")).toBeInTheDocument();
     await userEvent.click(desktop.getByRole("button", { name: /Situación 01/ }));
-    expect(desktop.getByLabelText("Tu respuesta")).toHaveValue("Definir acuerdos de uso");
+    expect(desktop.getByRole("radio", { name: /Acordar con el proveedor/ })).toBeChecked();
   });
 
   it("asks to review the pending situations before finishing (Revisión de situaciones pendientes)", async () => {
@@ -68,6 +69,6 @@ describe("TransferView", () => {
     expect(within(dialog).getByText("5 de 5 situaciones respondidas")).toBeInTheDocument();
     expect(within(dialog).getByText("Todas las situaciones tienen respuesta.")).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Confirmar envío" }));
-    expect(routerMock.push).toHaveBeenCalledWith("/summary");
+    await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith("/causal"));
   });
 });

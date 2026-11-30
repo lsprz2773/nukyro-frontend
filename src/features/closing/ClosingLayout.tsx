@@ -10,7 +10,7 @@ import { CASE_RAIL } from "@/features/case/CaseLayout";
 import { ContextPanel } from "@/features/case/SimulatorOverlays";
 
 /** Stages of the closing views (Figma "Etapa 10/11/12 de 12"). */
-export const CLOSING_STAGES = { posttest: 10, transfer: 11, summary: 12, total: 12 } as const;
+export const CLOSING_STAGES = { posttest: 10, transfer: 11, causal: 11, summary: 12, total: 12 } as const;
 
 /**
  * Desktop frame of the closing views (postest, transferencia y resumen): case rail with
