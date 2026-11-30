@@ -274,11 +274,38 @@ function summary(session: MockSession): MockAnswer {
   };
 }
 
+// --- Download of the participant's data ---
+
+/** A session as `GET /participants/me/data` lists it (a reduced form of the backend's). */
+export function sessionExport(session: MockSession) {
+  return {
+    id: session.id,
+    scenario_key: MOCK_SCENARIO.key,
+    current_node_key: session.nodeKey,
+    started_at: session.startedAt,
+    completed_at: session.state === "completed" ? session.startedAt : null,
+    is_first_session: session.isFirst,
+    survey_answered: session.surveyAnswered,
+    decisions: session.decisions.map((decision) => ({ ...decision })),
+    assessments: (Object.keys(session.answers) as AssessmentKind[]).map((kind) => ({
+      kind,
+      submitted: session.submitted[kind] === true,
+      answers: Object.entries(session.answers[kind] ?? {}).map(([question_key, option_key]) => ({
+        question_key,
+        option_key,
+      })),
+    })),
+  };
+}
+
 // --- Survey ---
 
 /** Offered once the session is completed and until it is answered; otherwise only `available`. */
-function getSurvey(session: MockSession): MockAnswer {
-  if (session.state !== "completed" || session.surveyAnswered) return { status: 200, body: { available: false } };
+function getSurvey(session: MockSession, excludedFromStats: boolean): MockAnswer {
+  // Not offered to a participant that opposed the statistics (D-29).
+  if (session.state !== "completed" || session.surveyAnswered || excludedFromStats) {
+    return { status: 200, body: { available: false } };
+  }
   return { status: 200, body: MOCK_SURVEY };
 }
 
@@ -302,12 +329,18 @@ export function isSessionId(id: string): boolean {
  * Answers the routes under `/sessions/{id}`: `rest` is what follows the id (`""`, `/advance`,
  * `/assessments/pretest/answers/pre1`…).
  */
-export function sessionRoute(method: string, rest: string, session: MockSession, body: unknown): MockAnswer {
+export function sessionRoute(
+  method: string,
+  rest: string,
+  session: MockSession,
+  body: unknown,
+  { excludedFromStats = false }: { excludedFromStats?: boolean } = {},
+): MockAnswer {
   if (method === "GET" && rest === "") return { status: 200, body: sessionDetailView(session) };
   if (method === "POST" && rest === "/advance") return advance(session, body);
   if (method === "POST" && rest === "/decisions") return decide(session, body);
   if (method === "GET" && rest === "/summary") return summary(session);
-  if (method === "GET" && rest === "/survey") return getSurvey(session);
+  if (method === "GET" && rest === "/survey") return getSurvey(session, excludedFromStats);
   if (method === "POST" && rest === "/survey") return postSurvey(session, body);
   const match = ASSESSMENT.exec(rest);
   if (match) {

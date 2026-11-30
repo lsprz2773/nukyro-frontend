@@ -30,7 +30,7 @@ en `docs/figma/views-inventory.md` y `docs/figma/components-inventory.md`.
 | Registro | Se agregó el campo "Apodo". La casilla del aviso pasó a Instrucciones. |
 | Tres casillas | En Instrucciones, para todos: 18 años o más, Aviso y Términos. Solo aparecen si el participante o la cuenta aún no los ha aceptado. |
 | Texto libre | Se quitó la reflexión del Recorrido. La Transferencia usa alternativas en lugar de texto libre. |
-| Vistas sin Figma | La comprensión causal reutiliza el diseño del Postest (`/causal`). Los nodos de información y de evento usan `CaseStepView`. La encuesta será una ventana desde el Resumen. "Mis datos" queda fuera por ahora. |
+| Vistas sin Figma | La comprensión causal reutiliza el diseño del Postest (`/causal`). Los nodos de información y de evento usan `CaseStepView`. La encuesta es una ventana desde el Resumen. "Mis datos" (`/my-data`) usa los componentes de las otras vistas. |
 | Nukyo | Su estado se calcula con lo que responde la API, en `src/lib/nukyo-state.ts`. |
 | Sesión actual | Es la más reciente de `GET /sessions`. "Comenzar nueva sesión" crea otra, porque el backend no permite descartar la anterior. |
 | Recorrido | El backend oculta las decisiones y la retroalimentación hasta enviar las evaluaciones finales (`/summary` responde 409). Antes de eso se muestran los eventos y el desenlace; después, cada decisión con su retroalimentación. |
@@ -47,6 +47,7 @@ en `docs/figma/views-inventory.md` y `docs/figma/components-inventory.md`.
 | 5 · Evaluaciones finales | #19 | Postest, Transferencia (con sus dos ventanas) y Comprensión causal (vista nueva) |
 | 6 · Resumen y encuesta | #20 | Resumen (3 estados) con los resultados reales y ventana de la encuesta de utilidad (nueva, sin Figma) |
 | Reanudar en la evaluación pendiente | pendiente | "Reanudar" y las redirecciones con el desenlace alcanzado llevan a la evaluación final que falta (o al resumen) |
+| Mis datos | pendiente | Vista nueva `/my-data`: descarga, oposición al uso estadístico y borrado (sin cuenta); con cuenta, solo la oposición |
 
 En todas: guardado y retomado del avance, redirecciones a la etapa pendiente, página de carga y de
 error (`src/app/error.tsx`) y backend simulado (`MOCK_BACKEND=true`) con las mismas reglas que el
@@ -74,7 +75,6 @@ Lo que sigue:
   pasos para levantarlo están en `bff-contract.md`, sección "Correr la app contra el backend local".
 - **Cognito real**: registro con verificación de correo, recuperación de contraseña y renovación del
   token, en `identity-provider.ts`.
-- **"Mis datos"**: descargar, borrar y oponerse a estadísticas. El backend ya tiene las rutas.
 
 ## Cómo retomar
 

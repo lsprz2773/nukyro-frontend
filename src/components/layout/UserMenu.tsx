@@ -24,6 +24,8 @@ export function UserMenu() {
   const panel = useRef<HTMLDivElement>(null);
   const session = useSessionSummary(open);
   const signedIn = session?.status === "user";
+  // "Mis datos" needs a participant: one without an account, or an account that accepted the documents.
+  const hasData = session?.status === "participant" || (signedIn && session.hasParticipant);
 
   useEffect(() => {
     if (!open) return;
@@ -84,6 +86,13 @@ export function UserMenu() {
             </>
           )}
         </div>
+        {hasData && (
+          <div className="-mx-2 flex">
+            <TextLink href={ROUTES.myData} icon="shield">
+              Mis datos
+            </TextLink>
+          </div>
+        )}
         <hr className="my-3 border-line" />
         <MotionSetting />
       </div>

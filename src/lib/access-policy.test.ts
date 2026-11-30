@@ -12,7 +12,7 @@ const request = (overrides: Partial<Parameters<typeof decideProxy>[0]> = {}) => 
 
 describe("access policy", () => {
   it("protects every page of the journey after the instructions", () => {
-    for (const path of ["/pretest", "/case", "/case/simulator", "/posttest", "/transfer", "/summary"]) {
+    for (const path of ["/pretest", "/case", "/case/simulator", "/posttest", "/transfer", "/summary", "/my-data"]) {
       expect(isProtectedPath(path)).toBe(true);
     }
   });

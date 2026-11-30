@@ -190,3 +190,57 @@ describe("usefulness survey of the simulated backend", () => {
     expect((await postSurvey(id, { usefulness: 1 })).status).toBe(201);
   });
 });
+
+describe("rights of the participant in the simulated backend", () => {
+  beforeEach(() => resetMockBackend());
+
+  async function participant() {
+    const created = await request(ENDPOINTS.participants, { method: "POST", body: ACCEPTANCE });
+    return participantCookieOf(created)!;
+  }
+
+  it("downloads the data of a participant without an account as an attachment", async () => {
+    const secret = await participant();
+    addMockSession({ secret }, { state: "in_scenario", submitted: { pretest: true } });
+    const response = await request(ENDPOINTS.myData, { participant: secret });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Disposition")).toBe('attachment; filename="nukyro-data.json"');
+    const data = await response.json();
+    expect(data.exclude_from_stats).toBe(false);
+    expect(data.acceptances.map((item: { document_type: string }) => item.document_type)).toEqual(["privacy_notice", "terms"]);
+    expect(data.sessions).toHaveLength(1);
+  });
+
+  it("refuses the download and the erasure to an account (403) and to a browser without a participant (401)", async () => {
+    await request(ENDPOINTS.accountLogin, { method: "POST", body: {}, token: token() });
+    await request(ENDPOINTS.participants, { method: "POST", body: ACCEPTANCE, token: token() });
+    expect((await request(ENDPOINTS.myData, { token: token() })).status).toBe(403);
+    expect((await request(ENDPOINTS.myData, { method: "DELETE", token: token() })).status).toBe(403);
+    expect((await request(ENDPOINTS.myData)).status).toBe(401);
+    expect((await request(ENDPOINTS.myData, { method: "DELETE" })).status).toBe(401);
+  });
+
+  it("erases the participant, removes its cookie and forgets it", async () => {
+    const secret = await participant();
+    addMockSession({ secret });
+    const erased = await request(ENDPOINTS.myData, { method: "DELETE", participant: secret });
+    expect(erased.status).toBe(204);
+    expect(participantCookieOf(erased)).toBeNull();
+    expect((await request(ENDPOINTS.sessions, { participant: secret })).status).toBe(401);
+    expect((await request(ENDPOINTS.myData, { participant: secret })).status).toBe(401);
+  });
+
+  it("records the opposition to the statistics, with or without an account, and stops offering the survey", async () => {
+    const secret = await participant();
+    const session = addMockSession({ secret }, { state: "completed", nodeKey: "OUT_SOLID" });
+    expect((await request(ENDPOINTS.statisticsOpposition, { method: "PUT", participant: secret })).status).toBe(204);
+    expect((await request(ENDPOINTS.statisticsOpposition, { method: "PUT", participant: secret })).status).toBe(204);
+    expect((await (await request(ENDPOINTS.myData, { participant: secret })).json()).exclude_from_stats).toBe(true);
+    expect(await (await request(ENDPOINTS.survey(session.id), { participant: secret })).json()).toEqual({ available: false });
+
+    await request(ENDPOINTS.accountLogin, { method: "POST", body: {}, token: token() });
+    expect((await request(ENDPOINTS.statisticsOpposition, { method: "PUT", token: token() })).status).toBe(401);
+    await request(ENDPOINTS.participants, { method: "POST", body: ACCEPTANCE, token: token() });
+    expect((await request(ENDPOINTS.statisticsOpposition, { method: "PUT", token: token() })).status).toBe(204);
+  });
+});

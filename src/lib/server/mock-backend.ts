@@ -16,7 +16,14 @@ import {
 } from "./contracts";
 import { decodeMockIdToken, isMockParticipantSecret, newMockParticipantSecret } from "./mock-identity";
 import { MOCK_SCENARIO } from "./mock-scenario";
-import { isSessionId, newMockSession, sessionRoute, sessionView, type MockSession } from "./mock-sessions";
+import {
+  isSessionId,
+  newMockSession,
+  sessionExport,
+  sessionRoute,
+  sessionView,
+  type MockSession,
+} from "./mock-sessions";
 
 export type { MockSession } from "./mock-sessions";
 
@@ -76,8 +83,12 @@ interface MockState {
   accounts: Map<string, MockAccount>;
   /** Sessions by participant id, oldest first (as `GET /sessions` lists them). */
   sessions: Map<string, MockSession[]>;
-  /** Secrets whose progress moved to an account: the backend no longer knows them. */
+  /** Secrets whose progress moved to an account or was erased: the backend no longer knows them. */
   retired: Set<string>;
+  /** Participants that opposed the statistical use of their data (`exclude_from_stats`). */
+  excluded: Set<string>;
+  /** When each participant accepted the documents. */
+  acceptedAt: Map<string, string>;
 }
 
 // On globalThis so the state survives hot reloads in development.
@@ -85,7 +96,14 @@ const STATE_KEY = Symbol.for("nukyro.mockBackend");
 const globalState = globalThis as typeof globalThis & { [STATE_KEY]?: MockState };
 
 function state(): MockState {
-  globalState[STATE_KEY] ??= { secrets: new Map(), accounts: new Map(), sessions: new Map(), retired: new Set() };
+  globalState[STATE_KEY] ??= {
+    secrets: new Map(),
+    accounts: new Map(),
+    sessions: new Map(),
+    retired: new Set(),
+    excluded: new Set(),
+    acceptedAt: new Map(),
+  };
   return globalState[STATE_KEY];
 }
 
@@ -98,8 +116,8 @@ export function resetMockBackend(): void {
 
 const PARTICIPANT_COOKIE_ATTRIBUTES = "Path=/; Secure; HttpOnly; SameSite=lax";
 
-function json(status: number, body?: unknown, setCookie?: string): Response {
-  const headers = new Headers({ "Cache-Control": "no-store" });
+function json(status: number, body?: unknown, setCookie?: string, extra: Record<string, string> = {}): Response {
+  const headers = new Headers({ "Cache-Control": "no-store", ...extra });
   if (setCookie) headers.append("Set-Cookie", setCookie);
   if (body === undefined) return new Response(null, { status, headers });
   headers.set("Content-Type", "application/json");
@@ -162,6 +180,7 @@ function participantOfSecret(secret: string): string | undefined {
   if (!isMockParticipantSecret(secret) || state().retired.has(secret)) return undefined;
   const id = randomUUID();
   state().secrets.set(secret, id);
+  state().acceptedAt.set(id, new Date().toISOString());
   return id;
 }
 
@@ -210,13 +229,16 @@ function createParticipant(init: RequestInit): Response {
     if (!account) return unauthorized(); // POST /account/login first
     if (account.participantId) return json(200, { status: "existing" });
     account.participantId = randomUUID();
+    state().acceptedAt.set(account.participantId, new Date().toISOString());
     return json(201, { status: "created" });
   }
   if (caller.kind === "participant" && participantOfSecret(caller.secret)) {
     return json(200, { status: "existing" }, setParticipant(caller.secret));
   }
   const secret = newMockParticipantSecret();
-  state().secrets.set(secret, randomUUID());
+  const id = randomUUID();
+  state().secrets.set(secret, id);
+  state().acceptedAt.set(id, new Date().toISOString());
   return json(201, { status: "created" }, setParticipant(secret));
 }
 
@@ -309,6 +331,68 @@ function startSession(init: RequestInit): Response {
   return json(201, sessionView(session), renewOf(caller));
 }
 
+// --- Rights of the participant ("Mis datos") ---
+
+/**
+ * Participant id for the download and the erasure, which are only for participants without an
+ * account: an account gets 403 (its rights go through a request to the controller).
+ */
+function anonymousParticipant(caller: Caller): string | Response {
+  if (caller.kind === "invalid-token") return unauthorized();
+  if (caller.kind === "account") {
+    return state().accounts.has(caller.sub) ? failure(403, "forbidden") : unauthorized();
+  }
+  return participantOf(caller);
+}
+
+/** `GET /participants/me/data`: the participant's own history, as a JSON attachment. */
+function exportData(init: RequestInit): Response {
+  const caller = callerOf(init);
+  const participant = anonymousParticipant(caller);
+  if (participant instanceof Response) return participant;
+  const acceptedAt = state().acceptedAt.get(participant) ?? new Date(0).toISOString();
+  const body = {
+    exclude_from_stats: state().excluded.has(participant),
+    acceptances: ["privacy_notice", "terms"].map((type) => ({
+      document_type: type,
+      document_version: MOCK_DOCUMENT_VERSION,
+      accepted_at: acceptedAt,
+    })),
+    sessions: (state().sessions.get(participant) ?? []).map(sessionExport),
+  };
+  return json(200, body, renewOf(caller), { "Content-Disposition": 'attachment; filename="nukyro-data.json"' });
+}
+
+/** `DELETE /participants/me/data`: erases the participant and removes its cookie. */
+function eraseData(init: RequestInit): Response {
+  const caller = callerOf(init);
+  const participant = anonymousParticipant(caller);
+  if (participant instanceof Response) return participant;
+  state().sessions.delete(participant);
+  state().excluded.delete(participant);
+  state().acceptedAt.delete(participant);
+  if (caller.kind === "participant") {
+    state().secrets.delete(caller.secret);
+    state().retired.add(caller.secret);
+  }
+  return json(204, undefined, removeParticipant());
+}
+
+/** `PUT /participants/me/statistics-opposition`: with or without an account; repeating it changes nothing. */
+function opposeStatistics(init: RequestInit): Response {
+  const caller = callerOf(init);
+  if (caller.kind === "account") {
+    const participant = state().accounts.get(caller.sub)?.participantId;
+    if (!participant) return unauthorized();
+    state().excluded.add(participant);
+    return json(204);
+  }
+  const participant = participantOf(caller);
+  if (participant instanceof Response) return participant;
+  state().excluded.add(participant);
+  return json(204, undefined, renewOf(caller));
+}
+
 /** Answers one request the way the real backend would. */
 export async function mockBackend(path: string, init: RequestInit): Promise<Response> {
   const method = init.method ?? "GET";
@@ -330,6 +414,12 @@ export async function mockBackend(path: string, init: RequestInit): Promise<Resp
       return listSessions(init);
     case `POST ${ENDPOINTS.sessions}`:
       return startSession(init);
+    case `GET ${ENDPOINTS.myData}`:
+      return exportData(init);
+    case `DELETE ${ENDPOINTS.myData}`:
+      return eraseData(init);
+    case `PUT ${ENDPOINTS.statisticsOpposition}`:
+      return opposeStatistics(init);
     default:
       return oneSession(method, path, init);
   }
@@ -350,7 +440,9 @@ function oneSession(method: string, path: string, init: RequestInit): Response {
     : undefined;
   // Another participant's session looks the same as one that does not exist.
   if (!session) return failure(404, "not_found");
-  const answer = sessionRoute(method, match[2] ?? "", session, readBody(init));
+  const answer = sessionRoute(method, match[2] ?? "", session, readBody(init), {
+    excludedFromStats: state().excluded.has(participant),
+  });
   return json(answer.status, answer.body, renewOf(caller));
 }
 

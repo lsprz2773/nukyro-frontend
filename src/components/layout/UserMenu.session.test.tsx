@@ -27,6 +27,7 @@ describe("account in the menus", () => {
     expect(await screen.findByText("Sesión iniciada como Ana (ana@correo.com).")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Iniciar sesión" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mis datos" })).toHaveAttribute("href", "/my-data");
   });
 
   it("offers to sign in to a participant without an account", async () => {
@@ -36,6 +37,15 @@ describe("account in the menus", () => {
     expect(await screen.findByText("Participas sin cuenta desde este navegador.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/login");
     expect(screen.queryByRole("button", { name: "Cerrar sesión" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mis datos" })).toHaveAttribute("href", "/my-data");
+  });
+
+  it("offers no data page to a visitor without a participant", async () => {
+    answerSession({ status: "anonymous" });
+    render(<UserMenu />);
+    await userEvent.click(screen.getByRole("button", { name: "Menú de usuario" }));
+    expect(await screen.findByText("Estás usando Nukyro sin iniciar sesión.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Mis datos" })).not.toBeInTheDocument();
   });
 
   it("shows the account in the mobile menu", async () => {
@@ -44,5 +54,6 @@ describe("account in the menus", () => {
     await userEvent.click(screen.getByRole("button", { name: "Abrir menú" }));
     expect(await screen.findByText("Sesión iniciada como Ana (ana@correo.com).")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mis datos" })).toHaveAttribute("href", "/my-data");
   });
 });
