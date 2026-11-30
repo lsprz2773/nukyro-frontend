@@ -292,6 +292,11 @@ export interface InstructionsViewProps {
   needsAcceptance?: boolean;
   /** Came from "Comenzar nueva sesión": start another session even if one can be resumed. */
   forceNew?: boolean;
+  /**
+   * The session is still being read (the `<Suspense>` fallback): the boxes and "Continuar al
+   * pretest" wait, so nothing ticked here is lost when the real view replaces this one.
+   */
+  loading?: boolean;
 }
 
 export function InstructionsView({
@@ -299,9 +304,11 @@ export function InstructionsView({
   notice = null,
   needsAcceptance = true,
   forceNew = false,
+  loading = false,
 }: InstructionsViewProps) {
   const [noticeOpen, setNoticeOpen] = useState(initialState === "notice");
-  const start = useStartJourney({ needsAcceptance, forceNew });
+  const journey = useStartJourney({ needsAcceptance, forceNew });
+  const start = loading ? { ...journey, pending: true } : journey;
   const isDesktop = useIsDesktop();
   const openNotice = () => setNoticeOpen(true);
   return (

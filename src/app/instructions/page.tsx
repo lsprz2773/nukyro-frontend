@@ -49,7 +49,7 @@ async function LiveInstructions({ searchParams }: { searchParams: SearchParams }
 
 export default function InstructionsPage({ searchParams }: PageProps<"/instructions">) {
   return (
-    <Suspense fallback={<InstructionsView />}>
+    <Suspense fallback={<InstructionsView loading />}>
       <LiveInstructions searchParams={searchParams} />
     </Suspense>
   );
