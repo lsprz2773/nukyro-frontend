@@ -45,6 +45,7 @@ en `docs/figma/views-inventory.md` y `docs/figma/components-inventory.md`.
 | 3 · Pretest + Introducción | #17 | Pretest (6 estados) e Introducción al caso |
 | 4 · Simulador | #18 | Simulador, información de apoyo, contexto, confirmación, pasos de información y de evento, Desenlace y Recorrido |
 | 5 · Evaluaciones finales | #19 | Postest, Transferencia (con sus dos ventanas) y Comprensión causal (vista nueva) |
+| 6 · Resumen y encuesta | #20 | Resumen (3 estados) con los resultados reales y ventana de la encuesta de utilidad (nueva, sin Figma) |
 
 En todas: guardado y retomado del avance, redirecciones a la etapa pendiente, página de carga y de
 error (`src/app/error.tsx`) y backend simulado (`MOCK_BACKEND=true`) con las mismas reglas que el
@@ -52,27 +53,20 @@ real.
 
 ## Pendiente
 
-### Fase 6 · Resumen y encuesta (rama `feat/api-summary`)
-
-1. **Resumen** (`/summary`, vistas #30–32 y #60–62):
-   - Leer `GET /sessions/{id}/summary`, que ya tiene `getSummary` en `src/lib/server/case.ts` y su
-     versión simulada en `src/lib/server/mock-sessions.ts`.
-   - Mostrar `pretest_score`, `posttest_score`, `difference`, `results` por evaluación,
-     `justifications`, `consequences` (con `causes`) y las decisiones.
-   - Con la sesión sin terminar (409), mostrar el estado "Evaluaciones pendientes" o "Comparación
-     pendiente" con un enlace a la evaluación que falta (`loadFinalEvaluation` sabe el orden).
-   - Quitar los puntajes de ejemplo de `src/features/summary/content.ts`.
-2. **Encuesta**:
-   - `GET /sessions/{id}/survey` (`available`, `can_skip`) y `POST /sessions/{id}/survey`.
-   - "Responder encuesta" del Resumen abre una ventana. `usefulness` es obligatoria; las demás
-     preguntas van de 1 a 5 y son opcionales. Omitirla es no enviarla.
-   - Falta en el backend simulado: `GET` y `POST /survey`.
-3. Nukyo en el Resumen: `wink` con los resultados y `exclaim` con evaluaciones pendientes.
-4. Pruebas unitarias y e2e. El helper `e2e/support/journey.ts` ya llega hasta el resumen
-   (`reachOutcome` y `answerFinalEvaluation`).
-5. Actualizar los inventarios, abrir el PR y fusionarlo.
-
 ### Después de la Fase 6
+
+Con la Fase 6 todas las vistas del diseño leen el backend. Qué quedó de ella:
+
+- El resumen (`src/app/summary/page.tsx`) arma su contenido en el servidor con `summaryContentOf`
+  (`src/features/summary/content.ts`): con `GET /summary` muestra los resultados, y con `409` el
+  estado de cada evaluación final (`finalEvaluationStatuses`) y un enlace a la primera pendiente.
+- La encuesta usa `GET` y `POST /survey` (`src/lib/server/survey.ts`, Server Actions en
+  `src/features/summary/actions.ts`). Omitirla no llega al backend: se guarda la cookie httpOnly
+  `nukyro_survey_skipped` con el id de la sesión.
+- El backend simulado ya responde `GET` y `POST /survey` con las reglas del real
+  (`src/lib/server/mock-survey.ts`).
+
+Lo que sigue:
 
 - **Prueba de punta a punta contra el backend en Docker**, con el mismo recorrido que
   `scripts/recorrido.py`. DEMO-BECAS con las primeras opciones debe terminar en `OUT_SOLID`. Los
@@ -88,11 +82,11 @@ real.
 ```powershell
 git checkout dev
 git pull
-git checkout -b feat/api-summary
+git checkout -b <rama-de-la-tarea>
 npm install
 npm test
 npm run e2e
 ```
 
-En `.env` deja `MOCK_BACKEND=true` para trabajar sin el backend. Las vistas que faltan son las del
-Resumen: `src/features/summary` y `src/app/summary/page.tsx`.
+En `.env` deja `MOCK_BACKEND=true` para trabajar sin el backend. Lo siguiente es la prueba de punta
+a punta contra el backend en Docker (ver "Después de la Fase 6").

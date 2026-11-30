@@ -8,6 +8,7 @@ import type {
   SessionState,
 } from "./contracts";
 import { MOCK_INTRO_NODE, MOCK_NODES, MOCK_QUESTION_SETS, MOCK_SCENARIO } from "./mock-scenario";
+import { MOCK_SURVEY, isMockSurveyAnswer } from "./mock-survey";
 
 /**
  * Sessions of the simulated backend: the simulator and the evaluations, with the same order rules
@@ -36,6 +37,8 @@ export interface MockSession {
   submitted: Partial<Record<AssessmentKind, boolean>>;
   decisions: MockDecision[];
   events: { title: string; body: string }[];
+  /** The usefulness survey of this session was answered (it is offered only once). */
+  surveyAnswered: boolean;
 }
 
 export function newMockSession(isFirst: boolean, overrides: Partial<MockSession> = {}): MockSession {
@@ -49,6 +52,7 @@ export function newMockSession(isFirst: boolean, overrides: Partial<MockSession>
     submitted: {},
     decisions: [],
     events: [],
+    surveyAnswered: false,
     ...overrides,
   };
 }
@@ -270,6 +274,22 @@ function summary(session: MockSession): MockAnswer {
   };
 }
 
+// --- Survey ---
+
+/** Offered once the session is completed and until it is answered; otherwise only `available`. */
+function getSurvey(session: MockSession): MockAnswer {
+  if (session.state !== "completed" || session.surveyAnswered) return { status: 200, body: { available: false } };
+  return { status: 200, body: MOCK_SURVEY };
+}
+
+/** The body is checked first (422), then the session: unfinished or already answered is 409. */
+function postSurvey(session: MockSession, body: unknown): MockAnswer {
+  if (!isMockSurveyAnswer(body)) return error(422, "validation_error");
+  if (session.state !== "completed" || session.surveyAnswered) return error(409, "http_error");
+  session.surveyAnswered = true;
+  return { status: 201, body: { submitted: true } };
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ASSESSMENT = /^\/assessments\/(pretest|posttest|transfer|causal)(?:\/answers\/([^/]+)|\/(submit))?$/;
 
@@ -287,6 +307,8 @@ export function sessionRoute(method: string, rest: string, session: MockSession,
   if (method === "POST" && rest === "/advance") return advance(session, body);
   if (method === "POST" && rest === "/decisions") return decide(session, body);
   if (method === "GET" && rest === "/summary") return summary(session);
+  if (method === "GET" && rest === "/survey") return getSurvey(session);
+  if (method === "POST" && rest === "/survey") return postSurvey(session, body);
   const match = ASSESSMENT.exec(rest);
   if (match) {
     const kind = match[1] as AssessmentKind;

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { participantCookieOf } from "./backend";
 import { BACKEND_PARTICIPANT_COOKIE, ENDPOINTS } from "./contracts";
-import { MOCK_DOCUMENT_VERSION, mockBackend, resetMockBackend } from "./mock-backend";
+import { MOCK_DOCUMENT_VERSION, addMockSession, mockBackend, resetMockBackend, type MockSession } from "./mock-backend";
 import { issueMockIdToken, newMockParticipantSecret } from "./mock-identity";
 
 const ACCEPTANCE = {
@@ -112,5 +112,81 @@ describe("simulated backend", () => {
     const response = await request(ENDPOINTS.sessions, { token: "not-valid", participant: secret });
     expect(response.status).toBe(401);
     expect((await request(ENDPOINTS.account, { token: "not-valid" })).status).toBe(401);
+  });
+});
+
+describe("usefulness survey of the simulated backend", () => {
+  let participant: string;
+
+  beforeEach(() => {
+    resetMockBackend();
+    participant = newMockParticipantSecret();
+  });
+
+  const session = (overrides: Partial<MockSession> = {}) =>
+    addMockSession({ secret: participant }, { state: "completed", nodeKey: "OUT_SOLID", ...overrides });
+  const getSurvey = (id: string) => request(ENDPOINTS.survey(id), { participant });
+  const postSurvey = (id: string, body: unknown) =>
+    request(ENDPOINTS.survey(id), { method: "POST", body, participant });
+
+  it("offers the six scales of the backend once the session is completed", async () => {
+    const response = await getSurvey(session().id);
+    expect(response.status).toBe(200);
+    const survey = await response.json();
+    expect(survey).toMatchObject({ available: true, can_skip: true, notice_url: "/api/v1/entry" });
+    expect(survey.note).toMatch(/^Esta encuesta es voluntaria/);
+    expect(survey.questions.map((question: { key: string }) => question.key)).toEqual([
+      "usefulness",
+      "clarity",
+      "decision_impact",
+      "causal_understanding",
+      "summary_usefulness",
+      "would_repeat",
+    ]);
+    expect(survey.questions[0]).toEqual({
+      key: "usefulness",
+      prompt: "¿Qué tan útil te pareció la simulación?",
+      required: true,
+      min: 1,
+      max: 5,
+    });
+    expect(survey.questions.slice(1).every((question: { required: boolean }) => !question.required)).toBe(true);
+  });
+
+  it("does not offer it before the session is completed", async () => {
+    const { id } = session({ state: "outcome_reached" });
+    expect(await (await getSurvey(id)).json()).toEqual({ available: false });
+    expect((await postSurvey(id, { usefulness: 4 })).status).toBe(409);
+  });
+
+  it("stores the answers once and stops offering it", async () => {
+    const { id } = session();
+    const sent = await postSurvey(id, { usefulness: 5, clarity: 3, would_repeat: null });
+    expect(sent.status).toBe(201);
+    expect(await sent.json()).toEqual({ submitted: true });
+    expect(await (await getSurvey(id)).json()).toEqual({ available: false });
+    const again = await postSurvey(id, { usefulness: 2 });
+    expect(again.status).toBe(409);
+    expect(await again.json()).toMatchObject({ error: { code: "http_error" } });
+  });
+
+  it("requires usefulness and integers from 1 to 5, and nothing else", async () => {
+    const { id } = session();
+    for (const body of [
+      {},
+      { clarity: 3 },
+      { usefulness: 0 },
+      { usefulness: 6 },
+      { usefulness: 2.5 },
+      { usefulness: "4" },
+      { usefulness: true },
+      { usefulness: 4, clarity: 9 },
+      { usefulness: 4, comment: "texto libre" },
+    ]) {
+      const response = await postSurvey(id, body);
+      expect(response.status).toBe(422);
+      expect(await response.json()).toMatchObject({ error: { code: "validation_error" } });
+    }
+    expect((await postSurvey(id, { usefulness: 1 })).status).toBe(201);
   });
 });

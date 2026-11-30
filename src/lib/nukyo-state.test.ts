@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nukyoForNode, nukyoForWelcome } from "./nukyo-state";
+import { nukyoForNode, nukyoForSummary, nukyoForWelcome } from "./nukyo-state";
 
 describe("Nukyo's state from the backend", () => {
   it("follows the welcome state", () => {
@@ -18,5 +18,11 @@ describe("Nukyo's state from the backend", () => {
     expect(nukyoForNode("decision", { selected: true })).toBe("wide");
     expect(nukyoForNode("event")).toBe("notify");
     expect(nukyoForNode("outcome")).toBe("wink");
+  });
+
+  it("celebrates the results of the summary and points to a pending evaluation", () => {
+    expect(nukyoForSummary("available")).toBe("wink");
+    expect(nukyoForSummary("comparison-pending")).toBe("wink");
+    expect(nukyoForSummary("pending")).toBe("exclaim");
   });
 });

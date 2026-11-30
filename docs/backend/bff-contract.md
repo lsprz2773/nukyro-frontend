@@ -148,6 +148,16 @@ El backend lo rechaza (`409`) mientras el pretest no esté enviado.
   muestra antes solo lo ocurrido (eventos y desenlace) y, con la sesión terminada, cada decisión con
   sus razones y su retroalimentación. No hay campo de reflexión libre.
 
+### Resumen y encuesta
+
+- `/summary` lee `GET /summary` en el servidor. Con `409` (evaluaciones finales pendientes) muestra
+  si cada una se envió (`GET .../assessments/{kind}`; `404` = no aplica) y lleva a la primera
+  pendiente, sin puntajes: el backend no da puntajes parciales.
+- La encuesta solo se ofrece si `GET /survey` responde `available: true`. "Enviar" llama a
+  `POST /survey` desde la Server Action `answerSurvey`, que vuelve a validar (`usefulness`
+  obligatoria, enteros de 1 a 5). Omitirla no se registra en el backend: la Server Action
+  `skipSurvey` guarda la cookie httpOnly `nukyro_survey_skipped` con el id de la sesión.
+
 ### Páginas que leen el backend
 
 Muestran "Cargando…" mientras leen (`src/components/feedback/PageStatus.tsx`) y, si el backend no

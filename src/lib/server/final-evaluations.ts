@@ -15,7 +15,10 @@ import { currentSession, resumePathOf } from "./journey";
  * scenario does not include it (404, also the causal one when no question applies to the
  * session's path).
  */
-type FinalKind = "posttest" | "transfer" | "causal";
+export type FinalKind = "posttest" | "transfer" | "causal";
+
+/** The final evaluations in the order the backend asks for them. */
+export const FINAL_KINDS: readonly FinalKind[] = ["posttest", "transfer", "causal"];
 
 const ORDER: Record<FinalKind, { previous: string; next: string }> = {
   posttest: { previous: ROUTES.outcome, next: ROUTES.transfer },
@@ -42,4 +45,27 @@ export async function loadFinalEvaluation(kind: FinalKind): Promise<AssessmentDa
   }
   if (data.submitted) redirect(ORDER[kind].next);
   return data;
+}
+
+/** Whether a final evaluation of the session was sent. */
+export interface FinalEvaluationStatus {
+  kind: FinalKind;
+  submitted: boolean;
+}
+
+/**
+ * The final evaluations of a session in order, each sent or not. One the scenario does not
+ * include (404) is left out; one that is not its turn yet (409) is not sent.
+ */
+export async function finalEvaluationStatuses(sessionId: string): Promise<FinalEvaluationStatus[]> {
+  const statuses: FinalEvaluationStatus[] = [];
+  for (const kind of FINAL_KINDS) {
+    try {
+      statuses.push({ kind, submitted: (await getAssessment(sessionId, kind)).submitted });
+    } catch (error) {
+      if (isBackendError(error) && error.status === 409) statuses.push({ kind, submitted: false });
+      else if (!isBackendError(error) || error.status !== 404) throw error;
+    }
+  }
+  return statuses;
 }
