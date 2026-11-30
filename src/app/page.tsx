@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { WELCOME_STATES, welcomeStateOf, type WelcomeState } from "@/features/welcome/session";
+import { DATA_ERASED_NOTICE, DATA_ERASED_QUERY } from "@/features/my-data/content";
 import { WelcomeView } from "@/features/welcome/WelcomeView";
 import { isPreviewEnabled } from "@/lib/preview";
 import { getViewSession } from "@/lib/server/auth";
@@ -29,6 +30,7 @@ async function SessionWelcome({ searchParams }: { searchParams: PageProps<"/">["
   const preview = await previewState(searchParams);
   if (preview) return <WelcomeView key={preview} initialState={preview} />;
 
+  const { notice } = await searchParams;
   const session = await getViewSession();
   const initial = welcomeStateOf(session);
   // "Reanudar" goes to the stage of the newest session.
@@ -40,6 +42,7 @@ async function SessionWelcome({ searchParams }: { searchParams: PageProps<"/">["
       initialState={initial}
       account={session.status === "user" ? { email: session.email } : undefined}
       resumeHref={current ? await resumeDestination(current).catch(() => resumePathOf(current)) : undefined}
+      notice={notice === DATA_ERASED_QUERY ? DATA_ERASED_NOTICE : undefined}
       live
     />
   );

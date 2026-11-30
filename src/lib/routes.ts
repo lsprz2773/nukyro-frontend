@@ -13,6 +13,7 @@ export const ROUTES = {
   transfer: "/transfer",
   causal: "/causal",
   summary: "/summary",
+  myData: "/my-data",
   designSystem: "/design-system",
 } as const;
 

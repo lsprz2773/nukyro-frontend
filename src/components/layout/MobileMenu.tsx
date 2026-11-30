@@ -73,6 +73,12 @@ export function MobileMenu() {
             <p aria-live="polite" className="text-[13px] break-words text-brand-stone">
               {accountDescription(session)}
             </p>
+            {(session?.status === "participant" || (session?.status === "user" && session.hasParticipant)) && (
+              <Link href={ROUTES.myData} onClick={close} className={ROW}>
+                <Icon name="shield" size={22} className="shrink-0 text-brand-blue" />
+                Mis datos
+              </Link>
+            )}
             {session?.status === "user" ? (
               <SignOutButton className={ROW}>
                 <Icon name="user" size={22} className="shrink-0 text-brand-blue" />

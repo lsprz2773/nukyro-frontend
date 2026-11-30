@@ -11,6 +11,7 @@ import { MobileCard, MobileHeading, ViewCard } from "@/components/layout/ViewCar
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/Highlight";
+import { Notice } from "@/components/ui/Notice";
 import { StageBanner } from "@/components/ui/StageBanner";
 import { TextLink } from "@/components/ui/TextLink";
 import { TipBubble } from "@/components/ui/TipBubble";
@@ -149,9 +150,11 @@ function sessionActions(session: WelcomeSession, mobile: boolean): ReactNode {
 export function WelcomeDesktop({
   session,
   account,
+  notice,
 }: {
   session: WelcomeSession;
   account?: WelcomeAccount;
+  notice?: string;
 }) {
   const copy = SESSION_COPY[session.block];
   return (
@@ -174,6 +177,11 @@ export function WelcomeDesktop({
       }
     >
       <ViewCard width={920}>
+        {notice && (
+          <Notice tone="success" icon="check" role="status">
+            {notice}
+          </Notice>
+        )}
         <StageBanner image="/images/case-scholarship.png" nukyo={nukyoForWelcome(session.block)} />
         <TipBubble>{TIP}</TipBubble>
         <div className="flex w-full flex-col items-center gap-2 text-center">
@@ -238,10 +246,15 @@ export function WelcomeDesktop({
 }
 
 /** Figma 180:695, 180:770, 180:846, 180:922, 180:997 and 180:1072 (mobile). */
-export function WelcomeMobile({ session }: { session: WelcomeSession }) {
+export function WelcomeMobile({ session, notice }: { session: WelcomeSession; notice?: string }) {
   const copy = SESSION_COPY[session.block];
   return (
     <MobileFrame navigation="Simulación educativa">
+      {notice && (
+        <p role="status" className="w-full rounded-xl bg-[#e8f6ee] p-3 text-sm leading-5 text-[#174d33]">
+          ✓ {notice}
+        </p>
+      )}
       <MobileHeading
         eyebrow="BIENVENIDO A NUKYRO"
         // Figma places the eyebrow 8 px down inside a 25 px row ("Bienvenida · Identificación").
@@ -330,6 +343,8 @@ export interface WelcomeViewProps {
   live?: boolean;
   /** Where "Reanudar" goes: the stage of the newest session (the simulator in the preview). */
   resumeHref?: string;
+  /** Notice of what just happened (the data were erased). */
+  notice?: string;
 }
 
 export function WelcomeView({
@@ -337,14 +352,15 @@ export function WelcomeView({
   account,
   live = false,
   resumeHref = ROUTES.simulator,
+  notice,
 }: WelcomeViewProps) {
   const session = useWelcomeSession(initialState, { live, resumeHref });
   const isDesktop = useIsDesktop();
   return (
     <>
       <ResponsiveView
-        desktop={<WelcomeDesktop session={session} account={account} />}
-        mobile={<WelcomeMobile session={session} />}
+        desktop={<WelcomeDesktop session={session} account={account} notice={notice} />}
+        mobile={<WelcomeMobile session={session} notice={notice} />}
       />
       <NewSessionDialog
         open={session.dialogOpen}

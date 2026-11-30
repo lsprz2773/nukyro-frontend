@@ -16,6 +16,7 @@ export const PROTECTED_ROUTES: readonly string[] = [
   ROUTES.transfer,
   ROUTES.causal,
   ROUTES.summary,
+  ROUTES.myData,
 ];
 
 export function isProtectedPath(pathname: string): boolean {
