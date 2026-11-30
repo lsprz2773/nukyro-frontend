@@ -11,10 +11,13 @@ import {
   type ErrorResponse,
   type LoginRequest,
   type LoginResponse,
+  type SessionRequest,
   type SessionResponse,
+  type SessionState,
   type SessionsResponse,
 } from "./contracts";
 import { decodeMockIdToken, isMockParticipantSecret, newMockParticipantSecret } from "./mock-identity";
+import { MOCK_INTRO_NODE, MOCK_NODES, MOCK_SCENARIO } from "./mock-scenario";
 
 /**
  * Simulated backend (`MOCK_BACKEND=true`). It answers the paths of ./contracts.ts the way
@@ -53,7 +56,7 @@ export const MOCK_ENTRY: EntryResponse = {
       text: "Texto de ejemplo de los términos y condiciones. Los definitivos llegan del backend.",
     },
   ],
-  scenarios: [{ key: "DEMO-BECAS", title: "Sistema de asignación de becas" }],
+  scenarios: [{ key: MOCK_SCENARIO.key, title: MOCK_SCENARIO.title }],
 };
 
 interface MockAccount {
@@ -65,13 +68,22 @@ interface MockAccount {
   participantId?: string;
 }
 
+/** A session of the simulated backend. The phases are kept as the state they lead to. */
+export interface MockSession {
+  id: string;
+  startedAt: string;
+  isFirst: boolean;
+  state: SessionState;
+  nodeKey: string;
+}
+
 interface MockState {
   /** Participant id by secret (participants without an account). */
   secrets: Map<string, string>;
   /** Accounts by subject of the identity token. */
   accounts: Map<string, MockAccount>;
-  /** Sessions by participant id. */
-  sessions: Map<string, SessionResponse[]>;
+  /** Sessions by participant id, oldest first (as `GET /sessions` lists them). */
+  sessions: Map<string, MockSession[]>;
   /** Secrets whose progress moved to an account: the backend no longer knows them. */
   retired: Set<string>;
 }
@@ -161,11 +173,16 @@ function participantOfSecret(secret: string): string | undefined {
   return id;
 }
 
-/** Participant id of the caller; `null` means "answer 401". */
-function participantOf(caller: Caller): string | null {
-  if (caller.kind === "account") return state().accounts.get(caller.sub)?.participantId ?? null;
-  if (caller.kind === "participant") return participantOfSecret(caller.secret) ?? null;
-  return null;
+/** Participant id of the caller, or the error answer the backend gives instead. */
+function participantOf(caller: Caller): string | Response {
+  if (caller.kind === "account") {
+    const account = state().accounts.get(caller.sub);
+    if (!account) return unauthorized(); // POST /account/login first
+    // A valid account that has not accepted the three documents yet.
+    return account.participantId ?? failure(409, "documents_required");
+  }
+  if (caller.kind === "participant") return participantOfSecret(caller.secret) ?? unauthorized();
+  return unauthorized();
 }
 
 // --- Routes ---
@@ -264,13 +281,63 @@ function getAccount(init: RequestInit): Response {
   return json(200, { email, nickname, newsletter_opt_in, surveys_opt_in } satisfies AccountResponse);
 }
 
+const PHASES: SessionState[] = ["started", "in_scenario", "outcome_reached", "completed"];
+
+/** `SessionOut` of a session, as the backend shows it. */
+export function sessionView(session: MockSession): SessionResponse {
+  const node = MOCK_NODES[session.nodeKey] ?? MOCK_INTRO_NODE;
+  const reached = PHASES.slice(0, PHASES.indexOf(session.state) + 1);
+  return {
+    id: session.id,
+    scenario: { ...MOCK_SCENARIO },
+    started_at: session.startedAt,
+    is_first_session: session.isFirst,
+    state: session.state,
+    phases: reached.map((phase) => ({ phase, at: session.startedAt })),
+    current_node: { key: node.key, type: node.type, title: node.title, body: node.body },
+  };
+}
+
+/** The participant cookie is renewed on every call made with it, as the backend does. */
+function renewOf(caller: Caller): string | undefined {
+  return caller.kind === "participant" ? setParticipant(caller.secret) : undefined;
+}
+
 function listSessions(init: RequestInit): Response {
   const caller = callerOf(init);
   const participant = participantOf(caller);
-  if (!participant) return unauthorized();
-  const sessions = state().sessions.get(participant) ?? [];
-  const renew = caller.kind === "participant" ? setParticipant(caller.secret) : undefined;
-  return json(200, { sessions } satisfies SessionsResponse, renew);
+  if (participant instanceof Response) return participant;
+  const sessions = (state().sessions.get(participant) ?? []).map(sessionView);
+  return json(200, { sessions } satisfies SessionsResponse, renewOf(caller));
+}
+
+function isSessionRequest(body: unknown): body is SessionRequest {
+  const value = body as Partial<SessionRequest> | undefined;
+  return (
+    typeof value?.scenario_key === "string" &&
+    value.scenario_key.length > 0 &&
+    typeof value.self_reported_first === "boolean" &&
+    Object.keys(value).length === 2
+  );
+}
+
+function startSession(init: RequestInit): Response {
+  const body = readBody(init);
+  if (!isSessionRequest(body)) return invalid();
+  const caller = callerOf(init);
+  const participant = participantOf(caller);
+  if (participant instanceof Response) return participant;
+  if (body.scenario_key !== MOCK_SCENARIO.key) return failure(404, "not_found");
+  const list = state().sessions.get(participant) ?? [];
+  const session: MockSession = {
+    id: randomUUID(),
+    startedAt: new Date().toISOString(),
+    isFirst: list.length === 0,
+    state: "started",
+    nodeKey: MOCK_INTRO_NODE.key,
+  };
+  state().sessions.set(participant, [...list, session]);
+  return json(201, sessionView(session), renewOf(caller));
 }
 
 /** Answers one request the way the real backend would. */
@@ -292,13 +359,18 @@ export async function mockBackend(path: string, init: RequestInit): Promise<Resp
       return getAccount(init);
     case `GET ${ENDPOINTS.sessions}`:
       return listSessions(init);
+    case `POST ${ENDPOINTS.sessions}`:
+      return startSession(init);
     default:
       return failure(404, "not_found");
   }
 }
 
 /** Test helper: stores a session for a participant secret or an account subject. */
-export function addMockSession(owner: { secret?: string; sub?: string }, session: SessionResponse): void {
+export function addMockSession(
+  owner: { secret?: string; sub?: string },
+  overrides: Partial<MockSession> = {},
+): MockSession {
   const participant = owner.secret
     ? participantOfSecret(owner.secret)
     : owner.sub
@@ -306,6 +378,14 @@ export function addMockSession(owner: { secret?: string; sub?: string }, session
       : undefined;
   if (!participant) throw new Error("Unknown participant.");
   const list = state().sessions.get(participant) ?? [];
-  list.unshift(session);
-  state().sessions.set(participant, list);
+  const session: MockSession = {
+    id: randomUUID(),
+    startedAt: new Date().toISOString(),
+    isFirst: list.length === 0,
+    state: "started",
+    nodeKey: MOCK_INTRO_NODE.key,
+    ...overrides,
+  };
+  state().sessions.set(participant, [...list, session]);
+  return session;
 }

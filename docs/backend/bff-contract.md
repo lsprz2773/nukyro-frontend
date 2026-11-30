@@ -98,7 +98,7 @@ son públicas.
 | `POST /participants` | Cookie o token | Las tres aceptaciones; crea al participante |
 | `POST /account/login` | Token | Crea o sincroniza la cuenta y vincula el progreso del navegador |
 | `GET /account` | Token | Apodo, correo y preferencias, para el menú |
-| `GET /sessions` | Cookie o token | Sesiones del participante; `401` si todavía no hay participante |
+| `GET /sessions` | Cookie o token | Sesiones del participante, de la más antigua a la más reciente; `401` sin participante y `409 documents_required` si la cuenta no ha aceptado los documentos |
 | `POST /sessions` | Cookie o token | Inicia una sesión (`scenario_key`, `self_reported_first`) |
 | `GET /sessions/{id}` y `POST .../advance`, `.../decisions` | Cookie o token | Simulador |
 | `GET/PUT/POST .../assessments/{kind}` | Cookie o token | Pretest, postest, transferencia y comprensión causal |
@@ -106,6 +106,25 @@ son públicas.
 
 Las rutas de sesiones, evaluaciones, resumen y encuesta se conectan por fases (ver
 `docs/figma/views-inventory.md`).
+
+### Sesión actual
+
+El backend guarda todas las sesiones y no tiene una "actual". El BFF trabaja con la **más reciente**
+(la última de `GET /sessions`, `src/lib/server/journey.ts`):
+
+- "Continuar al pretest" en Instrucciones (Server Action `startJourney`) acepta los documentos si
+  hacen falta, retoma la sesión más reciente si sigue en `started` (pretest pendiente) y, si no, la
+  crea con `POST /sessions` y el primer escenario publicado. `self_reported_first` es `true` solo si
+  el participante no tiene sesiones: el diseño no pregunta por ello.
+- "Comenzar nueva sesión" lleva a `/instructions?new=1`, que siempre crea otra. La anterior se
+  conserva en el backend (no hay ruta para descartarla), pero ya no se reanuda.
+- "Reanudar" de la Bienvenida va a la etapa del último hito de la sesión más reciente.
+
+### Aviso vigente
+
+`GET /api/notice` (Route Handler) devuelve el Aviso y los Términos de `GET /entry`, ya resumidos para
+las vistas (`src/lib/server/entry.ts`). Lo piden Login y Registro al abrir el aviso; Instrucciones lo
+lee en el servidor.
 
 ## Correr la app contra el backend local
 

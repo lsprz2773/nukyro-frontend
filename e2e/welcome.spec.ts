@@ -44,7 +44,7 @@ test.describe("welcome · session states", () => {
     await expect(dialog).toBeHidden();
     await page.goto("/?state=confirm-new");
     await page.getByRole("dialog").getByRole("link", { name: "Continuar" }).click();
-    await expect(page).toHaveURL(/\/instructions$/);
+    await expect(page).toHaveURL(/\/instructions\?new=1$/);
   });
 
   test("the preview ignores unknown states", async ({ page, view }) => {

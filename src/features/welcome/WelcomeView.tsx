@@ -14,7 +14,7 @@ import { Highlight } from "@/components/ui/Highlight";
 import { StageBanner } from "@/components/ui/StageBanner";
 import { TextLink } from "@/components/ui/TextLink";
 import { TipBubble } from "@/components/ui/TipBubble";
-import type { NukyoState } from "@/lib/nukyo";
+import { nukyoForWelcome } from "@/lib/nukyo-state";
 import { ROUTES } from "@/lib/routes";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 
@@ -53,15 +53,6 @@ const ACTIVITIES = [
   desktopIcon: IconName;
   mobileIcon: { image: string } | { icon: IconName };
 }>;
-
-/** Nukyo while the session is checked: thinking, then alert when the check fails. */
-const NUKYO_BY_BLOCK: Record<SessionBlock, NukyoState> = {
-  none: "idle",
-  "in-progress": "wink",
-  finished: "wink",
-  checking: "thinking",
-  error: "alert",
-};
 
 /** Copy of the session block per state. */
 const SESSION_COPY: Record<SessionBlock, { title: string; desktop: string; mobile: string }> = {
@@ -115,8 +106,7 @@ function sessionActions(session: WelcomeSession, mobile: boolean): ReactNode {
     case "in-progress":
       return (
         <>
-          {/* TODO(backend): resume at the last confirmed stage. */}
-          <ButtonLink href={ROUTES.simulator} variant={main}>
+          <ButtonLink href={session.resumeHref} variant={main}>
             Reanudar
           </ButtonLink>
           {newSession}
@@ -184,8 +174,7 @@ export function WelcomeDesktop({
       }
     >
       <ViewCard width={920}>
-        {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner image="/images/case-scholarship.png" nukyo={NUKYO_BY_BLOCK[session.block]} />
+        <StageBanner image="/images/case-scholarship.png" nukyo={nukyoForWelcome(session.block)} />
         <TipBubble>{TIP}</TipBubble>
         <div className="flex w-full flex-col items-center gap-2 text-center">
           <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
@@ -302,7 +291,7 @@ export function WelcomeMobile({ session }: { session: WelcomeSession }) {
           ))}
         </ul>
       </MobileCard>
-      <NukyoTip state={NUKYO_BY_BLOCK[session.block]}>{TIP}</NukyoTip>
+      <NukyoTip state={nukyoForWelcome(session.block)}>{TIP}</NukyoTip>
       <section
         aria-label="Estado de sesión"
         aria-live="polite"
@@ -326,7 +315,10 @@ export function WelcomeMobile({ session }: { session: WelcomeSession }) {
   );
 }
 
-/** Signed-in account shown in the header (desktop). Guests and visitors see "Iniciar sesión". */
+/**
+ * Signed-in account shown in the header (desktop). Participants without an account and visitors
+ * see "Iniciar sesión".
+ */
 export interface WelcomeAccount {
   email: string;
 }
@@ -336,10 +328,17 @@ export interface WelcomeViewProps {
   account?: WelcomeAccount;
   /** The state comes from the real session (not from the preview). */
   live?: boolean;
+  /** Where "Reanudar" goes: the stage of the newest session (the simulator in the preview). */
+  resumeHref?: string;
 }
 
-export function WelcomeView({ initialState = "none", account, live = false }: WelcomeViewProps) {
-  const session = useWelcomeSession(initialState, live);
+export function WelcomeView({
+  initialState = "none",
+  account,
+  live = false,
+  resumeHref = ROUTES.simulator,
+}: WelcomeViewProps) {
+  const session = useWelcomeSession(initialState, { live, resumeHref });
   const isDesktop = useIsDesktop();
   return (
     <>

@@ -44,6 +44,12 @@ describe("WelcomeView", () => {
     ).toBeInTheDocument();
   });
 
+  it("resumes at the stage of the newest session", () => {
+    render(<WelcomeView initialState="in-progress" resumeHref="/case/outcome" live />);
+    expect(layout("desktop").getByRole("link", { name: "Reanudar" })).toHaveAttribute("href", "/case/outcome");
+    expect(layout("mobile").getByRole("link", { name: "Reanudar" })).toHaveAttribute("href", "/case/outcome");
+  });
+
   it("offers the summary of a finished experience (Experiencia terminada)", () => {
     render(<WelcomeView initialState="finished" />);
     const desktop = layout("desktop");
@@ -82,12 +88,12 @@ describe("WelcomeView", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("opens with the dialog in the confirm state and leads to the instructions", async () => {
+  it("opens with the dialog in the confirm state and leads to the instructions for a new session", async () => {
     render(<WelcomeView initialState="confirm-new" />);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Continuar" })).toHaveAttribute(
       "href",
-      "/instructions",
+      "/instructions?new=1",
     );
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
