@@ -26,13 +26,15 @@ y guarda las credenciales en cookies httpOnly, así que el JavaScript del navega
 
 ## Identidad: sin cuenta y con cuenta
 
-La app funciona igual con cuenta y sin cuenta. El BFF guarda dos cookies httpOnly, `SameSite=Lax`,
+La app funciona igual con cuenta y sin cuenta. El BFF guarda cookies httpOnly, `SameSite=Lax`,
 `path=/` y `Secure` en producción:
 
 | Cookie | Qué guarda | Duración |
 | --- | --- | --- |
 | `SESSION_COOKIE_NAME` | El `id_token` de la cuenta | Hasta que vence el token, y nunca más de una hora desde que se emitió (el backend rechaza tokens de más de una hora). Se borra un minuto antes. |
 | `<nombre>_participant` | El secreto del participante sin cuenta (la cookie `__Host-nukyro_participant` del backend) | 30 días, renovados cada vez que el backend renueva la suya |
+| `<nombre>_refresh` | El refresh token de Cognito | 30 días. `src/proxy.ts` lo usa para renovar el `id_token` |
+| `<nombre>_pending` | El correo que espera su código de registro o de recuperación, para no ponerlo en la URL | 30 minutos |
 
 ### Sin cuenta
 
@@ -53,18 +55,34 @@ proveedor (`IDENTITY_PROVIDER`):
 | --- | --- | --- |
 | `mock` | Por omisión con `MOCK_BACKEND=true` | Cuentas en memoria con contraseña, para el desarrollo y las pruebas. |
 | `dev-issuer` | Por omisión con el backend real | El emisor simulado del backend (`POST <IDENTITY_ISSUER_URL>/token` con `sub`, `email` y `nickname`). El `sub` sale del correo, así que el mismo correo es siempre la misma cuenta. **No comprueba contraseñas**: es solo para desarrollo local. |
-| `cognito` | Producción | Pendiente hasta que exista un user pool. Hoy responde "no configurado". |
+| `cognito` | Producción | Amazon Cognito (`src/lib/server/cognito.ts`), con la API JSON de Cognito y `fetch`, sin SDK. Necesita `COGNITO_REGION` y `COGNITO_CLIENT_ID`. |
 
 Después de obtener el token:
 
 1. `POST /account/login` con el token y, si la hay, la cookie del participante. El backend crea la
    cuenta (o la sincroniza), vincula el progreso de ese navegador (`linked: true`) y borra la cookie
    anónima; el BFF borra la suya.
-2. El BFF guarda el token en su cookie. No hay renovación: el emisor simulado no da refresh token. Cuando
-   el token vence, la cookie desaparece y las páginas del recorrido mandan al login.
+2. El BFF guarda el token en su cookie y, con Cognito, también el refresh token. Cuando el `id_token`
+   vence (una hora, D-35), `src/proxy.ts` pide otro a Cognito antes de mostrar la página. Si Cognito
+   rechaza el refresh token, lo borra y las páginas del recorrido mandan al login. El emisor simulado y
+   el `mock` no tienen renovación.
 3. Si `has_participant` es `false`, la cuenta acepta las tres casillas en Instrucciones
    (`POST /participants` con el token). Hasta entonces, `GET /sessions` responde `401`.
 4. "Cerrar sesión" solo borra las cookies: el backend no guarda sesiones de cuenta.
+
+### Registro, confirmación y recuperación con Cognito
+
+| Paso | Vista | Cognito |
+| --- | --- | --- |
+| Registro | `/register` | `SignUp` con `email` y `nickname`. Cognito envía un código; el correo queda en la cookie `pending` y la vista pasa a `/register/confirm` |
+| Confirmar cuenta | `/register/confirm` | `ConfirmSignUp`; "Reenviar código" llama a `ResendConfirmationCode`. Al confirmar va a `/login?notice=account-confirmed` |
+| Inicio de sesión | `/login` | `InitiateAuth` con `USER_PASSWORD_AUTH`. Si la cuenta no se confirmó, reenvía el código y va a `/register/confirm` |
+| Recuperar contraseña | `/forgot-password` | `ForgotPassword` y luego `ConfirmForgotPassword`. Responde igual si el correo no tiene cuenta. Al terminar va a `/login?notice=password-reset` |
+| Renovación | `src/proxy.ts` | `InitiateAuth` con `REFRESH_TOKEN_AUTH` |
+
+La contraseña sigue la política del pool: al menos 10 caracteres, con una mayúscula, una minúscula y
+un número (`validateNewPassword`). En el `mock`, el código de recuperación siempre es `000000`
+(`MOCK_RESET_CODE`).
 
 ### Qué ven el navegador y las vistas
 
@@ -203,5 +221,4 @@ levantarlo están en [`e2e-backend.md`](e2e-backend.md).
 
 ## Pendiente
 
-- Cognito real (registro con verificación de correo, recuperación de contraseña y renovación del
-  token). Va en `identity-provider.ts` sin tocar las vistas.
+- Nada de identidad: Cognito quedó en F1 (ver `progreso-conexion.md`).

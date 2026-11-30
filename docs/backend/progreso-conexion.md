@@ -48,7 +48,7 @@ en `docs/figma/views-inventory.md` y `docs/figma/components-inventory.md`.
 | 6 · Resumen y encuesta | #20 | Resumen (3 estados) con los resultados reales y ventana de la encuesta de utilidad (nueva, sin Figma) |
 | Reanudar en la evaluación pendiente | pendiente | "Reanudar" y las redirecciones con el desenlace alcanzado llevan a la evaluación final que falta (o al resumen) |
 | Mis datos | pendiente | Vista nueva `/my-data`: descarga, oposición al uso estadístico y borrado (sin cuenta); con cuenta, solo la oposición |
-| Prueba contra el backend en Docker | pendiente | `npm run e2e:backend` ([`e2e-backend.md`](e2e-backend.md)): recorrido `OUT_SOLID` sin cuenta, igual que `scripts/recorrido.py`, y el registro con cuenta. Corrigió las casillas de Instrucciones mientras carga la página |
+| Prueba contra el backend en Docker | #23 | `npm run e2e:backend` ([`e2e-backend.md`](e2e-backend.md)): recorrido `OUT_SOLID` sin cuenta, igual que `scripts/recorrido.py`, y el registro con cuenta. Corrigió las casillas de Instrucciones mientras carga la página |
 
 En todas: guardado y retomado del avance, redirecciones a la etapa pendiente, página de carga y de
 error (`src/app/error.tsx`) y backend simulado (`MOCK_BACKEND=true`) con las mismas reglas que el
@@ -71,8 +71,12 @@ Con la Fase 6 todas las vistas del diseño leen el backend. Qué quedó de ella:
 
 Lo que sigue:
 
-- **Cognito real**: registro con verificación de correo, recuperación de contraseña y renovación del
-  token, en `identity-provider.ts`.
+- **F1 · Cognito (hecho):** registro con código por correo (`/register/confirm`), inicio de sesión con
+  `USER_PASSWORD_AUTH`, recuperación de contraseña (`/forgot-password`) y renovación del token en
+  `src/proxy.ts`. Ver `bff-contract.md`.
+- **Plan para terminar el frontend:** F2 referencias y causal/riesgo (RF-041, RF-044 a RF-048), F3 revisar
+  antes de enviar y aviso sin respaldo ficticio (RIU-10, RF-060), F4a panel de escenarios (RF-081 a RF-084),
+  F4b panel ARCO (RF-085) y F5 calidad (CI, axe, CSP).
 
 ## Cómo retomar
 
