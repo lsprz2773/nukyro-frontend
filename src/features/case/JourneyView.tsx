@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 
+import { ConsequenceList, DecisionDetailList } from "@/components/case/DecisionInsights";
 import { Icon } from "@/components/icons/Icon";
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
 import { MobileCard, ViewCard } from "@/components/layout/ViewCard";
@@ -65,17 +66,17 @@ export function JourneyDesktop({ journey }: { journey: Journey }) {
               <span className="flex min-w-px flex-1 flex-col gap-0.5">
                 <span className="text-base font-semibold text-brand-deep">{step.title}</span>
                 <span className="text-[15px] text-body">{step.text}</span>
-                {step.details && step.details.length > 0 && (
-                  <ul className="mt-1 flex flex-col gap-1 text-sm leading-[21px] text-brand-stone">
-                    {step.details.map((detail) => (
-                      <li key={detail}>{detail}</li>
-                    ))}
-                  </ul>
-                )}
+                {step.detail && <DecisionDetailList detail={step.detail} />}
               </span>
             </li>
           ))}
         </ol>
+        {journey.consequences.length > 0 && (
+          <>
+            <BlockTitle>Consecuencias de tus decisiones</BlockTitle>
+            <ConsequenceList consequences={journey.consequences} explained />
+          </>
+        )}
         <BlockTitle>Aspectos para revisar</BlockTitle>
         <ul className="flex w-full items-start gap-4">
           {JOURNEY.aspects.map((aspect) => (
@@ -127,18 +128,20 @@ export function JourneyMobile({ journey }: { journey: Journey }) {
                   {step.title}
                 </span>
                 <span className="text-sm leading-5 text-brand-stone">{step.text}</span>
-                {step.details && step.details.length > 0 && (
-                  <ul className="flex flex-col gap-1 text-[13px] leading-[19px] text-brand-stone">
-                    {step.details.map((detail) => (
-                      <li key={detail}>{detail}</li>
-                    ))}
-                  </ul>
-                )}
+                {step.detail && <DecisionDetailList detail={step.detail} compact />}
               </span>
             </li>
           ))}
         </ol>
       </MobileCard>
+      {journey.consequences.length > 0 && (
+        <MobileCard>
+          <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
+            Consecuencias de tus decisiones
+          </h2>
+          <ConsequenceList consequences={journey.consequences} compact explained />
+        </MobileCard>
+      )}
       <MobileCard>
         <div className="flex w-full items-center gap-3 p-1">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-pale text-brand-blue">

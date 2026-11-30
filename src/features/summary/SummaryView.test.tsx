@@ -61,6 +61,7 @@ describe("SummaryView", () => {
     expect(desktop.getByText("1 de 1 respuestas correctas en las situaciones nuevas.")).toBeInTheDocument();
     expect(desktop.getByText("Filtración de datos")).toBeInTheDocument();
     expect(desktop.getByText("Causado por: Qué datos pedir")).toBeInTheDocument();
+    expect(desktop.getByText("Consecuencia causal")).toBeInTheDocument();
     expect(desktop.queryByText(/Ejemplo ilustrativo/)).not.toBeInTheDocument();
     expect(desktop.getByRole("link", { name: "Ver desenlace del caso" })).toHaveAttribute("href", "/case/outcome");
     expect(desktop.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/");

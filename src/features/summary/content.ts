@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/icons/Icon";
 import type { StatusBadgeTone } from "@/components/ui/StatusBadge";
+import { consequenceOf, type ConsequenceItem } from "@/lib/consequences";
 import type { NukyoState } from "@/lib/nukyo";
 import { nukyoForSummary } from "@/lib/nukyo-state";
 import { ROUTES, type Route } from "@/lib/routes";
@@ -34,13 +35,6 @@ export interface Score {
   value: string;
 }
 
-/** A consequence of the case, with the decisions that caused it. */
-export interface ConsequenceLine {
-  title: string;
-  /** "Causado por: …", or `null` when the backend gives no cause. */
-  causes: string | null;
-}
-
 export interface SummaryContent {
   state: SummaryState;
   /** Sample data of the development preview: marked as "Ejemplo ilustrativo". */
@@ -60,7 +54,7 @@ export interface SummaryContent {
   decisions: {
     text: string;
     justifications: string | null;
-    consequences: readonly ConsequenceLine[];
+    consequences: readonly ConsequenceItem[];
     /** "Y N consecuencias más en tu recorrido." when the list is cut. */
     more: string | null;
   };
@@ -95,11 +89,6 @@ export function formatChange(difference: number): string {
   const sign = difference > 0 ? "+" : difference < 0 ? "−" : "";
   const size = Math.abs(difference);
   return `Cambio observado: ${sign}${NUMBER.format(size)} ${size === 1 ? "punto porcentual" : "puntos porcentuales"}`;
-}
-
-/** Text of "Causado por: A, B". */
-function causesOf(causes: readonly { title: string }[]): string | null {
-  return causes.length > 0 ? `Causado por: ${causes.map((cause) => cause.title).join(", ")}` : null;
 }
 
 const AVAILABLE_BADGE: Badge = { tone: "success", icon: "check", text: "Resultado disponible" };
@@ -150,10 +139,7 @@ function decisionsOf(summary: SummaryResponse): SummaryContent["decisions"] {
     text: `${decisions} · ${consequences}`,
     justifications:
       total > 0 ? `Justificaciones adecuadas: ${NUMBER.format(correct_count)} de ${NUMBER.format(total)}` : null,
-    consequences: summary.consequences.slice(0, MAX_CONSEQUENCES).map((consequence) => ({
-      title: consequence.title,
-      causes: causesOf(consequence.causes),
-    })),
+    consequences: summary.consequences.slice(0, MAX_CONSEQUENCES).map(consequenceOf),
     more: hidden > 0 ? `Y ${plural(hidden, "consecuencia más", "consecuencias más")} en tu recorrido.` : null,
   };
 }

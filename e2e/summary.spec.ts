@@ -28,6 +28,21 @@ test.describe("summary", () => {
     await expect(view.getByRole("button", { name: /Responder encuesta/ })).toHaveCount(0);
   });
 
+  test("the journey shows each decision with its feedback scope and its references", async ({ page, view }) => {
+    await reachOutcome(page, view);
+    await completeFinalEvaluations(page, view);
+
+    await page.goto("/case/journey");
+    await expect(view.getByText("Ética · Sobre esta decisión:").first()).toBeVisible();
+    await expect(view.getByText("Profesional · Sobre la opción que elegiste:").first()).toBeVisible();
+    const code = view.getByRole("link", { name: /Código de Ética y Conducta Profesional de la ACM/ }).first();
+    await expect(code).toHaveAttribute("href", "https://www.acm.org/code-of-ethics");
+    await expect(code).toHaveAttribute("rel", "noopener noreferrer");
+    // Only the law is limited to its jurisdiction (RF-048).
+    await expect(view.getByText("Aplica solo en México").first()).toBeVisible();
+    await expect(view.getByRole("link", { name: "Ver mi resumen" })).toBeVisible();
+  });
+
   test("skipping the survey keeps the main action and it stays skipped after reloading", async ({ page, view }) => {
     await reachOutcome(page, view);
     await completeFinalEvaluations(page, view);
@@ -67,6 +82,11 @@ test.describe("summary", () => {
     await page.goto("/summary?state=available");
     await expect(view.getByText("50 / 100")).toBeVisible();
     await expect(view.getByText(/Ejemplo ilustrativo/)).toBeVisible();
+    // A causal consequence and a risk are labeled apart (RF-041).
+    const consequences = view.getByRole("list", { name: "Consecuencias" });
+    await expect(consequences.getByText("Consecuencia causal")).toBeVisible();
+    await expect(consequences.getByText("Riesgo", { exact: true })).toBeVisible();
+    await expect(consequences.getByText("Más probable por: Qué datos pedir")).toBeVisible();
   });
 
   test("previews the pending evaluations state", async ({ page, view }) => {

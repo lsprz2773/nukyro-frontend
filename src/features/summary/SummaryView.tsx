@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
+import { ConsequenceList } from "@/components/case/DecisionInsights";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
 import { MobileCard, ViewCard } from "@/components/layout/ViewCard";
@@ -84,18 +85,7 @@ function DecisionsDetail({
     <div className="flex w-full flex-col gap-2">
       <p className={cn("w-full", text)}>{decisions.text}</p>
       {decisions.justifications && <p className={cn("w-full", text)}>{decisions.justifications}</p>}
-      {decisions.consequences.length > 0 && (
-        <ul aria-label="Consecuencias" className="flex w-full flex-col gap-2">
-          {decisions.consequences.map((consequence, index) => (
-            <li key={`${index}-${consequence.title}`} className="flex flex-col gap-0.5 rounded-[10px] bg-page px-3 py-2">
-              <span className="text-sm leading-5 font-semibold text-brand-deep">{consequence.title}</span>
-              {consequence.causes && (
-                <span className="text-[13px] leading-[19px] text-brand-stone">{consequence.causes}</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      {decisions.consequences.length > 0 && <ConsequenceList consequences={decisions.consequences} compact />}
       {decisions.more && <p className={cn("w-full", text)}>{decisions.more}</p>}
     </div>
   );

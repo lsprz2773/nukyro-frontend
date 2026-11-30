@@ -51,7 +51,14 @@ describe("summary content from the backend", () => {
     expect(content.decisions).toEqual({
       text: "2 decisiones tomadas · 1 consecuencia",
       justifications: "Justificaciones adecuadas: 1 de 2",
-      consequences: [{ title: "Filtración de datos", causes: "Causado por: Qué datos pedir, Quién revisa" }],
+      consequences: [
+        {
+          title: "Filtración de datos",
+          explanation: "Se filtraron datos.",
+          relation: expect.objectContaining({ label: "Consecuencia causal" }),
+          causes: "Causado por: Qué datos pedir, Quién revisa",
+        },
+      ],
       more: null,
     });
     expect(content.action).toEqual({ label: "Volver al inicio", href: "/", icon: "home" });
@@ -105,7 +112,7 @@ describe("summary content from the backend", () => {
     const many = [1, 2, 3, 4, 5].map((n) => ({ ...consequence, title: `Consecuencia ${n}`, causes: [] }));
     const { decisions } = summaryContentOf({ status: "results", summary: summary({ consequences: many }) });
     expect(decisions.consequences).toHaveLength(3);
-    expect(decisions.consequences[0]).toEqual({ title: "Consecuencia 1", causes: null });
+    expect(decisions.consequences[0]).toMatchObject({ title: "Consecuencia 1", causes: null });
     expect(decisions.more).toBe("Y 2 consecuencias más en tu recorrido.");
   });
 
