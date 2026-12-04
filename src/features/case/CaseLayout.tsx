@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
+import { useCaseScenario } from "./ScenarioContext";
 
 import { DesktopFrame } from "@/components/layout/DesktopFrame";
 import { MobileFrame } from "@/components/layout/MobileFrame";
@@ -13,7 +14,7 @@ import { ContextPanel } from "./SimulatorOverlays";
 
 export const CASE_RAIL = ["home", "case", "context", "progress", "help"] as const;
 
-/** Desktop frame of the case views: rail with "Contexto", "CASO DE BECAS" header and progress. */
+/** Desktop frame of the case views: rail with "Contexto", case title and progress. */
 export function CaseDesktopFrame({
   title,
   stage,
@@ -26,6 +27,7 @@ export function CaseDesktopFrame({
   onContext?: () => void;
   children: ReactNode;
 }) {
+  const scenario = useCaseScenario();
   // Views without their own context panel (introduction, outcome, journey) open this one.
   const [contextOpen, setContextOpen] = useState(false);
   return (
@@ -35,12 +37,12 @@ export function CaseDesktopFrame({
         active: "case",
         onAction: () => (onContext ? onContext() : setContextOpen(true)),
       }}
-      eyebrow="CASO DE BECAS"
+      eyebrow={scenario.title}
       title={title}
       aside={<StageProgress stage={stage} total={STAGES.total} />}
     >
       {children}
-      {!onContext && <ContextPanel open={contextOpen} onClose={() => setContextOpen(false)} backLabel="Volver" />}
+      {!onContext && <ContextPanel open={contextOpen} onClose={() => setContextOpen(false)} backLabel="Volver" text={scenario.introduction} />}
     </DesktopFrame>
   );
 }
@@ -59,8 +61,9 @@ export function CaseMobileFrame({
   subtitle?: string;
   children: ReactNode;
 }) {
+  const scenario = useCaseScenario();
   return (
-    <MobileFrame navigation={<span className="whitespace-pre-wrap">Simulador  /  Caso de becas</span>}>
+    <MobileFrame navigation={scenario.title}>
       <div className="flex w-full flex-col gap-2">
         <MobileStageProgress stage={stage} total={STAGES.total} />
         <MobileHeading
@@ -82,10 +85,12 @@ export function CaseMobileFrame({
  * the width and the full height, which shows the calculator at the bottom of the photo.
  */
 export function CasePhoto() {
+  const { image } = useCaseScenario();
+  if (!image) return null;
   return (
     <div className="relative h-[120px] w-full overflow-hidden rounded-2xl">
       <div className="absolute inset-y-0 left-0 w-[107.13%]">
-        <Image src="/images/case-scholarship.png" alt="" fill sizes="384px" className="object-fill" />
+        <Image src={image} alt="" fill sizes="384px" className="object-fill" />
       </div>
     </div>
   );

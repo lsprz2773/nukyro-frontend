@@ -45,7 +45,7 @@ export async function loadFinalEvaluation(kind: FinalKind): Promise<AssessmentDa
     throw error;
   }
   if (data.submitted) redirect(ORDER[kind].next);
-  return data;
+  return { ...data, scenarioTitle: session.scenario.title };
 }
 
 /** Whether a final evaluation of the session was sent. */

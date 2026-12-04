@@ -36,6 +36,7 @@ export interface StartJourneyInput {
   acceptance?: Acceptance;
   /** "Comenzar nueva sesión": start another session even if the newest one can be resumed. */
   forceNew?: boolean;
+  scenarioKey?: string;
 }
 
 export interface StartJourneyResult {
@@ -74,6 +75,16 @@ export async function startJourney(input: StartJourneyInput = {}): Promise<Start
   }
   try {
     const entry = await getEntry();
+    const scenario = input.scenarioKey
+      ? entry.scenarios.find(({ key }) => key === input.scenarioKey)
+      : entry.scenarios.length === 1 ? entry.scenarios.at(0) : undefined;
+    if (!scenario) {
+      return {
+        formError: entry.scenarios.length === 0
+          ? MESSAGES.unavailable
+          : "Elige un caso publicado para continuar. Si la lista cambió, recarga la página.",
+      };
+    }
     if (acceptance) {
       const versions = acceptedVersions(noticeContentOf(entry));
       if (!versions) return { formError: MESSAGES.unavailable };
@@ -92,10 +103,8 @@ export async function startJourney(input: StartJourneyInput = {}): Promise<Start
     if (!sessions) return { needsAcceptance: true, formError: MESSAGES.acceptAll };
     const newest = newestSession(sessions);
     // A session whose pretest is still pending is resumed instead of starting a twin.
-    const reuse = !input?.forceNew && newest?.state === "started";
+    const reuse = !input.forceNew && newest?.state === "started" && newest.scenario.key === scenario.key;
     if (!reuse) {
-      const scenario = entry.scenarios[0];
-      if (!scenario) return { formError: MESSAGES.unavailable };
       await apiRequest<SessionResponse>(ENDPOINTS.sessions, {
         method: "POST",
         body: {

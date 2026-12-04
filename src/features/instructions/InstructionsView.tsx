@@ -15,6 +15,7 @@ import { MobileStageProgress, StageProgress } from "@/components/ui/StageProgres
 import { StageBanner } from "@/components/ui/StageBanner";
 import { TipBubble } from "@/components/ui/TipBubble";
 import type { IconName } from "@/components/icons/Icon";
+import type { EntryScenario } from "@/lib/server/contracts";
 import type { NoticeContent } from "@/lib/notice";
 import { NUKYO_BUSY, NUKYO_ERROR, NUKYO_IDLE } from "@/lib/nukyo-state";
 import { ROUTES } from "@/lib/routes";
@@ -34,11 +35,50 @@ import { AcceptanceBoxes, StartError } from "./AcceptanceBoxes";
 import { NoticeDetail } from "./NoticeDetail";
 import { useStartJourney, type StartJourney } from "./useStartJourney";
 
+const SCENARIO_INTROS: Readonly<Record<string, string>> = {
+  "DEMO-BECAS": "Desarrolla un sistema para gestionar solicitudes de becas universitarias.",
+  "DEMO-EQUIDAD": "Revisa cómo un sistema de clasificación afecta a quienes buscan una oportunidad de formación laboral.",
+  "DEMO-INCIDENTES": "Responde a una alerta antes de abrir un portal de citas.",
+  "DEMO-LICENCIAS": "Decide cómo distribuir un instalador que incorpora código de terceros.",
+  "DEMO-PORTAL-ACCESIBLE": "Prioriza las barreras que impiden reservar un taller municipal.",
+};
+
 interface LayoutProps {
   onOpenNotice: () => void;
   start: StartJourney;
+  scenarios?: readonly EntryScenario[];
+  idPrefix: string;
   /** Notice in force (`GET /entry`), or `null` when the backend could not be asked. */
   notice?: NoticeContent | null;
+}
+
+function ScenarioPicker({ scenarios = [], start, idPrefix }: Pick<LayoutProps, "scenarios" | "start" | "idPrefix">) {
+  if (scenarios.length < 2) return null;
+  const ordered = [...scenarios].sort((a, b) => Number(b.key === "DEMO-BECAS") - Number(a.key === "DEMO-BECAS"));
+  return (
+    <fieldset disabled={start.pending} className="flex w-full flex-col gap-2">
+      <legend className="mb-2 text-lg font-semibold text-brand-deep">Elige un caso</legend>
+      {scenarios.some(({ key }) => key === "DEMO-BECAS") && (
+        <p className="text-sm text-body">Si participas en el piloto, empieza por el caso de becas.</p>
+      )}
+      {ordered.map(({ key, title, introduction = SCENARIO_INTROS[key] }) => (
+        <label key={key} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-white p-3">
+          <input
+            className="mt-1 size-5 shrink-0 accent-brand-blue focus-visible:outline-2 focus-visible:outline-brand-blue"
+            type="radio"
+            name={`scenario-${idPrefix}`}
+            checked={start.scenarioKey === key}
+            onChange={() => start.selectScenario(key)}
+          />
+          <span className="flex flex-col gap-1 text-sm text-body">
+            <span className="font-semibold text-brand-deep">{title}</span>
+            {key === "DEMO-BECAS" ? <span>Caso del piloto</span> : <span>Práctica</span>}
+            {introduction && <span>{introduction.split("\n", 1)[0]}</span>}
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
 }
 
 const DATA_ICONS: IconName[] = ["shield", "list", "target", "clock", "mail"];
@@ -80,7 +120,7 @@ const ILLUSTRATIVE_BADGE =
   "rounded-[14px] bg-[#fff4dc] px-2.5 py-[5px] text-[13px] font-semibold whitespace-nowrap text-[#8a5a00]";
 
 /** Figma 277:395 (and 277:577 with the panel open), desktop. */
-export function InstructionsDesktop({ onOpenNotice, start, notice }: LayoutProps) {
+export function InstructionsDesktop({ onOpenNotice, start, notice, scenarios, idPrefix }: LayoutProps) {
   const dataCards = [...dataSummaryOf(notice), PROGRESS_NOTE];
   return (
     <DesktopFrame
@@ -150,12 +190,14 @@ export function InstructionsDesktop({ onOpenNotice, start, notice }: LayoutProps
           <button
             type="button"
             onClick={onOpenNotice}
+            disabled={start.pending}
             className="inline-flex items-center gap-2 rounded-lg p-2 text-[15px] font-semibold whitespace-nowrap text-brand-blue outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             Consultar información completa
             <Icon name="arrow-right" size={18} />
           </button>
         </div>
+        <ScenarioPicker scenarios={scenarios} start={start} idPrefix={idPrefix} />
         <AcceptanceBoxes start={start} variant="desktop" onOpenNotice={onOpenNotice} />
         <StartError start={start} />
         <div className="flex w-full items-center justify-between">
@@ -172,7 +214,7 @@ export function InstructionsDesktop({ onOpenNotice, start, notice }: LayoutProps
 }
 
 /** Figma 180:1167 (and 180:1294 with the notice open), mobile. */
-export function InstructionsMobile({ onOpenNotice, start, notice }: LayoutProps) {
+export function InstructionsMobile({ onOpenNotice, start, notice, scenarios, idPrefix }: LayoutProps) {
   return (
     <MobileFrame navigation="Antes de comenzar">
       <div className="flex w-full flex-col gap-2">
@@ -254,6 +296,7 @@ export function InstructionsMobile({ onOpenNotice, start, notice }: LayoutProps)
         <button
           type="button"
           onClick={onOpenNotice}
+          disabled={start.pending}
           aria-haspopup="dialog"
           className="flex w-full items-center justify-between rounded-lg bg-brand-pale p-2.5 text-left font-display text-sm leading-5 font-bold text-indigo outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
         >
@@ -264,6 +307,7 @@ export function InstructionsMobile({ onOpenNotice, start, notice }: LayoutProps)
           <p className="w-full text-xs leading-[17px] text-brand-stone">{FINAL_NOTICE_NOTE}</p>
         )}
       </MobileCard>
+      <ScenarioPicker scenarios={scenarios} start={start} idPrefix={idPrefix} />
       <AcceptanceBoxes start={start} variant="mobile" onOpenNotice={onOpenNotice} />
       <StartError start={start} />
       <div className="flex w-full flex-col gap-3">
@@ -283,6 +327,7 @@ export function InstructionsMobile({ onOpenNotice, start, notice }: LayoutProps)
 
 export interface InstructionsViewProps {
   initialState?: InstructionsState;
+  scenarios?: readonly EntryScenario[];
   /** Notice in force (`GET /entry`), or `null` when the backend could not be asked. */
   notice?: NoticeContent | null;
   /**
@@ -302,20 +347,21 @@ export interface InstructionsViewProps {
 export function InstructionsView({
   initialState = "overview",
   notice = null,
+  scenarios = [],
   needsAcceptance = true,
   forceNew = false,
   loading = false,
 }: InstructionsViewProps) {
   const [noticeOpen, setNoticeOpen] = useState(initialState === "notice");
-  const journey = useStartJourney({ needsAcceptance, forceNew });
+  const journey = useStartJourney({ needsAcceptance, forceNew, requiresScenario: scenarios.length > 1 });
   const start = loading ? { ...journey, pending: true } : journey;
   const isDesktop = useIsDesktop();
   const openNotice = () => setNoticeOpen(true);
   return (
     <>
       <ResponsiveView
-        desktop={<InstructionsDesktop onOpenNotice={openNotice} start={start} notice={notice} />}
-        mobile={<InstructionsMobile onOpenNotice={openNotice} start={start} notice={notice} />}
+        desktop={<InstructionsDesktop onOpenNotice={openNotice} start={start} notice={notice} scenarios={scenarios} idPrefix="desktop" />}
+        mobile={<InstructionsMobile onOpenNotice={openNotice} start={start} notice={notice} scenarios={scenarios} idPrefix="mobile" />}
       />
       <NoticeDetail
         open={noticeOpen}

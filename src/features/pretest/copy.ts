@@ -65,7 +65,7 @@ export const MOBILE_STATUS: Record<
     subtitle: "Tus respuestas y el resultado quedaron asociados a esta sesión.",
     summary: {
       title: "Siguiente paso",
-      text: "Ahora puedes conocer el contexto del caso de becas. Las respuestas correctas no se muestran en esta etapa.",
+      text: "Ahora puedes conocer el contexto del caso. Las respuestas correctas no se muestran en esta etapa.",
     },
   },
 };

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { LoadingPage } from "@/components/feedback/PageStatus";
 import { JourneyView } from "@/features/case/JourneyView";
 import { journeyBeforeSummary, journeyFromSummary } from "@/features/case/views-data";
+import { ScenarioProvider } from "@/features/case/ScenarioContext";
 import { ROUTES } from "@/lib/routes";
 import { getSessionDetail, getSummary } from "@/lib/server/case";
 import { resumeDestination } from "@/lib/server/final-evaluations";
@@ -25,11 +26,19 @@ async function LiveJourney() {
   const session = await currentSession({ canWriteCookies: false });
   if (!session) redirect(ROUTES.instructions);
   if (session.state === "completed") {
-    return <JourneyView journey={journeyFromSummary(await getSummary(session.id))} />;
+    return (
+      <ScenarioProvider scenario={session.scenario}>
+        <JourneyView journey={journeyFromSummary(await getSummary(session.id))} />
+      </ScenarioProvider>
+    );
   }
   if (session.state !== "outcome_reached") redirect(await resumeDestination(session));
   const detail = await getSessionDetail(session.id);
-  return <JourneyView journey={journeyBeforeSummary(detail.events, detail.current_node)} />;
+  return (
+    <ScenarioProvider scenario={session.scenario}>
+      <JourneyView journey={journeyBeforeSummary(detail.events, detail.current_node)} />
+    </ScenarioProvider>
+  );
 }
 
 export default function JourneyPage() {

@@ -47,7 +47,7 @@ export function JourneyDesktop({ journey }: { journey: Journey }) {
       <ViewCard width={920}>
         <StageBanner image="/images/case-scholarship.png" nukyo={journey.complete ? "wink" : "idle"} />
         <TipBubble>{JOURNEY.tip}</TipBubble>
-        <CardHeading eyebrow="CASO DE BECAS · RECORRIDO COMPLETO" title="Tu recorrido y reflexión">
+        <CardHeading eyebrow="RECORRIDO COMPLETO" title="Tu recorrido y reflexión">
           Consulta tu recorrido completo y reflexiona sobre cómo tomaste tus decisiones.
         </CardHeading>
         <BlockTitle>Tu recorrido</BlockTitle>
@@ -109,7 +109,7 @@ export function JourneyMobile({ journey }: { journey: Journey }) {
       stage={STAGES.journey}
       title="Tu recorrido y"
       highlight="reflexión"
-      subtitle="Caso de becas · Recorrido completo"
+      subtitle="Recorrido completo"
     >
       <MobileCard>
         <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">Tu recorrido</h2>

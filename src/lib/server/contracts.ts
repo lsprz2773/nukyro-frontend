@@ -67,6 +67,7 @@ export interface EntryPrivacyNotice {
 export interface EntryScenario {
   key: string;
   title: string;
+  introduction?: string;
   [field: string]: unknown;
 }
 

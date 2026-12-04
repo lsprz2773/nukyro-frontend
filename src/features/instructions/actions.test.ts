@@ -95,6 +95,22 @@ describe("startJourney (simulated backend)", () => {
     expect((await sessionsOf({ token })).sessions).toHaveLength(1);
   });
 
+  it("requires a published selection and preserves the earlier pilot session", async () => {
+    await expect(startJourney({ acceptance: ALL })).rejects.toThrow("NEXT_REDIRECT /pretest");
+    vi.stubEnv("MOCK_MULTIPLE_SCENARIOS", "true");
+    expect(await startJourney()).toMatchObject({ formError: expect.stringContaining("Elige un caso") });
+    expect(await startJourney({ scenarioKey: "DEMO-RETIRADO" })).toMatchObject({
+      formError: expect.stringContaining("Elige un caso"),
+    });
+
+    const scenarioKey = "DEMO-ACCESO-PRUEBA";
+    await expect(startJourney({ scenarioKey })).rejects.toThrow("NEXT_REDIRECT /pretest");
+    await expect(startJourney({ scenarioKey })).rejects.toThrow("NEXT_REDIRECT /pretest");
+    const participant = store.get("s_participant")?.value;
+    const { sessions } = await sessionsOf({ participant });
+    expect(sessions.map((session) => session.scenario.key)).toEqual(["DEMO-BECAS", scenarioKey]);
+  });
+
   it("reports a backend that does not answer", async () => {
     vi.stubEnv("MOCK_BACKEND", "false");
     vi.stubEnv("BACKEND_URL", "");

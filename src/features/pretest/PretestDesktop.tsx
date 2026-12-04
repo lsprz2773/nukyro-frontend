@@ -264,7 +264,7 @@ function StatusScreen({ pretest }: { pretest: Pretest }) {
             La evaluación inicial ya está registrada en esta sesión.
           </Notice>
           <Notice tone="info" icon="arrow-right" title="Siguiente paso">
-            Ahora puedes conocer el contexto del caso de becas. Las respuestas correctas no se
+            Ahora puedes conocer el contexto del caso. Las respuestas correctas no se
             muestran en esta etapa.
           </Notice>
           <div className="flex w-full justify-end">
@@ -281,7 +281,7 @@ export function PretestDesktop({ pretest }: { pretest: Pretest }) {
   return (
     <DesktopFrame
       rail={{ active: "progress" }}
-      eyebrow="EVALUACIÓN INICIAL"
+      eyebrow={pretest.scenarioTitle ?? "EVALUACIÓN INICIAL"}
       title="¿Qué sabes sobre ética?"
       aside={<StageProgress stage={STAGE.current} total={STAGE.total} />}
     >

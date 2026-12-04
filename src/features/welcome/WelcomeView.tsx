@@ -193,7 +193,7 @@ export function WelcomeDesktop({
           </h2>
           <p className="w-full text-[17px] leading-[26px] text-body">
             Explora situaciones del desarrollo de software, toma decisiones y descubre sus
-            consecuencias en el caso de becas.
+            consecuencias en la simulación.
           </p>
         </div>
         <h3 className="w-full text-lg font-semibold text-brand-deep">
@@ -266,7 +266,7 @@ export function WelcomeMobile({ session, notice }: { session: WelcomeSession; no
             deja una <Highlight>huella</Highlight>
           </>
         }
-        subtitle="Explora situaciones del desarrollo de software, toma decisiones y descubre sus consecuencias en el caso de becas."
+        subtitle="Explora situaciones del desarrollo de software, toma decisiones y descubre sus consecuencias en la simulación."
       />
       <div className="relative h-[120px] w-full overflow-hidden rounded-2xl">
         <Image src="/images/case-scholarship.png" alt="" fill sizes="358px" className="object-cover" />
@@ -276,7 +276,7 @@ export function WelcomeMobile({ session, notice }: { session: WelcomeSession; no
           Un caso, distintas decisiones
         </h2>
         <p className="w-full text-base leading-[23px] text-brand-deep">
-          Participa en el desarrollo de una plataforma para gestionar becas universitarias.
+          Toma el papel de una persona del equipo de desarrollo y decide cómo responder a cada situación.
         </p>
         <p className="w-full text-sm leading-5 text-brand-stone">
           Tus decisiones pueden influir en lo que ocurra después.

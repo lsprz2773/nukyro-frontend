@@ -5,7 +5,7 @@ import { INSTRUCTIONS_STATES } from "@/features/instructions/content";
 import { InstructionsView } from "@/features/instructions/InstructionsView";
 import { isPreviewEnabled, resolvePreviewState } from "@/lib/preview";
 import { getViewSession } from "@/lib/server/auth";
-import { getNoticeContent } from "@/lib/server/entry";
+import { getEntryForInstructions } from "@/lib/server/entry";
 import type { SessionSummary } from "@/lib/session-summary";
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ function first(value: string | string[] | undefined): string | undefined {
  */
 async function LiveInstructions({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const [session, notice] = await Promise.all([getViewSession(), getNoticeContent()]);
+  const [session, { notice, scenarios }] = await Promise.all([getViewSession(), getEntryForInstructions()]);
   const initial = isPreviewEnabled()
     ? resolvePreviewState(params.state, INSTRUCTIONS_STATES, "overview")
     : "overview";
@@ -41,6 +41,7 @@ async function LiveInstructions({ searchParams }: { searchParams: SearchParams }
       key={initial}
       initialState={initial}
       notice={notice}
+      scenarios={scenarios}
       needsAcceptance={needsAcceptance(session)}
       forceNew={first(params.new) === "1"}
     />

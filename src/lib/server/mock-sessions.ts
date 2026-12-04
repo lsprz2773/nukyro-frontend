@@ -28,6 +28,7 @@ export interface MockDecision {
 
 export interface MockSession {
   id: string;
+  scenario: SessionResponse["scenario"];
   startedAt: string;
   isFirst: boolean;
   state: SessionState;
@@ -44,6 +45,7 @@ export interface MockSession {
 export function newMockSession(isFirst: boolean, overrides: Partial<MockSession> = {}): MockSession {
   return {
     id: randomUUID(),
+    scenario: MOCK_SCENARIO,
     startedAt: new Date().toISOString(),
     isFirst,
     state: "started",
@@ -63,7 +65,7 @@ export function sessionView(session: MockSession): SessionResponse {
   const reached = PHASES.slice(0, PHASES.indexOf(session.state) + 1);
   return {
     id: session.id,
-    scenario: { ...MOCK_SCENARIO },
+    scenario: { ...session.scenario },
     started_at: session.startedAt,
     is_first_session: session.isFirst,
     state: session.state,
@@ -314,7 +316,7 @@ function summary(session: MockSession): MockAnswer {
 export function sessionExport(session: MockSession) {
   return {
     id: session.id,
-    scenario_key: MOCK_SCENARIO.key,
+    scenario_key: session.scenario.key,
     current_node_key: session.nodeKey,
     started_at: session.startedAt,
     completed_at: session.state === "completed" ? session.startedAt : null,

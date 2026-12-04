@@ -37,6 +37,15 @@ export function noticeContentOf(entry: EntryResponse): NoticeContent {
 }
 
 /** The notice of the backend, or `null` when it cannot be asked (the views fall back to theirs). */
+export async function getEntryForInstructions() {
+  try {
+    const entry = await getEntry();
+    return { notice: noticeContentOf(entry), scenarios: entry.scenarios };
+  } catch {
+    return { notice: null, scenarios: [] };
+  }
+}
+
 export async function getNoticeContent(): Promise<NoticeContent | null> {
   try {
     return noticeContentOf(await getEntry());

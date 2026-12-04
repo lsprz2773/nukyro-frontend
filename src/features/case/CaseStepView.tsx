@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useCaseScenario } from "./ScenarioContext";
 
 import { Icon } from "@/components/icons/Icon";
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
@@ -29,7 +30,7 @@ const COPY = {
     tip: "Lo que ocurre ahora tiene relación con decisiones anteriores.",
   },
   info: {
-    eyebrow: "SIMULADOR · CASO DE BECAS",
+    eyebrow: "SIMULADOR",
     tip: "Lee con calma antes de continuar.",
   },
 } as const;
@@ -79,10 +80,11 @@ function ContinueButton({ step, variant }: { step: Step; variant: "primary" | "g
 }
 
 export function CaseStepDesktop({ step }: { step: Step }) {
+  const { image } = useCaseScenario();
   return (
     <CaseDesktopFrame title="Simulador de decisiones" stage={STAGES.simulator}>
       <ViewCard width={920}>
-        <StageBanner image="/images/case-scholarship.png" nukyo={step.nukyo} />
+        <StageBanner image={image} nukyo={step.nukyo} />
         <TipBubble className="max-w-[682px]">{step.copy.tip}</TipBubble>
         <CardHeading eyebrow={step.copy.eyebrow} title={step.node.title}>
           {step.node.body}
@@ -108,7 +110,7 @@ export function CaseStepMobile({ step }: { step: Step }) {
       stage={STAGES.simulator}
       title="Simulador de"
       highlight="decisiones"
-      subtitle={step.node.type === "event" ? "Algo ocurrió en el caso" : "Caso de becas"}
+      subtitle={step.node.type === "event" ? "Algo ocurrió en el caso" : undefined}
     >
       <CasePhoto />
       <section className="flex w-full flex-col gap-2 rounded-xl border border-[#c9c7dd] bg-white p-4">

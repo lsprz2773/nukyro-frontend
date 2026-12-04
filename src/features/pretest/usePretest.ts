@@ -23,6 +23,7 @@ import {
 } from "./content";
 
 export interface Pretest {
+  scenarioTitle?: string;
   questions: readonly AssessmentQuestion[];
   /** Sample questions of the development preview, not the backend's. */
   illustrative: boolean;
@@ -111,6 +112,7 @@ export function usePretest({ initialState = "question", data }: { initialState?:
   }
 
   return {
+    scenarioTitle: data?.scenarioTitle,
     questions,
     illustrative: !data,
     screen,

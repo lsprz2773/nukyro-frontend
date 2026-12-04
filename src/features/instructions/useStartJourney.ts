@@ -13,6 +13,8 @@ export interface StartJourney {
   error?: string;
   /** The Server Action is running. */
   pending: boolean;
+  scenarioKey: string;
+  selectScenario: (key: string) => void;
   submit: () => void;
 }
 
@@ -25,12 +27,15 @@ const NONE: Acceptance = { age: false, privacy: false, terms: false };
 export function useStartJourney({
   needsAcceptance: initial,
   forceNew = false,
+  requiresScenario = false,
 }: {
   needsAcceptance: boolean;
   forceNew?: boolean;
+  requiresScenario?: boolean;
 }): StartJourney {
   const [needsAcceptance, setNeedsAcceptance] = useState(initial);
   const [acceptance, setAcceptance] = useState<Acceptance>(NONE);
+  const [scenarioKey, setScenarioKey] = useState("");
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
@@ -39,12 +44,21 @@ export function useStartJourney({
     acceptance,
     error,
     pending,
+    scenarioKey,
+    selectScenario(key) {
+      setScenarioKey(key);
+      setError(undefined);
+    },
     setAccepted(box, value) {
       setAcceptance((current) => ({ ...current, [box]: value }));
       setError(undefined);
     },
     submit() {
       if (pending) return;
+      if (requiresScenario && !scenarioKey) {
+        setError("Elige un caso para continuar.");
+        return;
+      }
       if (needsAcceptance && !(acceptance.age && acceptance.privacy && acceptance.terms)) {
         setError("Marca las tres casillas para continuar.");
         return;
@@ -55,6 +69,7 @@ export function useStartJourney({
         const result = await startJourney({
           acceptance: needsAcceptance ? acceptance : undefined,
           forceNew,
+          ...(scenarioKey ? { scenarioKey } : {}),
         });
         if (!result) return;
         if (result.needsAcceptance) setNeedsAcceptance(true);

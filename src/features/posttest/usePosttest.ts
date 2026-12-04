@@ -40,7 +40,15 @@ export interface Posttest {
  */
 export function usePosttest({ kind = "posttest", data }: { kind?: FinalEvaluationKind; data?: AssessmentData } = {}): Posttest {
   const router = useRouter();
-  const copy = FINAL_EVALUATIONS[kind];
+  const base = FINAL_EVALUATIONS[kind];
+  const copy = data?.scenarioTitle
+    ? {
+        ...base,
+        questionEyebrow: (number: string) => `${base.eyebrow} · PREGUNTA ${number}`,
+        eyebrow: data.scenarioTitle,
+        mobile: { ...base.mobile, subtitle: data.scenarioTitle },
+      }
+    : base;
   const questions = data?.questions ?? SAMPLE_QUESTIONS;
   const initial = data?.answers ?? questions.map(() => undefined);
   const evaluation = useAssessmentAnswers(questions, initial, data);

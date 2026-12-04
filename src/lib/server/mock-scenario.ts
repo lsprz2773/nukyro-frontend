@@ -31,6 +31,13 @@ export const MOCK_SCENARIO = {
     "Tu equipo desarrolla la plataforma con la que un instituto asignará becas. Tomarás decisiones desde los requerimientos hasta la respuesta a un incidente.",
 } as const;
 
+export const MOCK_PRACTICE_SCENARIO = {
+  key: "DEMO-ACCESO-PRUEBA",
+  title: "Acceso al portal de talleres",
+  version_number: 1,
+  introduction: "Tu equipo revisa si las personas pueden reservar talleres con distintas tecnologías de apoyo.",
+} as const;
+
 export const MOCK_NODES: Record<string, MockNode> = {
   intro: {
     key: "intro",

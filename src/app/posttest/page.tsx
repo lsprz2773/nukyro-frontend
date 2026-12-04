@@ -8,7 +8,7 @@ import { loadFinalEvaluation } from "@/lib/server/final-evaluations";
 
 export const metadata: Metadata = {
   title: "Postest",
-  description: "Responde según lo aprendido durante el caso de becas.",
+  description: "Responde según lo aprendido durante el caso.",
 };
 
 /** The postest of the current session, with the answers saved so far. */

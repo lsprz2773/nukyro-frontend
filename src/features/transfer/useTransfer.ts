@@ -12,6 +12,7 @@ import { SAMPLE_ANSWER, SAMPLE_QUESTIONS, isAnswered, type SituationStatus, type
 export type TransferDialog = "pending" | "confirm";
 
 export interface Transfer {
+  scenarioTitle?: string;
   situations: readonly AssessmentQuestion[];
   /** Situation on screen (0-based). */
   index: number;
@@ -78,6 +79,7 @@ export function useTransfer({ initialState = "situation", data }: { initialState
   const error = sendFailed ? SEND_FAILED : evaluation.saveFailed ? SAVE_FAILED : undefined;
 
   return {
+    scenarioTitle: data?.scenarioTitle,
     situations,
     index,
     answers,
