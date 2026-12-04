@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { useCaseScenario } from "./ScenarioContext";
 
 import { DesktopFrame } from "@/components/layout/DesktopFrame";
 import { MobileFrame } from "@/components/layout/MobileFrame";
 import { MobileHeading } from "@/components/layout/ViewCard";
+import { BannerPhoto } from "@/components/ui/StageBanner";
 import { MobileStageProgress, StageProgress } from "@/components/ui/StageProgress";
 
 import { STAGES } from "./content";
@@ -80,20 +80,9 @@ export function CaseMobileFrame({
   );
 }
 
-/**
- * "Fotografía · Caso de becas" of the mobile case views: Figma stretches the picture to 107 % of
- * the width and the full height, which shows the calculator at the bottom of the photo.
- */
 export function CasePhoto() {
   const { image } = useCaseScenario();
-  if (!image) return null;
-  return (
-    <div className="relative h-[120px] w-full overflow-hidden rounded-2xl">
-      <div className="absolute inset-y-0 left-0 w-[107.13%]">
-        <Image src={image} alt="" fill sizes="384px" className="object-fill" />
-      </div>
-    </div>
-  );
+  return <BannerPhoto image={image} />;
 }
 
 /** Title line of the desktop cards ("Efectos sobre el caso", "Tu recorrido"…). */

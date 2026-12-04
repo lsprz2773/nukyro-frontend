@@ -66,9 +66,9 @@ export function ContextPanel({
     <Modal open={open} onClose={onClose} labelledBy={titleId} variant="drawer-left">
       <div className="flex min-h-full w-[480px] max-w-[100vw] flex-col items-start gap-5 bg-white p-8 drop-shadow-[0_0_20px_rgba(51,41,153,0.18)]">
         <PanelHeader titleId={titleId} title="Contexto del caso" onClose={onClose} />
-        {scenario.image && <div className="relative h-[200px] w-full overflow-hidden rounded-[14px]">
+        <div className="relative h-[200px] w-full overflow-hidden rounded-[14px]">
           <Image src={scenario.image} alt="" fill sizes="416px" className="object-cover" />
-        </div>}
+        </div>
         <p className="w-full text-base leading-[25px] text-body">{text}</p>
         {scenario.isPilot && <>
         <h3 className="w-full text-base font-semibold text-brand-deep">Personas involucradas</h3>

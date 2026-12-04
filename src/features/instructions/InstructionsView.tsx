@@ -12,13 +12,14 @@ import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/Highlight";
 import { MobileStageProgress, StageProgress } from "@/components/ui/StageProgress";
-import { StageBanner } from "@/components/ui/StageBanner";
+import { BannerPhoto, StageBanner } from "@/components/ui/StageBanner";
 import { TipBubble } from "@/components/ui/TipBubble";
 import type { IconName } from "@/components/icons/Icon";
 import type { EntryScenario } from "@/lib/server/contracts";
 import type { NoticeContent } from "@/lib/notice";
 import { NUKYO_BUSY, NUKYO_ERROR, NUKYO_IDLE } from "@/lib/nukyo-state";
 import { ROUTES } from "@/lib/routes";
+import { scenarioBanner } from "@/lib/scenario-banner";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 
 import {
@@ -48,6 +49,7 @@ interface LayoutProps {
   start: StartJourney;
   scenarios?: readonly EntryScenario[];
   idPrefix: string;
+  image: string;
   /** Notice in force (`GET /entry`), or `null` when the backend could not be asked. */
   notice?: NoticeContent | null;
 }
@@ -120,7 +122,7 @@ const ILLUSTRATIVE_BADGE =
   "rounded-[14px] bg-[#fff4dc] px-2.5 py-[5px] text-[13px] font-semibold whitespace-nowrap text-[#8a5a00]";
 
 /** Figma 277:395 (and 277:577 with the panel open), desktop. */
-export function InstructionsDesktop({ onOpenNotice, start, notice, scenarios, idPrefix }: LayoutProps) {
+export function InstructionsDesktop({ onOpenNotice, start, notice, scenarios, idPrefix, image }: LayoutProps) {
   const dataCards = [...dataSummaryOf(notice), PROGRESS_NOTE];
   return (
     <DesktopFrame
@@ -130,7 +132,7 @@ export function InstructionsDesktop({ onOpenNotice, start, notice, scenarios, id
       aside={<StageProgress stage={STAGE.current} total={STAGE.total} />}
     >
       <ViewCard width={920}>
-        <StageBanner nukyo={nukyoOf(start)} />
+        <StageBanner image={image} nukyo={nukyoOf(start)} />
         <TipBubble>{TIP}</TipBubble>
         <div className="flex w-full flex-col items-center gap-2 text-center">
           <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
@@ -214,7 +216,7 @@ export function InstructionsDesktop({ onOpenNotice, start, notice, scenarios, id
 }
 
 /** Figma 180:1167 (and 180:1294 with the notice open), mobile. */
-export function InstructionsMobile({ onOpenNotice, start, notice, scenarios, idPrefix }: LayoutProps) {
+export function InstructionsMobile({ onOpenNotice, start, notice, scenarios, idPrefix, image }: LayoutProps) {
   return (
     <MobileFrame navigation="Antes de comenzar">
       <div className="flex w-full flex-col gap-2">
@@ -228,6 +230,7 @@ export function InstructionsMobile({ onOpenNotice, start, notice, scenarios, idP
           subtitle="Instrucciones e información previa"
         />
       </div>
+      <BannerPhoto image={image} />
       <MobileCard>
         <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
           El recorrido, en breve
@@ -355,13 +358,15 @@ export function InstructionsView({
   const [noticeOpen, setNoticeOpen] = useState(initialState === "notice");
   const journey = useStartJourney({ needsAcceptance, forceNew, requiresScenario: scenarios.length > 1 });
   const start = loading ? { ...journey, pending: true } : journey;
+  const scenarioKey = start.scenarioKey || (scenarios.length === 1 ? scenarios.at(0)?.key : undefined);
+  const image = scenarioBanner(scenarioKey);
   const isDesktop = useIsDesktop();
   const openNotice = () => setNoticeOpen(true);
   return (
     <>
       <ResponsiveView
-        desktop={<InstructionsDesktop onOpenNotice={openNotice} start={start} notice={notice} scenarios={scenarios} idPrefix="desktop" />}
-        mobile={<InstructionsMobile onOpenNotice={openNotice} start={start} notice={notice} scenarios={scenarios} idPrefix="mobile" />}
+        desktop={<InstructionsDesktop onOpenNotice={openNotice} start={start} notice={notice} scenarios={scenarios} image={image} idPrefix="desktop" />}
+        mobile={<InstructionsMobile onOpenNotice={openNotice} start={start} notice={notice} scenarios={scenarios} image={image} idPrefix="mobile" />}
       />
       <NoticeDetail
         open={noticeOpen}

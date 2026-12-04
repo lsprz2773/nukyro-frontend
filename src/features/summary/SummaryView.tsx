@@ -10,13 +10,14 @@ import { MobileCard, ViewCard } from "@/components/layout/ViewCard";
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
-import { StageBanner } from "@/components/ui/StageBanner";
+import { BannerPhoto, StageBanner } from "@/components/ui/StageBanner";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TextLink } from "@/components/ui/TextLink";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ClosingDesktopFrame, ClosingMobileFrame, CLOSING_STAGES } from "@/features/closing/ClosingLayout";
 import { cn } from "@/lib/cn";
 import { ROUTES, type Route } from "@/lib/routes";
+import { scenarioBanner } from "@/lib/scenario-banner";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 
 import { skipSurvey } from "./actions";
@@ -41,6 +42,7 @@ interface Survey {
 }
 
 interface ViewProps {
+  image: string;
   scenarioTitle?: string;
   content: SummaryContent;
   survey: Survey;
@@ -93,11 +95,11 @@ function DecisionsDetail({
 }
 
 /** Figma 280:922, 280:1082 and 280:1245 · "Vista 12 — Resumen" (desktop). */
-export function SummaryDesktop({ content, survey, actionRef, scenarioTitle = "Caso de becas" }: ViewProps) {
+export function SummaryDesktop({ content, survey, actionRef, image, scenarioTitle = "Caso de becas" }: ViewProps) {
   return (
     <ClosingDesktopFrame eyebrow={scenarioTitle} title="Tu aprendizaje" stage={CLOSING_STAGES.summary}>
       <ViewCard width={920}>
-        <StageBanner image="/images/case-scholarship.png" nukyo={content.nukyo} />
+        <StageBanner image={image} nukyo={content.nukyo} />
         <TipBubble>{TIP}</TipBubble>
         <div className="flex w-full flex-col items-center gap-2 text-center">
           <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
@@ -232,7 +234,7 @@ function AccessLink({ href, title, text }: { href: Route; title: string; text: s
 }
 
 /** Figma 176:551, 180:4485 and 180:4590 · "Móvil · Vista 12 — Resumen". */
-export function SummaryMobile({ content, survey, actionRef, scenarioTitle = "Caso de becas" }: ViewProps) {
+export function SummaryMobile({ content, survey, actionRef, image, scenarioTitle = "Caso de becas" }: ViewProps) {
   return (
     <ClosingMobileFrame
       navigation="Cierre"
@@ -241,6 +243,7 @@ export function SummaryMobile({ content, survey, actionRef, scenarioTitle = "Cas
       highlight="aprendizaje"
       subtitle="Resumen de resultados"
     >
+      <BannerPhoto image={image} />
       <MobileCard>
         <MobileTitle>Tu experiencia</MobileTitle>
         <div className="flex w-full flex-col gap-1.5 text-brand-deep">
@@ -337,13 +340,15 @@ export function SummaryMobile({ content, survey, actionRef, scenarioTitle = "Cas
 }
 
 interface SummaryViewProps {
+  scenarioKey?: string;
   scenarioTitle?: string;
   content: SummaryContent;
   /** The usefulness survey the backend offers, or `null` when it is not offered. */
   survey?: SurveyData | null;
 }
 
-export function SummaryView({ content, survey = null, scenarioTitle }: SummaryViewProps) {
+export function SummaryView({ content, survey = null, scenarioKey, scenarioTitle }: SummaryViewProps) {
+  const image = scenarioBanner(scenarioKey ?? "DEMO-BECAS");
   const [surveyVisible, setSurveyVisible] = useState(survey !== null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [thanked, setThanked] = useState(false);
@@ -385,8 +390,8 @@ export function SummaryView({ content, survey = null, scenarioTitle }: SummaryVi
   return (
     <>
       <ResponsiveView
-        desktop={<SummaryDesktop content={content} survey={state} scenarioTitle={scenarioTitle} actionRef={desktopAction} />}
-        mobile={<SummaryMobile content={content} survey={state} scenarioTitle={scenarioTitle} actionRef={mobileAction} />}
+        desktop={<SummaryDesktop content={content} survey={state} image={image} scenarioTitle={scenarioTitle} actionRef={desktopAction} />}
+        mobile={<SummaryMobile content={content} survey={state} image={image} scenarioTitle={scenarioTitle} actionRef={mobileAction} />}
       />
       {survey && (
         <SurveyDialog

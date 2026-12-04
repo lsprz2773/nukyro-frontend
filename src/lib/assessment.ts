@@ -50,6 +50,7 @@ export function answeredCount(answers: Answers): number {
 export interface AssessmentData {
   sessionId: string;
   scenarioTitle?: string;
+  scenarioKey?: string;
   kind: AssessmentKind;
   /** Already sent: it cannot change any more. */
   submitted: boolean;

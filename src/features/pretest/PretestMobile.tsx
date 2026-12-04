@@ -5,6 +5,7 @@ import { MobileCard, MobileHeading } from "@/components/layout/ViewCard";
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/Highlight";
+import { BannerPhoto } from "@/components/ui/StageBanner";
 import { MobileStageProgress } from "@/components/ui/StageProgress";
 import { StepTransition, useStepDirection } from "@/components/ui/StepTransition";
 import { cn } from "@/lib/cn";
@@ -200,7 +201,7 @@ function Actions({ pretest }: { pretest: Pretest }) {
 }
 
 /** Figma 180:3073, 180:3171, 180:3269, 180:3362, 180:3426 and 180:3493 (mobile). */
-export function PretestMobile({ pretest }: { pretest: Pretest }) {
+export function PretestMobile({ pretest, image }: { pretest: Pretest; image?: string }) {
   const note = MOBILE_NOTE[pretest.screen];
   const direction = useStepDirection(pretest.step);
   return (
@@ -216,6 +217,7 @@ export function PretestMobile({ pretest }: { pretest: Pretest }) {
           subtitle={pretest.scenarioTitle ? `Evaluación inicial · ${pretest.scenarioTitle}` : "Evaluación inicial"}
         />
       </div>
+      <BannerPhoto image={image} />
       <MobileCard>
         <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
           Antes de conocer el caso

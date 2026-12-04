@@ -34,7 +34,7 @@ async function LivePretest({ searchParams }: { searchParams: SearchParams }) {
   const session = await currentSession({ canWriteCookies: false });
   if (!session) redirect(ROUTES.instructions);
   const data = await getAssessment(session.id, "pretest");
-  return <PretestView key={session.id} data={{ ...data, scenarioTitle: session.scenario.title }} />;
+  return <PretestView key={session.id} data={{ ...data, scenarioTitle: session.scenario.title, scenarioKey: session.scenario.key }} />;
 }
 
 export default function PretestPage({ searchParams }: PageProps<"/pretest">) {

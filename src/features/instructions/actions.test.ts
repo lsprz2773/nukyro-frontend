@@ -103,7 +103,7 @@ describe("startJourney (simulated backend)", () => {
       formError: expect.stringContaining("Elige un caso"),
     });
 
-    const scenarioKey = "DEMO-ACCESO-PRUEBA";
+    const scenarioKey = "DEMO-PORTAL-ACCESIBLE";
     await expect(startJourney({ scenarioKey })).rejects.toThrow("NEXT_REDIRECT /pretest");
     await expect(startJourney({ scenarioKey })).rejects.toThrow("NEXT_REDIRECT /pretest");
     const participant = store.get("s_participant")?.value;

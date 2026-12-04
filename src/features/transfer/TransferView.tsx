@@ -5,7 +5,7 @@ import { ResponsiveView } from "@/components/layout/ResponsiveView";
 import { MobileCard, ViewCard } from "@/components/layout/ViewCard";
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { StageBanner } from "@/components/ui/StageBanner";
+import { BannerPhoto, StageBanner } from "@/components/ui/StageBanner";
 import { StepTransition, useStepDirection } from "@/components/ui/StepTransition";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ClosingDesktopFrame, ClosingMobileFrame, CLOSING_STAGES } from "@/features/closing/ClosingLayout";
@@ -16,6 +16,7 @@ import { useIsDesktop } from "@/lib/useIsDesktop";
 import { STEP_TITLE, useFocusStepTitle } from "@/lib/useFocusStepTitle";
 
 import { EvaluationOptions } from "@/features/assessments/EvaluationOptions";
+import { scenarioBanner } from "@/lib/scenario-banner";
 import type { AssessmentData } from "@/lib/assessment";
 import { NUKYO_BUSY, NUKYO_ERROR, NUKYO_IDLE } from "@/lib/nukyo-state";
 
@@ -50,10 +51,11 @@ function TransferError({ transfer }: { transfer: Transfer }) {
 
 interface ViewProps {
   transfer: Transfer;
+  image?: string;
 }
 
 /** Figma 280:508 · "Vista 11 — Transferencia del aprendizaje" (desktop). */
-export function TransferDesktop({ transfer }: ViewProps) {
+export function TransferDesktop({ transfer, image }: ViewProps) {
   const direction = useStepDirection(transfer.index);
   const situation = transfer.situations[transfer.index];
   return (
@@ -63,7 +65,7 @@ export function TransferDesktop({ transfer }: ViewProps) {
       stage={CLOSING_STAGES.transfer}
     >
       <ViewCard width={920}>
-        <StageBanner nukyo={nukyoOf(transfer)} />
+        <StageBanner image={image} nukyo={nukyoOf(transfer)} />
         <TipBubble>{TIP}</TipBubble>
         <ol aria-label="Situaciones" className="flex w-full items-start gap-2">
           {transfer.situations.map((_, i) => {
@@ -141,7 +143,7 @@ export function TransferDesktop({ transfer }: ViewProps) {
 }
 
 /** Figma 180:4180 · "Móvil · Vista 11 — Transferencia del aprendizaje". */
-export function TransferMobile({ transfer }: ViewProps) {
+export function TransferMobile({ transfer, image }: ViewProps) {
   const direction = useStepDirection(transfer.index);
   const situation = transfer.situations[transfer.index];
   return (
@@ -152,6 +154,7 @@ export function TransferMobile({ transfer }: ViewProps) {
       highlight="aprendido"
       subtitle={transfer.scenarioTitle ?? "Evaluación de transferencia"}
     >
+      <BannerPhoto image={image} />
       <MobileCard>
         <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
           Aplica los mismos principios
@@ -264,14 +267,15 @@ export function TransferMobile({ transfer }: ViewProps) {
  * without it, the preview's sample situations in `initialState`.
  */
 export function TransferView({ initialState = "situation", data }: { initialState?: TransferState; data?: AssessmentData }) {
+  const image = scenarioBanner(data?.scenarioKey);
   const transfer = useTransfer({ initialState, data });
   useFocusStepTitle(transfer.index);
   const isDesktop = useIsDesktop();
   return (
     <>
       <ResponsiveView
-        desktop={<TransferDesktop transfer={transfer} />}
-        mobile={<TransferMobile transfer={transfer} />}
+        desktop={<TransferDesktop transfer={transfer} image={image} />}
+        mobile={<TransferMobile transfer={transfer} image={image} />}
       />
       {/* The review window renders once, for the layout on screen. */}
       <ReviewDialog transfer={transfer} variant={isDesktop ? "desktop" : "mobile"} />

@@ -6,7 +6,7 @@ import { ResponsiveView } from "@/components/layout/ResponsiveView";
 import { MobileCard, ViewCard } from "@/components/layout/ViewCard";
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { StageBanner } from "@/components/ui/StageBanner";
+import { BannerPhoto, StageBanner } from "@/components/ui/StageBanner";
 import { StepTransition, useStepDirection } from "@/components/ui/StepTransition";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ClosingDesktopFrame, ClosingMobileFrame, CLOSING_STAGES } from "@/features/closing/ClosingLayout";
@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 import { STEP_TITLE, useFocusStepTitle } from "@/lib/useFocusStepTitle";
 
 import { EvaluationOptions } from "@/features/assessments/EvaluationOptions";
+import { scenarioBanner } from "@/lib/scenario-banner";
 import type { AssessmentData } from "@/lib/assessment";
 
 import { HINT, TIP, pad, visibleQuestions, type FinalEvaluationKind } from "./content";
@@ -90,13 +91,13 @@ function EvaluationError({ posttest }: { posttest: Posttest }) {
 }
 
 /** Figma 280:395 · "Vista 10 — Postest" (desktop). */
-export function PosttestDesktop({ posttest }: { posttest: Posttest }) {
+export function PosttestDesktop({ posttest, image }: { posttest: Posttest; image?: string }) {
   const question = posttest.questions[posttest.index];
   const direction = useStepDirection(posttest.index);
   return (
     <ClosingDesktopFrame eyebrow={posttest.copy.eyebrow} title={posttest.copy.title} stage={CLOSING_STAGES[posttest.kind]}>
       <ViewCard width={920}>
-        <StageBanner nukyo={posttest.nukyo} />
+        <StageBanner image={image} nukyo={posttest.nukyo} />
         <TipBubble>{TIP}</TipBubble>
         <StepTransition stepKey={posttest.index} direction={direction} className="flex w-full flex-col items-center gap-5">
           <div className="flex w-full flex-col items-center gap-2 text-center">
@@ -150,7 +151,7 @@ export function PosttestDesktop({ posttest }: { posttest: Posttest }) {
 }
 
 /** Figma 180:4082 · "Móvil · Vista 10 — Postest". */
-export function PosttestMobile({ posttest }: { posttest: Posttest }) {
+export function PosttestMobile({ posttest, image }: { posttest: Posttest; image?: string }) {
   const question = posttest.questions[posttest.index];
   const direction = useStepDirection(posttest.index);
   const number = pad(posttest.index + 1);
@@ -162,6 +163,7 @@ export function PosttestMobile({ posttest }: { posttest: Posttest }) {
       highlight={posttest.copy.mobile.highlight}
       subtitle={posttest.copy.mobile.subtitle}
     >
+      <BannerPhoto image={image} />
       <MobileCard>
         <div className="flex w-full items-center gap-3 p-1">
           <Image src="/images/activity-analyze.png" alt="" width={32} height={32} className="shrink-0" />
@@ -241,12 +243,13 @@ export function PosttestMobile({ posttest }: { posttest: Posttest }) {
  * evaluation of the current session (from the backend); without it, the preview's sample questions.
  */
 export function PosttestView({ kind = "posttest", data }: { kind?: FinalEvaluationKind; data?: AssessmentData }) {
+  const image = scenarioBanner(data?.scenarioKey);
   const posttest = usePosttest({ kind, data });
   useFocusStepTitle(posttest.index);
   return (
     <ResponsiveView
-      desktop={<PosttestDesktop posttest={posttest} />}
-      mobile={<PosttestMobile posttest={posttest} />}
+      desktop={<PosttestDesktop posttest={posttest} image={image} />}
+      mobile={<PosttestMobile posttest={posttest} image={image} />}
     />
   );
 }

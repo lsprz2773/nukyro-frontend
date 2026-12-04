@@ -14,8 +14,9 @@ import { TipBubble } from "@/components/ui/TipBubble";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
 
-import { BlockTitle, CardHeading, CaseDesktopFrame, CaseMobileFrame } from "./CaseLayout";
+import { BlockTitle, CardHeading, CaseDesktopFrame, CaseMobileFrame, CasePhoto } from "./CaseLayout";
 import { JOURNEY, STAGES } from "./content";
+import { useCaseScenario } from "./ScenarioContext";
 import { SAMPLE_JOURNEY, type Journey } from "./views-data";
 
 export { journeyBeforeSummary, journeyFromSummary, type Journey, type JourneyStep } from "./views-data";
@@ -42,10 +43,11 @@ function nextNote(journey: Journey): string {
 
 /** Figma 279:1280 · "Vista 09 — Recorrido y retroalimentación" (desktop). */
 export function JourneyDesktop({ journey }: { journey: Journey }) {
+  const { image } = useCaseScenario();
   return (
     <CaseDesktopFrame title="Tu recorrido y reflexión" stage={STAGES.journey}>
       <ViewCard width={920}>
-        <StageBanner image="/images/case-scholarship.png" nukyo={journey.complete ? "wink" : "idle"} />
+        <StageBanner image={image} nukyo={journey.complete ? "wink" : "idle"} />
         <TipBubble>{JOURNEY.tip}</TipBubble>
         <CardHeading eyebrow="RECORRIDO COMPLETO" title="Tu recorrido y reflexión">
           Consulta tu recorrido completo y reflexiona sobre cómo tomaste tus decisiones.
@@ -111,6 +113,7 @@ export function JourneyMobile({ journey }: { journey: Journey }) {
       highlight="reflexión"
       subtitle="Recorrido completo"
     >
+      <CasePhoto />
       <MobileCard>
         <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">Tu recorrido</h2>
         <ol className="relative flex w-full flex-col gap-3">

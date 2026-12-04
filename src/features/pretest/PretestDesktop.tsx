@@ -276,7 +276,7 @@ function StatusScreen({ pretest }: { pretest: Pretest }) {
 }
 
 /** Figma 277:795, 277:903, 277:1013, 277:1140, 277:1231 and 277:1316 (desktop). */
-export function PretestDesktop({ pretest }: { pretest: Pretest }) {
+export function PretestDesktop({ pretest, image }: { pretest: Pretest; image?: string }) {
   const direction = useStepDirection(pretest.step);
   return (
     <DesktopFrame
@@ -287,7 +287,7 @@ export function PretestDesktop({ pretest }: { pretest: Pretest }) {
     >
       <ViewCard width={920}>
         {/* TODO(backend): Nukyo state is fixed until real progress drives it. */}
-        <StageBanner nukyo={pretest.nukyo} />
+        <StageBanner image={image} nukyo={pretest.nukyo} />
         <TipBubble>{TIPS[pretest.screen]}</TipBubble>
         <StepTransition
           stepKey={pretest.step}

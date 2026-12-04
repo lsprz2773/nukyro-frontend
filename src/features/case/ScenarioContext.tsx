@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
+import { scenarioBanner } from "@/lib/scenario-banner";
 import type { SessionResponse } from "@/lib/server/contracts";
 
 const ScenarioContext = createContext<SessionResponse["scenario"] | null>(null);
@@ -23,6 +24,6 @@ export function useCaseScenario() {
     title: scenario?.title ?? "Caso de becas",
     introduction: scenario?.introduction,
     isPilot,
-    image: isPilot ? "/images/case-scholarship.png" : undefined,
+    image: scenarioBanner(scenario?.key ?? "DEMO-BECAS"),
   };
 }
