@@ -122,7 +122,13 @@ export function NoticeDetail({
             ? "Aviso ilustrativo para validar el diseño"
             : (warning ?? "Aviso de privacidad y términos vigentes")}
         </p>
-        <div className="flex max-h-[60vh] w-full flex-col gap-3 overflow-y-auto text-brand-deep">
+        {/* Focusable so the text can be scrolled with the keyboard (WCAG 2.1.1). */}
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Texto del aviso"
+          className="flex max-h-[60vh] w-full flex-col gap-3 overflow-y-auto rounded text-brand-deep outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+        >
           {sections.map((item) => (
             <section key={item.title} className="flex w-full flex-col gap-1.5">
               <h3 className="font-display text-lg leading-[26px] font-bold">{item.title}</h3>
