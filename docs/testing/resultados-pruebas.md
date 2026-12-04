@@ -39,8 +39,8 @@ Las 2 omitidas de Playwright son pruebas solo de escritorio (`test.skip` en móv
 | `src/components/layout/UserMenu.session.test.tsx` | account in the menus › shows the account in the mobile menu | pasa | 169 |
 | `src/components/layout/UserMenu.test.tsx` | UserMenu › closes with Escape and gives the focus back to the button | pasa | 112 |
 | `src/components/layout/UserMenu.test.tsx` | UserMenu › opens the account panel and changes the animation preference | pasa | 570 |
-| `src/components/nukyo/useNukyoStill.test.ts` | useNukyoStill › moves for 5 seconds per state, then stays still | pasa | 26 |
-| `src/components/nukyo/useNukyoStill.test.ts` | useNukyoStill › stays still when the person reduces or turns off animations | pasa | 4 |
+| `src/components/nukyo/useNukyoMotion.test.ts` | useNukyoMotion › plays a reaction and goes back to idle in a loop | pasa | — |
+| `src/components/nukyo/useNukyoMotion.test.ts` | useNukyoMotion › shows the still pose and does not follow the pointer with reduced animations | pasa | — |
 | `src/components/ui/Button.test.tsx` | Button › can be a link | pasa | 33 |
 | `src/components/ui/Button.test.tsx` | Button › does not respond while disabled | pasa | 88 |
 | `src/components/ui/Button.test.tsx` | Button › is a plain button that responds to clicks | pasa | 274 |
