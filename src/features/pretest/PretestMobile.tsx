@@ -213,7 +213,7 @@ export function PretestMobile({ pretest }: { pretest: Pretest }) {
               ¿Qué sabes sobre<Highlight> ética?</Highlight>
             </>
           }
-          subtitle="Evaluación inicial · Antes del caso de becas"
+          subtitle={pretest.scenarioTitle ? `Evaluación inicial · ${pretest.scenarioTitle}` : "Evaluación inicial"}
         />
       </div>
       <MobileCard>

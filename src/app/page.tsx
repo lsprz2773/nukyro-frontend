@@ -12,7 +12,7 @@ import { currentSession, resumePathOf } from "@/lib/server/journey";
 export const metadata: Metadata = {
   title: { absolute: "Nukyro · Simulación educativa" },
   description:
-    "Explora situaciones del desarrollo de software, toma decisiones y descubre sus consecuencias en el caso de becas.",
+    "Explora situaciones del desarrollo de software, toma decisiones y descubre sus consecuencias durante la simulación.",
 };
 
 /** `?state=<name>` of the development preview, when it is on and the name is valid. */

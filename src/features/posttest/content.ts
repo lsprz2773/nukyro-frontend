@@ -45,7 +45,7 @@ export type FinalEvaluationKind = "posttest" | "causal";
 export interface FinalEvaluationCopy {
   eyebrow: string;
   title: string;
-  /** "POSTEST · CASO DE BECAS · PREGUNTA 01". */
+  /** Rótulo y número de la pregunta. */
   questionEyebrow: (number: string) => string;
   subtitle: string;
   progressLabel: string;
@@ -62,14 +62,14 @@ export const FINAL_EVALUATIONS: Record<FinalEvaluationKind, FinalEvaluationCopy>
     eyebrow: "EVALUACIÓN POSTERIOR",
     title: "Revisa lo aprendido",
     questionEyebrow: (number) => `POSTEST · CASO DE BECAS · PREGUNTA ${number}`,
-    subtitle: "Responde según lo aprendido durante el caso de becas. Selecciona una alternativa.",
+    subtitle: "Responde según lo aprendido durante el caso. Selecciona una alternativa.",
     progressLabel: "Preguntas del postest",
     mobile: {
       navigation: "Evaluación  /  Postest",
       title: "Revisa lo",
       highlight: "aprendido",
-      subtitle: "Postest · Caso de becas",
-      about: "Responde según lo aprendido durante el caso de becas.",
+      subtitle: "Postest",
+      about: "Responde según lo aprendido durante el caso.",
     },
     finishLabel: "Finalizar postest",
     back: ROUTES.journey,
@@ -85,7 +85,7 @@ export const FINAL_EVALUATIONS: Record<FinalEvaluationKind, FinalEvaluationCopy>
       navigation: "Evaluación  /  Comprensión causal",
       title: "Relaciona",
       highlight: "causas",
-      subtitle: "Comprensión causal · Caso de becas",
+      subtitle: "Comprensión causal",
       about: "Responde según lo que ocurrió en tu recorrido por el caso.",
     },
     finishLabel: "Finalizar evaluación",

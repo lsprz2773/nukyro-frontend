@@ -58,7 +58,7 @@ export function TransferDesktop({ transfer }: ViewProps) {
   const situation = transfer.situations[transfer.index];
   return (
     <ClosingDesktopFrame
-      eyebrow="EVALUACIÓN DE TRANSFERENCIA"
+      eyebrow={transfer.scenarioTitle ?? "EVALUACIÓN DE TRANSFERENCIA"}
       title="Aplica lo aprendido"
       stage={CLOSING_STAGES.transfer}
     >
@@ -150,7 +150,7 @@ export function TransferMobile({ transfer }: ViewProps) {
       stage={CLOSING_STAGES.transfer}
       title="Aplica lo"
       highlight="aprendido"
-      subtitle="Evaluación de transferencia · Caso de becas"
+      subtitle={transfer.scenarioTitle ?? "Evaluación de transferencia"}
     >
       <MobileCard>
         <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">

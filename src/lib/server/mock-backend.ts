@@ -15,7 +15,7 @@ import {
   type SessionsResponse,
 } from "./contracts";
 import { decodeMockIdToken, isMockParticipantSecret, newMockParticipantSecret } from "./mock-identity";
-import { MOCK_SCENARIO } from "./mock-scenario";
+import { MOCK_PRACTICE_SCENARIO, MOCK_SCENARIO } from "./mock-scenario";
 import {
   isSessionId,
   newMockSession,
@@ -198,8 +198,12 @@ function participantOf(caller: Caller): string | Response {
 
 // --- Routes ---
 
+function publishedScenarios() {
+  return process.env.MOCK_MULTIPLE_SCENARIOS === "true" ? [MOCK_PRACTICE_SCENARIO, MOCK_SCENARIO] : [MOCK_SCENARIO];
+}
+
 function entry(): Response {
-  return json(200, MOCK_ENTRY);
+  return json(200, { ...MOCK_ENTRY, scenarios: publishedScenarios() });
 }
 
 function isAcceptance(body: unknown): body is AcceptanceRequest {
@@ -324,9 +328,10 @@ function startSession(init: RequestInit): Response {
   const caller = callerOf(init);
   const participant = participantOf(caller);
   if (participant instanceof Response) return participant;
-  if (body.scenario_key !== MOCK_SCENARIO.key) return failure(404, "not_found");
+  const scenario = publishedScenarios().find(({ key }) => key === body.scenario_key);
+  if (!scenario) return failure(404, "not_found");
   const list = state().sessions.get(participant) ?? [];
-  const session = newMockSession(list.length === 0);
+  const session = newMockSession(list.length === 0, { scenario });
   state().sessions.set(participant, [...list, session]);
   return json(201, sessionView(session), renewOf(caller));
 }

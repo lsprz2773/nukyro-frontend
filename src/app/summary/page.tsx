@@ -18,7 +18,7 @@ import { getSurvey, isSurveySkipped } from "@/lib/server/survey";
 
 export const metadata: Metadata = {
   title: "Tu aprendizaje",
-  description: "Resumen de resultados del caso de becas.",
+  description: "Resumen de resultados del caso.",
 };
 
 type SearchParams = PageProps<"/summary">["searchParams"];
@@ -66,7 +66,7 @@ async function LiveSummary({ searchParams }: { searchParams: SearchParams }) {
   }
   // The survey is offered only with the session completed, so only next to the results.
   const survey = content.state === "pending" ? null : await surveyOf(session.id);
-  return <SummaryView key={session.id} content={content} survey={survey} />;
+  return <SummaryView key={session.id} content={content} survey={survey} scenarioTitle={session.scenario.title} />;
 }
 
 export default function SummaryPage({ searchParams }: PageProps<"/summary">) {

@@ -9,6 +9,7 @@ import { SIMULATOR_STATES } from "@/features/case/content";
 import { caseNodeOf, dilemmaOf, supportOf } from "@/features/case/dilemma";
 import { SimulatorView } from "@/features/case/SimulatorView";
 import { isPreviewEnabled, resolvePreviewState } from "@/lib/preview";
+import { ScenarioProvider } from "@/features/case/ScenarioContext";
 import { ROUTES } from "@/lib/routes";
 import { getSessionDetail } from "@/lib/server/case";
 import { resumeDestination } from "@/lib/server/final-evaluations";
@@ -48,16 +49,22 @@ async function LiveSimulator({ searchParams }: { searchParams: SearchParams }) {
     case "decision": {
       const dilemma = dilemmaOf(detail);
       return (
-        <SimulatorView
-          key={node.nodeKey}
-          dilemma={dilemma}
-          live={{ sessionId: node.sessionId, nodeKey: node.nodeKey }}
-          support={supportOf(dilemma, node.events)}
-        />
+        <ScenarioProvider scenario={session.scenario}>
+          <SimulatorView
+            key={node.nodeKey}
+            dilemma={dilemma}
+            live={{ sessionId: node.sessionId, nodeKey: node.nodeKey }}
+            support={supportOf(dilemma, node.events)}
+          />
+        </ScenarioProvider>
       );
     }
     default:
-      return <CaseStepView key={node.nodeKey} node={node} />;
+      return (
+        <ScenarioProvider scenario={session.scenario}>
+          <CaseStepView key={node.nodeKey} node={node} />
+        </ScenarioProvider>
+      );
   }
 }
 

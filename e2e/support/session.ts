@@ -36,14 +36,10 @@ export function uniqueEmail(): string {
  * because pages with a preview state stream in after hydration and can replace the button.
  */
 export async function openAccountMenu(page: Page): Promise<void> {
-  const desktop = page.getByRole("button", { name: "Menú de usuario" }).filter({ visible: true });
-  const isDesktop = (await desktop.count()) > 0;
-  const button = isDesktop
-    ? desktop
-    : page.getByRole("button", { name: "Abrir menú" }).filter({ visible: true });
-  const panel = isDesktop
-    ? page.getByRole("region", { name: "Tu cuenta" })
-    : page.getByRole("dialog", { name: "Menú" });
+  const button = page.getByRole("button", { name: /^(Menú de usuario|Abrir menú)$/ }).filter({ visible: true });
+  const panel = page.getByRole("region", { name: "Tu cuenta" })
+    .or(page.getByRole("dialog", { name: "Menú" }))
+    .filter({ visible: true });
   await expect(async () => {
     if (!(await panel.isVisible())) await button.press("Enter");
     await expect(panel).toBeVisible({ timeout: 2_000 });

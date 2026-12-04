@@ -5,12 +5,13 @@ import { Suspense } from "react";
 
 import { LoadingPage } from "@/components/feedback/PageStatus";
 import { CaseIntroView } from "@/features/case/CaseIntroView";
+import { ScenarioProvider } from "@/features/case/ScenarioContext";
 import { ROUTES } from "@/lib/routes";
 import { currentSession } from "@/lib/server/journey";
 
 export const metadata: Metadata = {
   title: "Introducción al caso",
-  description: "Conoce tu rol, las personas involucradas y tu objetivo en el caso de becas.",
+  description: "Conoce tu rol, las personas involucradas y tu objetivo durante la simulación.",
 };
 
 /**
@@ -24,13 +25,15 @@ async function LiveCaseIntro() {
   if (session.state === "started") redirect(ROUTES.pretest);
   const atIntro = session.current_node.type === "intro";
   return (
-    <CaseIntroView
-      intro={{
-        sessionId: session.id,
-        context: session.scenario.introduction,
-        introNodeKey: atIntro ? session.current_node.key : null,
-      }}
-    />
+    <ScenarioProvider scenario={session.scenario}>
+      <CaseIntroView
+        intro={{
+          sessionId: session.id,
+          context: session.scenario.introduction,
+          introNodeKey: atIntro ? session.current_node.key : null,
+        }}
+      />
+    </ScenarioProvider>
   );
 }
 

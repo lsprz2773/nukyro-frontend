@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useId, useState } from "react";
+import { useCaseScenario } from "./ScenarioContext";
 
 import { cn } from "@/lib/cn";
 import { Icon } from "@/components/icons/Icon";
@@ -25,10 +26,11 @@ const NO_EFFECTS = "En tu recorrido no ocurrieron sucesos adicionales: el desenl
 
 /** Figma 279:1179 · "Vista 08 — Desenlace del caso" (desktop). */
 export function OutcomeDesktop({ outcome }: { outcome: Outcome }) {
+  const { image } = useCaseScenario();
   return (
     <CaseDesktopFrame title="Desenlace del caso" stage={STAGES.outcome}>
       <ViewCard width={920}>
-        <StageBanner image="/images/case-scholarship.png" nukyo={outcome.illustrative ? "idle" : NUKYO_DONE} />
+        <StageBanner image={image} nukyo={outcome.illustrative ? "idle" : NUKYO_DONE} />
         <TipBubble>{OUTCOME.tip}</TipBubble>
         <CardHeading eyebrow={OUTCOME.eyebrow} title={outcome.title}>
           {outcome.text}
@@ -99,7 +101,7 @@ export function OutcomeMobile({ outcome }: { outcome: Outcome }) {
       stage={STAGES.outcome}
       title="Desenlace del"
       highlight="caso"
-      subtitle="Caso de becas · Desenlace final"
+      subtitle="Desenlace final"
     >
       <CasePhoto />
       <section className="flex w-full items-center gap-3 rounded-2xl border border-brand-pale bg-white p-4">

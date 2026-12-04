@@ -10,7 +10,7 @@ import { loadFinalEvaluation } from "@/lib/server/final-evaluations";
 
 export const metadata: Metadata = {
   title: "Aplica lo aprendido",
-  description: "Responde a situaciones nuevas con los principios del caso de becas.",
+  description: "Responde a situaciones nuevas con los principios del caso.",
 };
 
 type SearchParams = PageProps<"/transfer">["searchParams"];

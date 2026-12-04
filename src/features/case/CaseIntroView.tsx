@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, useTransition } from "react";
+import { useCaseScenario } from "./ScenarioContext";
 
 import { ResponsiveView } from "@/components/layout/ResponsiveView";
 import { ViewCard } from "@/components/layout/ViewCard";
@@ -88,21 +89,22 @@ function StartError({ start }: { start: CaseStart }) {
 
 /** Figma 279:395 · "Vista 04 — Introducción al caso" (desktop). */
 export function CaseIntroDesktop({ start }: { start: CaseStart }) {
+  const scenario = useCaseScenario();
   return (
     <CaseDesktopFrame title="Introducción al caso" stage={STAGES.intro}>
       <ViewCard width={920}>
-        <StageBanner image="/images/case-scholarship.png" nukyo={start.nukyo} />
+        <StageBanner image={scenario.image} nukyo={start.nukyo} />
         <TipBubble className="max-w-[682px]">{INTRO.tip}</TipBubble>
-        <CardHeading eyebrow="SIMULADOR · CASO DE BECAS" title="Introducción al caso">
+        <CardHeading eyebrow="SIMULADOR" title="Introducción al caso">
           {start.context}
         </CardHeading>
-        <ul className="flex w-full items-start gap-4">
+        {scenario.isPilot && <ul className="flex w-full items-start gap-4">
           {INTRO.keys.map((key) => (
             <FeatureCard key={key.title} icon={key.icon} title={key.title}>
               {key.text}
             </FeatureCard>
           ))}
-        </ul>
+        </ul>}
         <StartError start={start} />
         <div className="flex w-full items-center justify-end">
           <StartButton start={start} variant="primary" />
@@ -114,6 +116,7 @@ export function CaseIntroDesktop({ start }: { start: CaseStart }) {
 
 /** Figma 180:3559 · "Móvil · Vista 04 — Introducción al caso". */
 export function CaseIntroMobile({ start }: { start: CaseStart }) {
+  const scenario = useCaseScenario();
   return (
     <CaseMobileFrame stage={STAGES.intro} title="Introducción al" highlight="caso">
       <CasePhoto />
@@ -124,7 +127,7 @@ export function CaseIntroMobile({ start }: { start: CaseStart }) {
           <p className="text-base leading-[23px]">{start.context}</p>
         </div>
       </section>
-      <ul className="flex w-full flex-col gap-3 pt-4">
+      {scenario.isPilot && <ul className="flex w-full flex-col gap-3 pt-4">
         {INTRO.keys.map((key) => (
           <li
             key={key.title}
@@ -139,7 +142,7 @@ export function CaseIntroMobile({ start }: { start: CaseStart }) {
             </span>
           </li>
         ))}
-      </ul>
+      </ul>}
       <div className="flex w-full flex-col gap-3 pt-4">
         <NukyoTip state={start.nukyo}>{INTRO.tip}</NukyoTip>
         <StartError start={start} />

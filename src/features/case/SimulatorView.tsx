@@ -9,6 +9,7 @@ import { StageBanner } from "@/components/ui/StageBanner";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { ROUTES } from "@/lib/routes";
 import { useIsDesktop } from "@/lib/useIsDesktop";
+import { useCaseScenario } from "./ScenarioContext";
 
 import { CardHeading, CaseDesktopFrame, CaseMobileFrame, CasePhoto } from "./CaseLayout";
 import { CONTEXT_PANEL, DILEMMA, STAGES, SUPPORT, type Dilemma, type SimulatorState } from "./content";
@@ -35,6 +36,7 @@ function DecisionError({ simulator }: { simulator: Simulator }) {
 
 /** Figma 279:495 (sin elegir), 279:605 (opción seleccionada), 279:717, 279:872, 279:1027 (desktop). */
 export function SimulatorDesktop({ simulator }: { simulator: Simulator }) {
+  const { image } = useCaseScenario();
   const { dilemma } = simulator;
   return (
     <CaseDesktopFrame
@@ -44,7 +46,7 @@ export function SimulatorDesktop({ simulator }: { simulator: Simulator }) {
     >
       <ViewCard width={920}>
         <StageBanner
-          image="/images/case-scholarship.png"
+          image={image}
           nukyo={simulator.panel === "confirm" ? "thinking" : simulator.nukyo}
           action={
             <button
