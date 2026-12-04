@@ -46,3 +46,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Auditoría WCAG (a11y/audit.spec.ts)
+/a11y/results/
