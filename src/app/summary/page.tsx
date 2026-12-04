@@ -66,7 +66,7 @@ async function LiveSummary({ searchParams }: { searchParams: SearchParams }) {
   }
   // The survey is offered only with the session completed, so only next to the results.
   const survey = content.state === "pending" ? null : await surveyOf(session.id);
-  return <SummaryView key={session.id} content={content} survey={survey} scenarioTitle={session.scenario.title} />;
+  return <SummaryView key={session.id} content={content} survey={survey} scenarioTitle={session.scenario.title} scenarioKey={session.scenario.key} />;
 }
 
 export default function SummaryPage({ searchParams }: PageProps<"/summary">) {

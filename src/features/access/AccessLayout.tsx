@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useTransition, type FormEvent, type ReactNode } from "react";
 
@@ -11,7 +10,7 @@ import { MobileCard, MobileHeading, ViewCard } from "@/components/layout/ViewCar
 import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/Highlight";
-import { StageBanner } from "@/components/ui/StageBanner";
+import { BannerPhoto, StageBanner } from "@/components/ui/StageBanner";
 import { TEXT_LINK, TextLink } from "@/components/ui/TextLink";
 import { PrivacyNoticeButton } from "@/features/instructions/PrivacyNoticeButton";
 import { TipBubble } from "@/components/ui/TipBubble";
@@ -202,9 +201,7 @@ export function AccessMobile({ copy, onSubmit, fields, pending, formError, notic
           Aviso de privacidad
         </PrivacyNoticeButton>
       </nav>
-      <div className="relative h-[120px] w-full overflow-hidden rounded-2xl">
-        <Image src="/images/case-scholarship.png" alt="" fill sizes="358px" className="object-cover" />
-      </div>
+      <BannerPhoto />
       <MobileCard>
         <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
           {copy.presentation.title}

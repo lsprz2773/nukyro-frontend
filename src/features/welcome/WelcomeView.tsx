@@ -12,7 +12,7 @@ import { NukyoTip } from "@/components/nukyo/NukyoTip";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/Highlight";
 import { Notice } from "@/components/ui/Notice";
-import { StageBanner } from "@/components/ui/StageBanner";
+import { BannerPhoto, StageBanner } from "@/components/ui/StageBanner";
 import { TextLink } from "@/components/ui/TextLink";
 import { TipBubble } from "@/components/ui/TipBubble";
 import { nukyoForWelcome } from "@/lib/nukyo-state";
@@ -182,7 +182,7 @@ export function WelcomeDesktop({
             {notice}
           </Notice>
         )}
-        <StageBanner image="/images/case-scholarship.png" nukyo={nukyoForWelcome(session.block)} />
+        <StageBanner nukyo={nukyoForWelcome(session.block)} />
         <TipBubble>{TIP}</TipBubble>
         <div className="flex w-full flex-col items-center gap-2 text-center">
           <p className="w-full text-[13px] font-semibold tracking-[0.78px] text-brand-blue">
@@ -268,9 +268,7 @@ export function WelcomeMobile({ session, notice }: { session: WelcomeSession; no
         }
         subtitle="Explora situaciones del desarrollo de software, toma decisiones y descubre sus consecuencias en la simulación."
       />
-      <div className="relative h-[120px] w-full overflow-hidden rounded-2xl">
-        <Image src="/images/case-scholarship.png" alt="" fill sizes="358px" className="object-cover" />
-      </div>
+      <BannerPhoto />
       <MobileCard>
         <h2 className="w-full font-display text-xl leading-7 font-bold text-brand-deep">
           Un caso, distintas decisiones

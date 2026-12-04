@@ -32,7 +32,7 @@ export const MOCK_SCENARIO = {
 } as const;
 
 export const MOCK_PRACTICE_SCENARIO = {
-  key: "DEMO-ACCESO-PRUEBA",
+  key: "DEMO-PORTAL-ACCESIBLE",
   title: "Acceso al portal de talleres",
   version_number: 1,
   introduction: "Tu equipo revisa si las personas pueden reservar talleres con distintas tecnologías de apoyo.",
