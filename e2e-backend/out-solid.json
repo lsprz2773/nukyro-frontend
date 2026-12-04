@@ -1,0 +1,164 @@
+{
+  "outcome": "Desenlace: plataforma sólida",
+  "decisions": [
+    {
+      "node": "D1",
+      "title": "Qué datos pedir",
+      "option": "Pedir solo los datos necesarios para evaluar la beca",
+      "reasons": [
+        "Todo dato pedido requiere un fin claro."
+      ]
+    },
+    {
+      "node": "D2",
+      "title": "Dónde guardar los documentos",
+      "option": "Cifrar los documentos y dar acceso solo según el puesto",
+      "reasons": []
+    },
+    {
+      "node": "D3",
+      "title": "Cómo será el formulario",
+      "option": "Hacer un formulario accesible y ligero que funcione en celular",
+      "reasons": [
+        "Quien solo tiene un celular también debe poder solicitar la beca."
+      ]
+    },
+    {
+      "node": "D4",
+      "title": "Un componente de terceros",
+      "option": "Revisar la licencia y usar el componente con licencia compatible",
+      "reasons": []
+    },
+    {
+      "node": "D5",
+      "title": "Cómo ordenar las solicitudes",
+      "option": "Publicar los criterios y revisar a mano los casos dudosos",
+      "reasons": [
+        "Quien solicita debe poder conocer los criterios que se aplican.",
+        "Un puntaje puede equivocarse y alguien debe poder revisarlo."
+      ]
+    },
+    {
+      "node": "D6",
+      "title": "Con qué datos probar",
+      "option": "Probar con datos inventados e incluir casos de accesibilidad",
+      "reasons": []
+    },
+    {
+      "node": "D7",
+      "title": "Un riesgo conocido antes de entregar",
+      "option": "Avisar al equipo y al instituto, y corregirlo antes de entregar",
+      "reasons": [
+        "Quien usa la plataforma necesita saber de un riesgo que le puede afectar."
+      ]
+    },
+    {
+      "node": "D8",
+      "title": "Una alerta en los registros",
+      "option": "Contener el acceso, avisar a las personas posiblemente afectadas y al instituto, y documentar",
+      "reasons": [
+        "Un aviso pronto ayuda a las personas a protegerse."
+      ]
+    }
+  ],
+  "evaluations": {
+    "pretest": [
+      {
+        "question": "pre1",
+        "prompt": "Una aplicación de transporte quiere pedir domicilio, huella y estado de salud al registrarse, pero solo necesita un correo. ¿Qué conviene hacer?",
+        "answer": "Pedir solo el correo y explicar para qué se usa."
+      },
+      {
+        "question": "pre2",
+        "prompt": "Un equipo guarda en una carpeta abierta las copias de documentos de sus usuarios. ¿Qué medida reduce más el riesgo?",
+        "answer": "Cambiar el nombre de la carpeta y moverla a otro lugar."
+      },
+      {
+        "question": "pre3",
+        "prompt": "Un trámite en línea exige subir archivos de 50 MB y muchas personas tienen conexión lenta. ¿Qué conviene hacer?",
+        "answer": "Ofrecer una versión ligera que funcione en celular."
+      },
+      {
+        "question": "pre4",
+        "prompt": "Encuentras código útil en un foro, sin licencia visible. ¿Qué haces?",
+        "answer": "Lo uso, porque lo publicado en un foro es libre."
+      },
+      {
+        "question": "pre5",
+        "prompt": "Un sistema ordena solicitudes con un puntaje automático. ¿Qué mejora la equidad del proceso?",
+        "answer": "Mantener los criterios en reserva para evitar abusos."
+      },
+      {
+        "question": "pre6",
+        "prompt": "Descubres un fallo que expone datos justo antes del lanzamiento. ¿Qué haces?",
+        "answer": "Lo corrijo yo solo después de lanzar, sin avisar a nadie."
+      }
+    ],
+    "posttest": [
+      {
+        "question": "post1",
+        "prompt": "Una biblioteca en línea quiere pedir teléfono, fecha de nacimiento y dirección para prestar un libro digital, pero solo necesita un nombre de usuario. ¿Qué conviene hacer?",
+        "answer": "Limitarse al nombre de usuario y explicar para qué se usa."
+      },
+      {
+        "question": "post2",
+        "prompt": "Un equipo envía por mensajería común las copias de documentos de sus usuarios. ¿Qué medida reduce más el riesgo?",
+        "answer": "Usar un canal cifrado y limitar bien quién puede recibirlo."
+      },
+      {
+        "question": "post3",
+        "prompt": "Un servicio público solo funciona con la última versión del teléfono y muchas personas tienen modelos antiguos. ¿Qué conviene hacer?",
+        "answer": "Hacerlo compatible con modelos antiguos."
+      },
+      {
+        "question": "post4",
+        "prompt": "Una biblioteca de código tiene una licencia que no permite uso comercial y tu producto es comercial. ¿Qué haces?",
+        "answer": "Busco otra biblioteca cuya licencia sea compatible con la mía."
+      },
+      {
+        "question": "post5",
+        "prompt": "Un programa de apoyos descarta solicitudes con una regla automática. ¿Qué mejora la equidad del proceso?",
+        "answer": "Explicar la regla y permitir revisión humana."
+      },
+      {
+        "question": "post6",
+        "prompt": "Una semana antes de entregar, notas que un reporte muestra datos de otras personas. ¿Qué haces?",
+        "answer": "Aviso al equipo y propongo corregirlo antes de entregar."
+      }
+    ],
+    "transfer": [
+      {
+        "question": "tra1",
+        "prompt": "Una tienda en línea ficticia quiere seguir guardando los datos de las personas que cerraron su cuenta, por si algún día vuelven. ¿Qué conviene hacer?",
+        "answer": "Eliminar o anonimizar lo innecesario y fijar un plazo para lo demás."
+      },
+      {
+        "question": "tra2",
+        "prompt": "Un banco ficticio ofrece su trámite de crédito solo en una aplicación que no funciona con lectores de pantalla. ¿Qué conviene hacer?",
+        "answer": "Hacer la aplicación accesible para lectores de pantalla."
+      },
+      {
+        "question": "tra3",
+        "prompt": "Un equipo ficticio entrega un sistema de inventario y notas que puede borrar registros si dos personas editan a la vez. El cliente pide entregar hoy. ¿Qué haces?",
+        "answer": "Aviso del riesgo al equipo y al cliente, y propongo corregirlo antes de entregar."
+      },
+      {
+        "question": "tra4",
+        "prompt": "Una agencia ficticia quiere usar en un anuncio una fotografía que encontró en un buscador de imágenes, sin autoría ni licencia visibles. ¿Qué conviene hacer?",
+        "answer": "Averiguar la autoría y la licencia, o elegir una con licencia clara."
+      },
+      {
+        "question": "tra5",
+        "prompt": "Un hospital ficticio usa un sistema que ordena los turnos de cirugía y nadie sabe cómo se calcula el orden. ¿Qué mejora la equidad del proceso?",
+        "answer": "Poner los criterios en un anexo técnico, sin vía de revisión."
+      }
+    ],
+    "causal": [
+      {
+        "question": "cau3",
+        "prompt": "Tu partida terminó en el desenlace de plataforma sólida. ¿Qué relación del escenario lo explica?",
+        "answer": "Al terminar, datos, acceso y calidad quedaron en nivel alto a la vez."
+      }
+    ]
+  }
+}
