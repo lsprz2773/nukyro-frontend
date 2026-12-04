@@ -107,7 +107,7 @@ y con la posición exacta de las letras sobre el degradado:
 | 1.3.3 Características sensoriales | Ninguna instrucción dice «escucha» o depende del sonido | Cumple |
 | Canales sin voz | Registro con código por correo; sin teléfono, llamada ni WhatsApp | Cumple |
 | 2.2.1 Tiempo ajustable | Sin cuentas regresivas ni cierres por tiempo; la sesión anónima y el token se renuevan solos | Cumple |
-| 2.2.2 Pausar, detener, ocultar | Nukyo se mueve 5 s por estado y se detiene; hay preferencia para reducir o quitar animaciones y se respeta la del sistema | Cumple |
+| 2.2.2 Pausar, detener, ocultar | Nukyo queda en idle en bucle (sigue el puntero) y sus reacciones duran 2,4 s; la preferencia "Reducidas" o "Sin animaciones" del menú, siempre disponible, lo detiene, y se respeta la del sistema | Cumple |
 | 2.3.1 Destellos | Animaciones suaves (`grow`, `pop`, `enter`, `leave`), sin destellos | Cumple (confirmar a la vista en la fase 3) |
 | 3.2.6 Ayuda consistente | «Ayuda» siempre en el mismo lugar del menú | Cumple |
 | 3.3.1 y 3.3.3 Errores | Mensaje de texto junto al campo, foco al primer error, icono además del color (pruebas unitarias de acceso) | Cumple |
